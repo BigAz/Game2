@@ -7,7 +7,7 @@ const HANDGUNS = 2, LONGGUNS = 2; // what you can carry on you; the rest stays i
 
 const bagFill = b => b.items.reduce((s, i) => s + i.w, 0), bagWorth = b => b.items.reduce((s, i) => s + i.v, 0), worth = l => l.reduce((s, b) => s + bagWorth(b), 0);
 const bagText = b => { const n = {}; for (const i of b.items) n[i.n] = (n[i.n] || 0) + 1; const l = Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) => v > 1 ? v + ' × ' + k : k); return l.slice(0, 4).join(', ') + (l.length > 4 ? ' and more' : ''); };
-const trunkOf = c => c.mine ? st.trunk : (c.trunk = c.trunk || []), trunkCap = c => CARS[c.type].trunk;
+const trunkOf = c => c.mine ? st.trunk : (c.trunk = c.trunk || []), trunkCap = c => c.mine ? trunkHas(myCar()) : CARS[c.type].trunk;
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- guns on you ---------- */
@@ -27,7 +27,7 @@ function addLoot(it) {
     if (handsFull()) { hooks.toast('Second bag takes a hand. Pistols only until you stow it.'); if (isLong(G0())) { P.gun = carried().find(g => g.hand)?.id || 'fists'; P.reload = 0; } }
     if (!st.tips.bag) { st.tips.bag = 1; hooks.tip('Loot goes in a bag. Put bags in a trunk, then sell them at the pawn shop. Go down holding one and it stays where you fell. Hold G to throw one.'); }
   }
-  b.items.push(it); return true;
+  b.items.push(it); kindTip(it); return true;
 }
 function dropBag() { if (P.car || P.dead) return; const b = st.bags.pop(); if (!b) { hooks.toast('You’re not carrying a bag.'); return; } dropPick({ k: 'bag', bag: b, x: Math.round(P.x + Math.cos(P.a) * 16), y: Math.round(P.y + Math.sin(P.a) * 16), t: 900 }); snd.play('thud'); hooks.toast('Dropped a bag.'); hooks.changed(); }
 
@@ -89,11 +89,10 @@ function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length &&
 const nearCars = () => cars.filter(c => !c.boom && (c === P.car || hyp(c.x - P.x, c.y - P.y) < 150) && trunkOf(c).length);
 const hunted = () => heat > 0;
 const sellable = () => [...st.bags, ...nearCars().flatMap(trunkOf)];
-const sellAct = () => { const l = sellable(); return { k: 'fence', x: P.x, y: P.y, label: !l.length ? 'Pawn shop. Bring bags here to sell' : hunted() ? 'Lose the cops first' : 'Sell ' + plural(l.length, 'bag') + ' for $' + worth(l).toLocaleString('en-US'), hold: hunted() || !l.length ? 0 : .8 }; };
-function sellBags() { const l = sellable(), sum = worth(l); if (!l.length) return; st.bags = []; for (const c of nearCars()) { trunkOf(c).length = 0; NET.trunk(c); } st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Going down costs you some of the cash you’re carrying, but never what’s in the safe.'); } snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); }
 
 /* ---------- older saves ---------- */
 function fixSave(s) {
+  s.mods = s.mods || {}; s.mel = s.mel || (s.tools && s.tools.crowbar ? 'crowbar' : 'hands'); s.job = s.job || {}; if (s.job.s === 'live') s.job = { ...s.job, s: 'ready', run: null };
   s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
   if (!s.carry) { s.carry = []; for (const g of GUNS) if (!g.melee && s.guns && s.guns[g.id]) { const l = isLong(g); if (s.carry.filter(q => isLong(gunOf(q)) === l).length < 2) s.carry.push(g.id); } }
   if (s.bag && s.bag.length) { s.bags = [{ items: s.bag.slice(0, BAGMAX) }]; } delete s.bag; s.bags = s.bags || []; s.trunk = s.trunk || []; s.stash = s.stash || { cash: 0, bags: [] }; s.tips = s.tips || {};

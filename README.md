@@ -35,7 +35,11 @@ The further you get, the nicer it is: The Flats is all rain, trash and cracked s
 
 Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
 
-There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black market on the docks with heist supplies. The heists themselves aren't in yet.
+There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapons, and a black market on the docks.
+
+- **Gun mods:** suppressor, red dot, extended mag, grip and piercing rounds. Press Mods next to a gun you own at the gun shop.
+- **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. The gun shop has a stun baton and a katana.
+- **Car upgrades:** drive your car onto either car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
 
 ## Controls
 | Key | What it does |
@@ -48,22 +52,49 @@ There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black m
 | E | Use, buy, sell, stow bags |
 | Shift | Run |
 | Space in a car | Handbrake |
-| 1 to 5, Q | Switch guns |
+| 1 to 5, Q | Switch weapons. 1 is melee, press it again to swap |
 | R | Reload |
 | G | Drop a bag, or hold it to throw |
 | T | Change where the GPS points |
 | M or Esc | Map and pause |
 
 ## Bags
-Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them at the pawn shop. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
+Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
 
 Hold G to throw a bag. It clears fences and counters, bounces off walls, and can land right in an open trunk.
 
+## Who buys what
+The pawn shop takes everything, but the right buyer pays more.
+
+| Buyer | Where | Wants |
+|---|---|---|
+| Pawn shop | The Flats | Electronics, and anything else for less |
+| Moth | Northside Yards | Contraband |
+| Opal | Southgate | Jewelry |
+| Radio Ray | Lower East | Electronics |
+| Mr. Finch | Founders Hill | Art and antiques, some jewelry |
+| The Broker | Downtown | Anything, full price |
+
+The home menu has the same list, and the GPS can point to each one.
+
 ## The safe
-Every home has one. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
+Going down costs half the cash you're carrying, so use it. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
 
 ## Gerald and the crew
-Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in. The heists they're for aren't in yet.
+Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
+
+## The jewelry store
+Gerald's first job opens up when you live in Southgate.
+
+1. **Case it.** Walk into Sterling & Sons with your gun away. Hold the mouse on each of the three cameras, the alarm box, a guard and the back door until the ring fills. Don't do it too long with somebody watching.
+2. **Plan it.** Go back to Gerald and pick quiet (after closing, through the back) or loud (through the front, against the clock).
+3. **Do it.** Stay out of the camera cones, or smash or shoot the cameras. Cutting the alarm box kills all of them. The vault needs a safecracker or a steady hand.
+4. **Get paid.** Lose the cops and bring the bags to Gerald. He pays more than anyone, minus the crew's cut.
+
+Drivers leave a van out back, shooters come in with you, hackers turn the cameras off for a while, and safecrackers open the vault. If it goes wrong you can go straight back in.
+
+## Gangs and security
+Gangs hold spots in the first three areas. Hang around, pull a gun or touch their stash and they fight. Richer places hire better guards: shields that stop bullets from the front, sharpshooters with a laser, and fast ones with SMGs.
 
 ## Police
 Cops try to arrest you first: they yell, tase and grab you. Tap F to break free. They only shoot if you shoot, hurt a cop, keep a gun pointed at one, or reach heat 4. Lose them, go down or get busted, and they forget you, your car and the place you robbed.
@@ -71,4 +102,4 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, prices and the radio lines are all in `js/data.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heist is in `js/heist.js`, and gangs and guards are in `js/foes.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

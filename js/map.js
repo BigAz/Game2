@@ -41,6 +41,7 @@ const LOOT = {
   P: { name: 'artwork', pull: 4, val: 260, w: 2, item: 'artwork' },
   X: { name: 'strongbox', smash: 3, grabs: 5, val: 900, w: 3 },
   meter: { name: 'parking meter', smash: 4, grabs: 2, cash: [10, 26], pocket: 1 }, // pocket = loose change, no bag needed
+  stash: { name: 'gang stash', smash: 3, grabs: 6, val: 460, w: 2 },
   vend: { name: 'vending machine', smash: 4, grabs: 3, cash: [35, 80], pocket: 1 },
   atm: { name: 'ATM', smash: 10, grabs: 6, val: 520, w: 2 },
 };
@@ -123,7 +124,7 @@ const CITY = [ // one letter per block, see BLOCK below for what each letter bui
   'DuFPTDRVOPVOVnEa',
   'HeDTHERcVODVhDHZ',
   'HNFODHRODVPOVHAH',
-  'DHPEfCRHODZHHCHD',
+  'DJPEfCRHODZHHCHD',
   'O2HDcHRD3HEDNHZP',
   'TYwNHORHFCHOHLwH',
   'bbbbbbRbbbbbbbbb'];
@@ -150,7 +151,7 @@ const BLOCK = {
     park(x + 8.5, y + 25, -Math.PI / 2);
   },
   U(x, y) { fillG(x, y, 30, 30, G.WALK); stamp('museum', x + 1, y + 1, { name: 'City Museum', roof: '#8d8674', tier: 6 }); for (let i = 0; i < 8; i++) if (i !== 3 && i !== 4) tree(x + 1 + i * 4, y + 28); },
-  J(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('jewelry', x + 3, y + 10, { name: 'Lumen Jewelers', roof: '#3f6470', tier: 4, open: true }); lot(x + 1, y + 1, 28); },
+  J(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('jewelry', x + 3, y + 10, { name: BT > 3 ? 'Lumen Jewelers' : 'Sterling & Sons', roof: '#3f6470', tier: 4, open: true }); lot(x + 1, y + 1, 28); },
   B(x, y) { fillG(x, y, 30, 30, G.WALK); stamp('bank', x + 1, y + 3, { name: 'First Meridian Bank', roof: '#6d7d78', tier: 5, open: true }); tree(x + 1, y + 28); tree(x + 28, y + 28); },
   Z(x, y) {
     fillG(x, y, 30, 30, G.LOT);
@@ -305,7 +306,7 @@ const streetAt = new Map();
 function street(t, x, y) { const i = idx(x | 0, y | 0); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.PROP; const o = { t, x: ((x | 0) + .5) * T, y: ((y | 0) + .5) * T, b: STREET, got: false, tile: i, tier: 1 + tierAt((x - MX) / PITCH | 0, (y - MX) / PITCH | 0) }; objects.push(o); streetAt.set(i, o); }
 function lot(x, y, w) { for (let i = 0; i + 2 < w; i += 3) if (rnd() < .5) park(x + i + 1.5, y + 2, rnd() < .5 ? Math.PI / 2 : -Math.PI / 2); world.lots.push([x, y, w]); }
 
-const world = { lots: [], boats: [], homes: [] };
+const world = { lots: [], boats: [], homes: [], buyers: [], hangs: [] };
 const tierAt = (i, j) => { const d = districtAt(i, j), n = HOMES.findIndex(h => h.opens.includes(d)); return n < 0 ? HOMES.length : n; }; // which home opens this block
 const PAINT = ['#6e2a27', '#2e4656', '#54564f', '#7a745f', '#26282b', '#8b8d8a', '#3a4b3a', '#7d5a2e', '#4a3a55'];
 const NICE = { junker: ['#6b4a34', '#5a5a4a', '#4f4038'], muscle: ['#8a2620', '#1d2a44', '#c0692a', '#23252a'], suv: ['#1f2226', '#d8d5cc', '#3f4a3a'], coupe: ['#a32c26', '#dcd9d0', '#27435c'], sport: ['#c22a20', '#d9a520', '#1f5f7a', '#e8e4da'], lux: ['#17181c', '#dedbd2', '#3a2a30'], super: ['#d6b11e', '#c8361f', '#2a7a5c', '#d9dde0'], hyper: ['#d3231b', '#12141a', '#e6e6e6'] };
@@ -339,8 +340,20 @@ const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bi
     const x = MX + i * PITCH, y = MX + j * PITCH, c = CITY[j][i], shops = 'DWAOVZENFJBuv5'.includes(c), t = tierAt(i, j);
     if (shops) for (const [a, b] of [[14, 38], [18, 38], [26, 38], [33, 38], [13, 7], [20, 7], [34, 7]]) if (rnd() < .6) street('meter', x + a, y + b);
     if (shops && rnd() < .8) street('vend', x + 24, y + 38); if (shops && rnd() < .5) street('vend', x + 25, y + 7); if (c === 'b') { street('vend', x + 12, y + 9); street('vend', x + 30, y + 9); }
-    if (t >= 2 && shops) { street('atm', x + 29, y + 38); if (rnd() < .5) street('atm', x + 17, y + 7); }
+    if (c === 'J') continue; if (t >= 2 && shops) { street('atm', x + 29, y + 38); if (rnd() < .5) street('atm', x + 17, y + 7); }
   }
+  // buyers and gangs stand on open ground, close enough to the street to drive up to
+  const used = new Set(), openAt = (x, y) => { const i = idx(x, y), q = ground[i]; return !solid[i] && !bmap[i] && q !== G.WATER && q !== G.ROAD; }, all = (x, y, w, h) => { for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) if (!openAt(a, b)) return false; return true; };
+  const find = (area, on, w, h, lo, hi) => { // an empty rectangle in the right kind of block, with a clear way to the sidewalk
+    for (const c of on) for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) {
+      if (CITY[j][i] !== c || tierAt(i, j) !== area || used.has(j * NBX + i)) continue; const X = MX + i * PITCH + 8, Y = MX + j * PITCH + 8; let best = null, bs = 99;
+      for (let b = 0; b <= 30 - h; b++) for (let a = 0; a <= 30 - w; a++) { const d = 30 - b - h, s = Math.min(b, d) + Math.abs(a + w / 2 - 15) * .02; if (s >= bs || Math.min(b, d) < lo || Math.min(b, d) > hi || !(b <= d ? all(X + a, Y, w, b + h) : all(X + a, Y + b, w, h + d))) continue; bs = s; best = { x: (X + a + w / 2) * T, y: (Y + b + h / 2) * T }; }
+      if (best) { used.add(j * NBX + i); return best; }
+    } return null;
+  };
+  world.buyers = BUYERS.map(b => ({ ...b, ...(b.on ? find(b.area, b.on, 7, 4, 0, 6) : world.fence) })).filter(b => b.x);
+  [['TedDP', 3], ['KyCYw', 3], ['TCfPD', 3]].forEach(([on, n], g) => { for (let k = 0; k < n; k++) { const h = find(g, on, 6, 5, 2, 12); if (!h) continue; h.g = g; world.hangs.push(h); street('stash', h.x / T, h.y / T); h.stash = objects[objects.length - 1]; props.push({ k: 'barrel', x: h.x + 34, y: h.y - 20, r: 0, down: 0, a: 0 }, { k: 'trash', x: h.x - 36, y: h.y + 14, r: 0, down: 0, a: 0 }); } });
+  for (let i = parkSpots.length; i--;) if ([...world.buyers, ...world.hangs].some(q => Math.abs(q.x - parkSpots[i].x) < 78 && Math.abs(q.y - parkSpots[i].y) < 62)) parkSpots.splice(i, 1);
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
 })();

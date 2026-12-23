@@ -1,14 +1,13 @@
 // REDLINE - smash and grab. Tap F to break it open, then keep tapping F to grab what's inside.
 'use strict';
 const KICKS = 6, PRY = 2; // taps to get through a locked door, without and with the crowbar
-const PIECES = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'wallet'], m: ['boxed phone', 'sealed box'], X: ['stack of bills', 'gold bar'], atm: ['stack of bills'] };
 const floats = []; // little price tags that pop up
 const floatText = (x, y, s, c) => { floats.push({ x: x + (R() - .5) * 14, y: y - 6, s, c: c || '#dfe6c4', t: 0 }); if (floats.length > 14) floats.shift(); };
-const hitsFor = (L, k) => k === 'door' ? st.tools.crowbar ? PRY : KICKS : st.tools.crowbar ? Math.ceil((L.smash || 0) / 2) : L.smash || 0;
+const hitsFor = (L, k) => meleeNow().id === 'sledge' ? k === 'door' ? 1 : Math.min(1, L.smash || 0) : k === 'door' ? st.tools.crowbar ? PRY : KICKS : st.tools.crowbar ? Math.ceil((L.smash || 0) / 2) : L.smash || 0;
 
 
 function smashInfo(a) { // what the next tap does, and how far along you are
-  if (a.k === 'door') return { phase: 'smash', n: hitsFor(null, 'door'), done: a.o.sm || 0, label: st.tools.crowbar ? 'Pry it open' : 'Kick it in' };
+  if (a.k === 'door') return { phase: 'smash', n: hitsFor(null, 'door'), done: a.o.sm || 0, label: meleeNow().id === 'sledge' ? 'Knock it down' : st.tools.crowbar ? 'Pry it open' : 'Kick it in' };
   const o = a.o, L = a.L, h = hitsFor(L); if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
   if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'Smash it open' };
   if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + L.name };
@@ -33,12 +32,12 @@ function smashOnce() { // one press of F
   P.swing = .7;
   if (i.phase === 'pull') {
     o.gr = i.done + 1; snd.play('click'); if (o.gr < i.n) return true;
-    const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; snd.play('cash'); hooks.changed(); return true;
+    const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w, h: live(b) ? 1 : undefined })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; snd.play('cash'); hooks.changed(); return true;
   }
   if (!o.val) o.val = lootValue(o, b, a.L); const v = Math.max(1, Math.round(o.val / i.n * (.7 + R() * .6)));
-  if (a.L.pocket) st.cash += v; else if (!addLoot({ n: pick(PIECES[o.t]), v, w: a.L.w / i.n })) return true;
+  if (a.L.pocket) st.cash += v; else if (!addLoot({ n: pieceFor(o, b), v, w: a.L.w / i.n, h: live(b) ? 1 : undefined })) return true;
   o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; o.back = time + 240; snd.play('cash'); } hooks.changed(); return true;
 }
 function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; b.who = P; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 const PLENTY = { store: .55, villa: .75 }; // big places have a lot more to grab, so each thing is worth a bit less
-function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1] * (PLENTY[b.plan] || 1); return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }
+function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1] * (PLENTY[b.plan] || 1) * (live(b) ? o.t === 'X' ? TAKE * 1.6 : TAKE : 1); return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }

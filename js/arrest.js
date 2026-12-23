@@ -46,7 +46,7 @@ function shoveCops() {
   if (NET.guest) NET.tell('bk'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 3);
   for (const p of people) if (p.kind === 'cop' && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = hyp(dx, dy) || 1; if (d < 46) { p.x += dx / d * 14; p.y += dy / d * 14; p.down = 2.8; p.zap = 0; } }
 }
-function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; P.pass = 0; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; leaveCase(ME); snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
+function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; P.pass = 0; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; leaveCase(ME); heistDown(); louNews('bust'); snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
 
 /* ---------- they forget you ---------- */
 function forget() { // nobody remembers your face, your car, or the place you just robbed

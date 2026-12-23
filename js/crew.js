@@ -14,17 +14,17 @@ function findPalSpots() { // open ground next to where your car parks, clear of 
 const geraldAt = () => palSpots[0] || homeNow().park;
 function palsTick() {
   if (!geraldHere() || titleish()) return; const key = st.hm + ':' + st.crew.join();
-  if (key !== palKey) { palKey = key; palSpots = findPalSpots(); for (const p of people) if (p.kind === 'pal') p.gone = 1; people = people.filter(p => p.kind !== 'pal'); }
-  const g = geraldAt(), D = hyp(g.x - P.x, g.y - P.y); if (D > 1100) { if (people.some(p => p.kind === 'pal')) people = people.filter(p => p.kind !== 'pal'); return; } if (people.some(p => p.kind === 'pal')) return;
+  if (key !== palKey) { palKey = key; palSpots = findPalSpots(); people = people.filter(p => p.kind !== 'pal' || p.buyer); }
+  const g = geraldAt(), D = hyp(g.x - P.x, g.y - P.y); if (D > 1100) { if (people.some(p => p.kind === 'pal' && !p.buyer)) people = people.filter(p => p.kind !== 'pal' || p.buyer); return; } if (people.some(p => p.kind === 'pal' && !p.buyer)) return;
   const put = (i, o) => { const s = palSpots[i]; if (s) mkP('pal', s.x, s.y, { hx: s.x, hy: s.y, a: i ? Math.atan2(g.y - s.y, g.x - s.x) : Math.PI / 2, ...o }); };
   put(0, { name: 'Gerald', shirt: '#8a6a2a', cap: '#4b3728', hair: '#8c8478', skin: '#8d5a3c', boss: 1 }); st.crew.forEach((id, i) => { const c = crewOf(id); put(i + 1, { name: c.name, shirt: c.shirt, hair: c.hair || '#1d1714', cap: c.cap, hood: c.hood, skin: c.skin }); });
 }
 function palAI(p, dt, D) { // stand around, look at whoever is talking
-  if (hyp(p.x - p.hx, p.y - p.hy) > 7) { move(p, p.hx, p.hy, 50, dt); return; } const g = geraldAt(), a = D < 150 && !P.dead ? Math.atan2(P.y - p.y, P.x - p.x) : p.boss ? Math.PI / 2 + Math.sin(time * .4) * .8 : Math.atan2(g.y - p.y, g.x - p.x) + Math.sin(time * .5 + p.hx) * .4; p.a += clamp(angd(p.a, a), -3 * dt, 3 * dt);
+  if (hyp(p.x - p.hx, p.y - p.hy) > 7) { move(p, p.hx, p.hy, 50, dt); return; } const g = p.buyer ? { x: p.x, y: p.y + 60 } : geraldAt(), a = D < 150 && !P.dead ? Math.atan2(P.y - p.y, P.x - p.x) : p.boss ? Math.PI / 2 + Math.sin(time * .4) * .8 : Math.atan2(g.y - p.y, g.x - p.x) + Math.sin(time * .5 + p.hx) * .4; p.a += clamp(angd(p.a, a), -3 * dt, 3 * dt);
 }
-function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 34 ? { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
+function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 34 ? payAct(p) || { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
 hooks.gerald = () => {
-  if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { hooks.shop('crew'); return; }
+  if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { if (st.job && st.job.s === 'plan' && !st.job.told) { talkReset(); cards(JOB_PLAN, () => { setJob({ told: 1 }); setMode('play'); hooks.shop('crew'); }); return; } hooks.shop('crew'); return; }
   talkReset(); cards(GERALD_MEET, () => { st.met = 1; gpsPick = 0; gpsT = 0; save(); hooks.changed(); setMode('play'); hooks.shop('crew'); });
 };
 function crewClick(what, id) { // hire, bring along, or leave at home

@@ -55,17 +55,65 @@ const TRAFFIC = [ // what people drive in each part of town, poorest first
 const GUNS = [
   { id: 'fists', name: 'Fists', melee: 1, dmg: 26, rate: .42, turn: 7 },
   { id: 'pistol', name: 'Pistol', dmg: 24, rate: .2, mag: 12, spread: .03, turn: 4.4, reload: 1.1, kick: 2, car: 1, hand: 1, len: 6, price: 300, ammo: 24, ammoCost: 30 },
+  { id: 'pocket', name: 'Pocket pistol', dmg: 17, rate: .16, mag: 8, spread: .045, turn: 5.4, reload: .8, kick: 1.4, car: 1, hand: 1, len: 5, snd: 'pistol', price: 180, ammo: 24, ammoCost: 20 },
   { id: 'revolver', name: 'Revolver', dmg: 58, rate: .55, mag: 6, spread: .015, turn: 3.7, reload: 1.7, kick: 6, car: 1, hand: 1, len: 7.5, price: 900, ammo: 18, ammoCost: 45 },
   { id: 'sawed', name: 'Sawed-off', dmg: 14, pellets: 9, rate: .45, mag: 2, spread: .3, turn: 3.6, reload: 1.3, kick: 8, car: 1, hand: 1, len: 9, snd: 'shotgun', wood: 1, price: 1400, ammo: 12, ammoCost: 50 },
+  { id: 'burst', name: 'Burst pistol', dmg: 21, rate: .46, burst: 3, mag: 18, spread: .04, turn: 4.1, reload: 1.2, kick: 2, car: 1, hand: 1, len: 7.5, snd: 'pistol', price: 1800, ammo: 36, ammoCost: 50 },
   { id: 'machine', name: 'Machine pistol', dmg: 13, rate: .065, mag: 20, spread: .11, turn: 4, reload: 1.2, kick: 1.6, auto: 1, car: 1, hand: 1, len: 7, snd: 'smg', price: 2200, ammo: 60, ammoCost: 60 },
   { id: 'cannon', name: 'Hand cannon', dmg: 85, rate: .6, mag: 7, spread: .02, turn: 3.1, reload: 1.6, kick: 9, car: 1, hand: 1, len: 8.5, snd: 'revolver', price: 7500, ammo: 14, ammoCost: 90 },
+  { id: 'double', name: 'Double barrel', dmg: 17, pellets: 10, rate: .3, mag: 2, spread: .2, turn: 2.9, reload: 1.6, kick: 10, len: 16, snd: 'shotgun', wood: 1, price: 2400, ammo: 12, ammoCost: 50 },
   { id: 'smg', name: 'SMG', dmg: 16, rate: .075, mag: 30, spread: .08, turn: 3.5, reload: 1.5, kick: 1.6, auto: 1, car: 1, len: 9, price: 3200, ammo: 60, ammoCost: 60 },
   { id: 'shotgun', name: 'Pump shotgun', dmg: 13, pellets: 7, rate: .8, mag: 6, spread: .17, turn: 2.6, reload: 1.9, kick: 7, len: 15, wood: 1, price: 4000, ammo: 12, ammoCost: 50 },
+  { id: 'crossbow', name: 'Crossbow', dmg: 130, rate: .9, mag: 1, spread: .008, turn: 2.5, reload: 1.4, kick: 3, len: 13, snd: 'twang', quiet: 1, bow: 1, wood: 1, price: 5200, ammo: 8, ammoCost: 60 },
+  { id: 'pdw', name: 'PDW', dmg: 17, rate: .055, mag: 50, spread: .07, turn: 3.6, reload: 1.7, kick: 1.3, auto: 1, car: 1, len: 8.5, snd: 'smg', price: 7800, ammo: 100, ammoCost: 90 },
+  { id: 'carbine', name: 'Carbine', dmg: 42, rate: .19, mag: 20, spread: .02, turn: 2.5, reload: 1.6, kick: 3, far: 1.25, len: 15, snd: 'rifle', price: 8600, ammo: 40, ammoCost: 90 },
   { id: 'rifle', name: 'Rifle', dmg: 34, rate: .11, mag: 30, spread: .035, turn: 2, reload: 1.9, kick: 3, auto: 1, len: 16, price: 11000, ammo: 60, ammoCost: 120 },
   { id: 'autoshot', name: 'Auto shotgun', dmg: 12, pellets: 7, rate: .28, mag: 12, spread: .19, turn: 2.1, reload: 2.4, kick: 6, auto: 1, len: 15, snd: 'shotgun', price: 24000, ammo: 24, ammoCost: 110 },
   { id: 'marksman', name: 'Marksman rifle', dmg: 120, rate: .9, mag: 8, spread: .004, turn: 1.6, reload: 2.2, kick: 8, far: 1.7, len: 21, snd: 'revolver', wood: 1, price: 30000, ammo: 16, ammoCost: 160 },
   { id: 'lmg', name: 'Light machine gun', dmg: 30, rate: .085, mag: 100, spread: .07, turn: 1.2, reload: 3.4, kick: 3, auto: 1, len: 19, snd: 'rifle', price: 52000, ammo: 100, ammoCost: 260 },
+  { id: 'launcher', name: 'Grenade launcher', dmg: 0, blast: 1, rate: 1, mag: 1, spread: .01, turn: 1.7, reload: 2, kick: 8, len: 13, snd: 'thump', price: 74000, ammo: 4, ammoCost: 900 },
 ];
+// Things you swing. reach = how far, r = how wide, stun = seconds they stay down, at = who sells it. Press 1 again to switch.
+const MELEE = [
+  { id: 'hands', name: 'Fists', dmg: 26, rate: .42, reach: 15, r: 14 },
+  { id: 'knuckles', name: 'Brass knuckles', dmg: 38, rate: .4, reach: 15, r: 14, price: 60, at: 'tools', text: 'Fists, but serious.' },
+  { id: 'bat', name: 'Baseball bat', dmg: 42, rate: .58, reach: 19, r: 17, stun: 1.1, len: 14, c: '#a5743f', price: 90, at: 'tools', text: 'Knocks people down for a second.' },
+  { id: 'knife', name: 'Pocket knife', dmg: 46, rate: .28, reach: 15, r: 13, len: 5, c: '#c9d0d4', price: 120, at: 'tools', text: 'Very fast. Nobody hears it.', quiet: 1 },
+  { id: 'crowbar', name: 'Crowbar', dmg: 45, rate: .46, reach: 17, r: 15, len: 10, c: '#7e2620' },
+  { id: 'machete', name: 'Machete', dmg: 72, rate: .5, reach: 19, r: 18, sweep: 1, len: 12, c: '#b9c2c6', price: 650, at: 'tools', text: 'Hits everyone in front of you.' },
+  { id: 'sledge', name: 'Sledgehammer', dmg: 115, rate: 1, reach: 20, r: 18, stun: 1.7, sweep: 1, len: 15, c: '#6d5436', head: 1, price: 1400, at: 'tools', text: 'Slow and huge. Doors and glass cases break in one hit.' },
+  { id: 'baton', name: 'Stun baton', dmg: 30, rate: .55, reach: 17, r: 15, stun: 2.6, len: 9, c: '#3a6ad0', price: 2200, at: 'guns', text: 'They go down and stay down for a bit.' },
+  { id: 'katana', name: 'Katana', dmg: 125, rate: .46, reach: 23, r: 20, sweep: 1, len: 17, c: '#e4ebee', price: 9000, at: 'guns', quiet: 1, text: 'Long reach, clean cut. Hits everyone in front of you.' },
+];
+// Gun mods. price is a share of the gun's price (k), never less than min
+const MODS = [
+  { id: 'sup', name: 'Suppressor', k: .45, min: 220, text: 'Almost silent. Only people right next to you hear it.', ok: g => !g.pellets && !g.quiet && !g.blast },
+  { id: 'sight', name: 'Red dot sight', k: .35, min: 150, text: 'Much tighter shots, a bit more range.', ok: g => !g.blast },
+  { id: 'mag', name: 'Extended mag', k: .3, min: 140, text: 'Half again as many rounds before you reload.', ok: g => g.mag > 2 },
+  { id: 'grip', name: 'Grip', k: .3, min: 140, text: 'Less kick. Swings and reloads faster.', ok: () => true },
+  { id: 'ap', name: 'Piercing rounds', k: .5, min: 300, text: 'A quarter more damage, and they go through shields.', ok: g => !g.pellets && !g.blast },
+];
+// Car upgrades. cost is a share of the car's price, one number per level
+const TUNES = [
+  { id: 'eng', name: 'Engine', cost: [.14, .22, .34], text: 'More speed and pickup.' },
+  { id: 'arm', name: 'Armor', cost: [.1, .18, .28], text: 'Takes more hits before it burns.' },
+  { id: 'tire', name: 'Tires', cost: [.08, .14], text: 'Turns harder and slides less.' },
+  { id: 'box', name: 'Trunk space', cost: [.09, .15], text: 'Room for one more bag.' },
+];
+const PAINTS = ['#c22a20', '#e2772b', '#d9b31e', '#3f8a4a', '#2a7f92', '#27508c', '#6a4a9a', '#d987a8', '#e8e4da', '#8b8d8a', '#17181c'];
+
+// What you steal comes in kinds, and every buyer has favorites. 1 = full price
+const KINDS = { jewel: { name: 'Jewelry', c: '#ffe08a' }, tech: { name: 'Electronics', c: '#8fd0ff' }, art: { name: 'Art and antiques', c: '#e3a8ff' }, hot: { name: 'Contraband', c: '#ff9a7a' }, cash: { name: 'Cash', c: '#9fe08a' } };
+const BUYERS = [ // area = which part of town (0 is The Flats), on = the kinds of block they might stand in
+  { id: 'pawn', name: 'the pawn shop', l: 'Pawn shop', sign: 'SELL BAGS HERE', area: 0, pays: { tech: 1, jewel: .75, art: .6, hot: .5, cash: 1 }, no: 'Pawn shop. Bring bags here to sell' },
+  { id: 'moth', name: 'Moth', l: 'Moth (contraband)', sign: 'CONTRABAND', area: 1, on: 'YwIyC', pays: { hot: 1.3, cash: 1 }, no: 'Moth only buys contraband', shirt: '#3a3f36', hood: true, skin: '#a87050' },
+  { id: 'opal', name: 'Opal', l: 'Opal (jewelry)', sign: 'JEWELRY', area: 2, on: 'DOPcf', pays: { jewel: 1.3, cash: 1 }, no: 'Opal only buys jewelry and gold', shirt: '#7a3b6c', hair: '#d8d3c6', skin: '#c99773' },
+  { id: 'ray', name: 'Radio Ray', l: 'Radio Ray (electronics)', sign: 'ELECTRONICS', area: 3, on: 'DOZEH', pays: { tech: 1.35, cash: 1 }, no: 'Ray only buys electronics', shirt: '#c18a3a', cap: '#2f4d78', skin: '#8d5a3c' },
+  { id: 'finch', name: 'Mr. Finch', l: 'Mr. Finch (art)', sign: 'ART AND ANTIQUES', area: 4, on: 'PlaDH', pays: { art: 1.4, jewel: 1.05, cash: 1 }, no: 'Mr. Finch only buys art, antiques and jewelry', shirt: '#2c3440', hair: '#8c8478', skin: '#e0b48f' },
+  { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER BUYS ANYTHING', area: 5, on: 'PVOD', pays: { tech: 1, jewel: 1, art: 1, hot: 1, cash: 1 }, no: 'The Broker buys anything. Bring him something', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
+];
+// Gangs hold small spots in the rough areas, with a stash worth taking
+const GANGS = [{ name: 'Dogtooth', c: '#a8352b' }, { name: 'Tidewater', c: '#2a8791' }, { name: 'Nine Pins', c: '#7d4fa8' }];
 const TOOLS = [
   { id: 'crowbar', name: 'Crowbar', price: 150, text: 'Smashes things open in half the taps, and hits harder than fists.' },
   { id: 'gloves', name: 'Safecracker’s gloves', price: 900, text: 'Makes the red zone on a safe dial a lot wider.' },
@@ -102,18 +150,65 @@ const CREW = [
   { id: 'fitz', name: 'Fitz', job: 'Safecracker', price: 60000, cut: 18, text: 'Opens vaults for fun. Will do it for money.', shirt: '#54344e', hair: '#8c8478', skin: '#e0b48f', home: 4 },
 ];
 
+// Gerald's first job
+const JOB_INTRO = [
+  ['Gerald', 'Sterling and Sons. Jewelry store down in Southgate. Old money, old locks, new cameras.'],
+  ['Gerald', 'First you case it. Walk in like a customer, gun put away. Find every camera, the alarm box, the guard, and the back door, and remember where they are.'],
+  ['Gerald', 'Don’t stare too long with somebody watching. When you’ve seen it all, come back and we’ll talk about how.'],
+];
+const JOB_PLAN = [['Gerald', 'Good eyes. So, two ways to do this. Quiet, through the back, after closing. Or loud, through the front, and fast.']];
+const JOB_DONE = [['Gerald', 'That’s how it’s done. Clean job, split fair. Lay low for a while. There’s bigger places than Sterling’s.']];
+
 const RADIO_FIRST = [
   'You’re on eighty-eight one, Redeye. This is Late Lou, coming to you live from a room with one working light.',
   'It’s raining like the sky owes somebody money. Drive slow. Or don’t. I’m a radio, not a cop.',
 ];
-const RADIO = [
+const RADIO = [ // he goes through all of these before he repeats one
   'Traffic report: there’s traffic. Weather report: look up.',
   'The mayor says crime is down. The mayor lives behind a gate.',
   'If you lost a dog on Fifth, he’s fine. He’s doing better than me.',
   'Hank’s Hardware is having a sale on crowbars. Second month in a row. Nobody’s asking why.',
   'You ever notice how the streetlights only work on the streets with banks on them?',
+  'Caller Denise wants to know who keeps honking on Mercer Street at three in the morning. Denise, it’s me. I’m sorry. I love that horn.',
+  'This hour is brought to you by Dot’s Diner. Dot’s Diner: the coffee’s free, if you fix the machine.',
+  'My producer says I should say something uplifting. Okay. Elevators. Moving on.',
+  'My ex-wife called in tonight. She didn’t request a song. She requested her blender back.',
+  'Somebody left a review of this show. One star. Quote, too much talking, end quote. Well, Kevin, this next hour is just for you.',
+  'Lost and found: one left shoe, size eleven, on the bridge over the Cut. If you’re out there hopping around, give me a call.',
+  'Found out today I’ve been saying my boss’s name wrong for nine years. He never said anything. That’s the saddest part.',
+  'A raccoon got into the studio. He’s got better timing than my last co-host, so he’s staying. Say hi, Gary.',
+  'Update on Gary the raccoon. He ate the traffic report. So, you know. Look both ways.',
+  'Gary the raccoon now gets more fan mail than me. And I’m fine. I’m totally fine.',
+  'Tonight’s advice: never buy sushi from a place that also sells tires.',
+  'Zippy Mart wants you to know their hot dogs have been spinning since Tuesday. They did not say which Tuesday.',
+  'If you’re listening to this in a stolen car: first of all, great taste in radio. Second, check the glove box. You’d be surprised.',
+  'The city finally fixed a pothole. One. They cut a ribbon and everything.',
+  'I asked the station for a raise. They gave me a chair with all four legs. So, we’re getting there.',
+  'Trivia time! What has four wheels and never uses a turn signal? That’s right. All of you.',
+  'To whoever spray painted my car: it’s spelled L, O, U. You had one job. Three letters!',
+  'Somebody asked me if I ever sleep. Buddy, I’ve been asleep since the second commercial break.',
+];
+const RADIO_RAIN = [
+  'Weather for The Flats: wet. Weather for Founders Hill: seventy-four, and smug.',
+  'Real estate minute. A garage in The Flats just sold for more than my house. It leaks. It leaks more than my house.',
+];
+const RADIO_SUN = [
+  'I can see Founders Hill from my window. They have grass up there. On purpose!',
+  'It’s so sunny downtown, the pigeons are wearing little sunglasses. I made that up. But you pictured it.',
+  'A coffee downtown costs nine dollars now. For nine dollars, that coffee better drive me home.',
 ];
 const RADIO_HOT = [
   'Lot of sirens out there tonight. If they’re for you, I’d turn left.',
   'Police scanner’s lit up like Christmas. Keep your head down.',
+  'Police are looking for a suspect described as, quote, driving like an absolute maniac. So, that’s everybody. Good luck, officers.',
+  'Ooh, sirens. If that’s you, don’t go home. Don’t go to your mom’s either. They always check your mom’s.',
+  'To whoever’s getting chased right now: turn the radio down, you need to focus. No, wait. Up! Turn it up!',
 ];
+const RADIO_NEWS = { // things he heard you did
+  heist: ['Sterling and Sons got cleaned out tonight. The sons are upset. Sterling’s just impressed.', 'That jewelry store job? No masks, no prints, nothing. Gary, was it you? Gary’s not answering.'],
+  bust: ['Somebody just made bail. Welcome back. The city missed you. The city has a very short memory.'],
+  kia: ['Somebody had a rough night in the emergency room. Drink some water. Buy a vest. Not necessarily in that order.'],
+  home: ['Word is somebody moved up in the world. Good for you. Don’t forget us little people. Or our phone number.'],
+  gang: ['A fight broke out on gang turf tonight. Police asked for witnesses. Everybody was, quote, tying their shoes.'],
+  engine: ['To the guy with the new engine: we can hear you. Everyone can hear you. My plants can hear you.'],
+};
