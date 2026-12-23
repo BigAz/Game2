@@ -307,15 +307,16 @@ const PLANS = {
 const FLOORS = { houseA: G.WOOD, houseB: G.WOOD, houseC: G.WOOD, pawn: G.WOOD, mart: G.TILE, shop: G.TILE, ammo: G.CONC, hardware: G.CONC, safehouse: G.WOOD, office: G.BLUE, mansion: G.RED, jewelry: G.MARBLE, bank: G.MARBLE, museum: G.MARBLE, liquor: G.WOOD, trailer: G.WOOD, motel: G.BLUE, club: G.CONC };
 
 // what each lootable thing is worth, multiplied by the building's tier
+// smash = taps of F to break it open, grabs = taps to empty it, pull = taps to rip it loose
 const LOOT = {
-  R: { name: 'register', hold: 1.1, cash: [40, 110] },
-  C: { name: 'display case', hold: .45, val: 60, w: 1, item: 'jewelry', loud: 1 },
-  S: { name: 'safe', crack: 1, hold: 1, val: 320, w: 2, item: 'safe bundle' },
-  l: { name: 'laptop', hold: .6, val: 90, w: 1, item: 'laptop' },
-  T: { name: 'TV', hold: 1.2, val: 140, w: 3, item: 'TV' },
-  j: { name: 'dresser', hold: 1, val: 110, w: 1, item: 'jewelry box' },
-  m: { name: 'crate', hold: 1.4, val: 80, w: 2, item: 'crate goods' },
-  P: { name: 'artwork', hold: 1.3, val: 260, w: 2, item: 'artwork' },
+  R: { name: 'register', smash: 3, grabs: 4, w: 1, cash: [60, 130] },
+  C: { name: 'display case', smash: 2, grabs: 3, val: 75, w: 1, item: 'jewelry' },
+  S: { name: 'safe', crack: 1, grabs: 5, val: 340, w: 2, item: 'safe bundle' },
+  l: { name: 'laptop', pull: 2, val: 90, w: 1, item: 'laptop' },
+  T: { name: 'TV', pull: 4, val: 140, w: 3, item: 'TV' },
+  j: { name: 'dresser', smash: 1, grabs: 3, val: 110, w: 1, item: 'jewelry box' },
+  m: { name: 'crate', smash: 3, grabs: 2, val: 90, w: 2, item: 'crate goods' },
+  P: { name: 'artwork', pull: 4, val: 260, w: 2, item: 'artwork' },
 };
 
 function stamp(plan, ox, oy, o) {
@@ -548,7 +549,7 @@ const world = { lots: [], boats: [] };
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
 })();
-for (let i = parkSpots.length; i--;) { const p = parkSpots[i], v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; if (bad) parkSpots.splice(i, 1); } // no cars parked inside walls
+for (let i = parkSpots.length; i--;) { const p = parkSpots[i], v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; for (const d of doors) if (Math.abs(d.x - p.x) < 52 && Math.abs(d.y - p.y) < 60) bad = true; if (bad) parkSpots.splice(i, 1); } // no cars parked inside walls or in front of doors
 const solid0 = solid.slice();
 const jobB = {}; buildings.forEach(b => { if (b && b.job) jobB[b.job] = b; if (b && b.home) world.home = b; });
 

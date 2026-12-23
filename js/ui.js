@@ -36,9 +36,9 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
-  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; chunks.clear(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
+  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = 0; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; chunks.clear(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
   M = null; st.key = null; JOBS.forEach((j, i) => { if (i < st.job) jobB[j.id].score.got = true; });
-  P.car = null; P.dead = 0; P.hp = 100; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; NB.car = null; NB.st = 'off'; NB.sayT = 0; P.a = P.w = 0; const h = st.home ? world.home.spot : world.start; P.x = st.home && st.x ? st.x : h.x; P.y = st.home && st.y ? st.y : h.y; if (blocksWalk(tileAt(P.x, P.y)) || (bAt(P.x, P.y) && bAt(P.x, P.y) !== world.home.id)) { P.x = h.x; P.y = h.y; }
+  P.car = null; P.dead = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; NB.car = null; NB.st = 'off'; NB.sayT = 0; P.a = P.w = 0; const h = st.home ? world.home.spot : world.start; P.x = st.home && st.x ? st.x : h.x; P.y = st.home && st.y ? st.y : h.y; if (blocksWalk(tileAt(P.x, P.y)) || (bAt(P.x, P.y) && bAt(P.x, P.y) !== world.home.id)) { P.x = h.x; P.y = h.y; }
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; hooks.changed();
 }
 /* ---------- save files ---------- */
@@ -99,7 +99,7 @@ function drawShop() {
     if (!st.bags.length && !t.length) line('No bags', 'Rob something and it goes in a bag.', ''); if (c.mine) for (const q of owned) line(q.name, where(q), swap(q));
   } else {
     $('stitle').textContent = 'Your garage'; if (!cars.some(c => c.mine && !c.boom && hyp(c.x - world.homePark.x, c.y - world.homePark.y) < 900)) { spawnHomeCar(); note = 'Your car’s out front.'; }
-    line('Rest and patch up', 'Full health.', P.hp >= 100 ? done('Healthy') : btn('heal', 'Use')); if (!M) line('Sleep', 'Skip ahead six hours. Saves the game.', btn('sleep', 'Use')); for (const q of owned) line(q.name, where(q), swap(q)); if (st.bags.length) line('Got bags?', 'Nobody buys them here. Marlo does, at the scrapyard.', '');
+    line('Rest and patch up', 'Full health.', P.hp >= MAXHP ? done('Healthy') : btn('heal', 'Use')); if (!M) line('Sleep', 'Skip ahead six hours. Saves the game.', btn('sleep', 'Use')); for (const q of owned) line(q.name, where(q), swap(q)); if (st.bags.length) line('Got bags?', 'Nobody buys them here. Marlo does, at the scrapyard.', '');
   }
   $('snote').textContent = note; $('snote').hidden = !note; $('scash').textContent = usd(st.cash); $('slist').innerHTML = rows.join('');
 }
@@ -107,7 +107,7 @@ $('slist').onclick = e => { const id = e.target.dataset && e.target.dataset.buy;
   if (a === 'g') { const q = gunOf(b); if (pay(q.price)) { st.mags[b] = q.mag; st.ammo[b] = (st.ammo[b] || 0) + q.ammo; if (gainGun(b) && !(handsFull() && isLong(q))) P.gun = b; } } else if (a === 'a') { const q = gunOf(b); if (pay(q.ammoCost)) st.ammo[b] = (st.ammo[b] || 0) + q.ammo; }
   else if (a === 'gc') { if (canCarry(b)) st.carry.push(b); snd.play('reload'); } else if (a === 'gs') { stowGun(b); snd.play('click'); }
   else if (a === 'bs') { const t = trunkOf(trunkCar); if (t.length < trunkCap(trunkCar)) t.push(...st.bags.splice(+b, 1)); snd.play('door'); } else if (a === 'bt') { if (st.bags.length < BAGS) { st.bags.push(...trunkOf(trunkCar).splice(+b, 1)); if (handsFull() && isLong(G0())) P.gun = 'fists'; } snd.play('door'); }
-  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = 100; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = 100; heat = 0; hooks.toast('Saved.'); }
+  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; heat = 0; hooks.toast('Saved.'); }
   save(); drawShop(); hooks.changed(); const f = $('slist').querySelector('button:not(:disabled)') || $('sclose'); f.focus({ preventScroll: true }); };
 $('sclose').onclick = () => setMode('play');
 
@@ -132,7 +132,9 @@ addEventListener('keydown', e => {
   if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (e.repeat || P.dead) return;
   if (k === ' ' && !P.car) { mouse.down = mouse.hit = true; } if (k === 'escape' && mini) { mini = null; keys.escape = false; return; } if (k === 'escape' || k === 'p' || k === 'm') { keys[k] = false; pause(); return; } if (k === 'r') reload(); if (k === 't') { if (M || !st.home) hooks.toast('The GPS is already set for the job.'); else { const n = GPSTO().length; do gpsPick = (gpsPick + 1) % n; while (gpsPick === 0 && !ninesAt()); gpsT = 0; const o = GPSTO()[gpsPick]; hooks.toast(o ? 'GPS: ' + o.l : 'GPS off'); } }
   if (k >= '1' && k <= '5') { const q = carried()[k - 1]; if (q) setGun(q.id); } if (k === 'g') dropBag(); if (k === 'q') cycle(1);
-  if (k === 'f') { mini = null; if (P.car) exitCar(); else { let b = null, bd = 44; for (const c of cars) { const d = hyp(c.x - P.x, c.y - P.y) - 8; if (!c.boom && d < bd && los(P.x, P.y, c.x, c.y, blocksWalk)) { bd = d; b = c; } } if (b) enterCar(b); else hooks.toast('No car close enough.'); } hooks.changed(); }
+  if (k === 'f' && mini) { mini.tap = 1; return; }
+  if (k === 'f' && !P.car && act && act.mash) { smashTap(); return; }
+  if (k === 'f') { if (P.car) exitCar(); else { let b = null, bd = 44; for (const c of cars) { const d = hyp(c.x - P.x, c.y - P.y) - 8; if (!c.boom && d < bd && los(P.x, P.y, c.x, c.y, blocksWalk)) { bd = d; b = c; } } if (b) enterCar(b); else hooks.toast('No car close enough.'); } hooks.changed(); }
 });
 addEventListener('keyup', e => { const k = KEY[e.key.toLowerCase()] || e.key.toLowerCase(); keys[k] = false; if (k === ' ') mouse.down = false; if (k === 'shift') keys.shift = false; });
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }); cv.addEventListener('mousedown', e => { if (mode === 'play' && e.button === 0) { mouse.down = mouse.hit = true; snd.start(); } }); addEventListener('mouseup', () => mouse.down = false);
@@ -140,7 +142,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('b
 const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car) && !(handsFull() && isLong(q))), i = o.findIndex(q => q.id === P.gun); setGun(o[(i + d + o.length) % o.length].id); }; let wheelT = 0; addEventListener('wheel', e => { if (mode === 'play' && time - wheelT > .12 && Math.abs(e.deltaY) > 3) { wheelT = time; cycle(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
 
 /* ---------- loop ---------- */
-function toTitle() { M = null; talkReset(); document.body.classList.remove('killed'); P.dead = 0; P.hurt = 0; P.hp = 100; SLOT = -1; st = FRESH(); people = []; cars = []; time = 0; P.car = null; P.x = NC(6, 4).x + 330; P.y = NC(6, 4).y; cam.x = P.x; cam.y = P.y; NB.st = 'off'; NB.car = null; setMode('title', 'title'); }
+function toTitle() { M = null; talkReset(); document.body.classList.remove('killed'); P.dead = 0; P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); people = []; cars = []; time = 0; P.car = null; P.x = NC(6, 4).x + 330; P.y = NC(6, 4).y; cam.x = P.x; cam.y = P.y; NB.st = 'off'; NB.car = null; setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);

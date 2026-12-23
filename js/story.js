@@ -13,7 +13,7 @@ const JOBS = [
   {
     meet: { block: [6, 1], at: [15.5, 27], name: 'Founders Park' }, // where Nines waits: city block, then tiles inside it
     lookout: 'One clerk, nobody else. In and out.', // what Nines says when you get there
-    id: 'pawn', title: 'Second Chance', place: 'Second Chance Pawn', grab: 'Tino’s chain', hold: 1.6, pay: 600,
+    id: 'pawn', title: 'Second Chance', place: 'Second Chance Pawn', grab: 'Tino’s chain', pay: 600,
     brief: 'Tino’s mom sold his chain to the pawn shop to pay the lawyer. Go get it back. Clean out the register while you’re in there.',
     tip: 'Aim your gun at the clerk and he’ll put his hands up.',
     done: 'That’s the one. Look at the clasp. He scratched a number in it, some kind of case number. I’ll ask around. Asking costs money.',
@@ -22,7 +22,7 @@ const JOBS = [
   {
     meet: { block: [5, 6], at: [15, 28], name: 'the parking lot in Lower East' },
     lookout: 'Clerk’s up front. Lockbox is in the back.',
-    id: 'mart', title: 'Zippy Mart', place: 'Zippy Mart', grab: 'the lockbox', hold: 2.2, pay: 1100,
+    id: 'mart', title: 'Zippy Mart', place: 'Zippy Mart', grab: 'the lockbox', pay: 1100,
     brief: 'My guy at the courthouse wants a thousand to run that number. Zippy Mart keeps a lockbox in the back room. Two registers up front too.',
     tip: 'The back room is locked. Kick the door in, or buy a crowbar at Hank’s to do it fast.',
     done: 'He ran it. The file is sealed. Not court sealed, state sealed. He saw one name on it: Sal Moretto. Sal owns Lucky Liquor.',
@@ -31,7 +31,7 @@ const JOBS = [
   {
     meet: { block: [3, 0], at: [15, 28], name: 'the docks' },
     lookout: 'Guard’s by the counter, and he’s armed.',
-    id: 'liquor', title: 'Lucky Liquor', place: 'Lucky Liquor', grab: 'Sal’s ledger', hold: 2.6, pay: 2200,
+    id: 'liquor', title: 'Lucky Liquor', place: 'Lucky Liquor', grab: 'Sal’s ledger', pay: 2200,
     brief: 'Sal moves people for the state, off the books. He writes it all in a ledger in his office. He’s got muscle on the floor, so don’t walk in broke. Buy something first.',
     tip: 'Look through the windows first and see where the guard is standing.',
     done: 'Page nine: Tino’s number, and that word. Redline’s not a place on any map. It’s a set of files, and the files say where they keep people like him.',

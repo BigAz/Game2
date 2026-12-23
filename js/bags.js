@@ -7,7 +7,7 @@ const TRUNK = { hatch: 2, sedan: 3, sport: 1, van: 6, pickup: 4, police: 2 }; //
 const HANDGUNS = 2, LONGGUNS = 2; // what you can carry on you; the rest stays in your trunk or a locker
 
 const bagFill = b => b.items.reduce((s, i) => s + i.w, 0), bagWorth = b => b.items.reduce((s, i) => s + i.v, 0), worth = l => l.reduce((s, b) => s + bagWorth(b), 0);
-const bagText = b => { const n = {}; for (const i of b.items) n[i.n] = (n[i.n] || 0) + 1; return Object.entries(n).map(([k, v]) => v > 1 ? v + ' × ' + k : k).join(', '); };
+const bagText = b => { const n = {}; for (const i of b.items) n[i.n] = (n[i.n] || 0) + 1; const l = Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) => v > 1 ? v + ' × ' + k : k); return l.slice(0, 4).join(', ') + (l.length > 4 ? ' and more' : ''); };
 const trunkOf = c => c.mine ? st.trunk : (c.trunk = c.trunk || []), trunkCap = c => TRUNK[c.type] || 2;
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -21,7 +21,7 @@ const handsFull = () => st.bags.length > 1;
 
 /* ---------- filling, dropping, stowing ---------- */
 function addLoot(it) {
-  let b = st.bags.find(q => bagFill(q) + it.w <= BAGMAX);
+  let b = st.bags.find(q => bagFill(q) + it.w <= BAGMAX + .01);
   if (!b) {
     if (st.bags.length >= BAGS) { hooks.toast('Both bags are full. Put them in a trunk.'); return false; }
     b = { items: [] }; st.bags.push(b);

@@ -12,8 +12,9 @@ Chapter one: three store robberies, an open city, cars, police, shops, a GPS and
 | WASD | Walk or drive |
 | Mouse | Aim (the gun swings after it) |
 | Click or Space | Shoot or hit |
-| Hold E | Rob, open, use, start a job |
-| F | Get in or out of a car |
+| Tap F | Smash things open, then keep tapping to grab the loot |
+| F at a car | Get in or out |
+| E | Talk, use, sell, stow bags |
 | Shift | Run |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch guns |

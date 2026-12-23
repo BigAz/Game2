@@ -4,8 +4,14 @@ const NB = { st: 'off', x: 0, y: 0, a: 1.2, walk: 0, moved: 0, car: null, told: 
 const ninesSay = (s, t) => { NB.say = s; NB.sayT = t || 2.2 + s.length * .06; };
 const blockOf = b => [(b.x - MX) / PITCH | 0, (b.y - MX) / PITCH | 0];
 const offScreen = (x, y, r) => Math.abs(x - cam.x) > view.w / 2 / cam.z + r || Math.abs(y - cam.y) > view.h / 2 / cam.z + r;
-function ninesCar(bi, bj) { // parked on the south kerb of a block, facing the way that lane runs
-  if (NB.car) cars = cars.filter(c => c !== NB.car); const x = (MX + bi * PITCH + 19) * T, y = (MX + bj * PITCH + 39) * T; cars = cars.filter(c => c === P.car || hyp(c.x - x, c.y - y) > 50);
+const kerbs = {}, frontDoor = d => { const b = buildings[d.b]; return d.y > (b.y + b.h - 1) * T; };
+function kerbAt(bi, bj) { // a spot on the south kerb that's clear of every door, lamp and hydrant
+  const k = bi + ',' + bj; if (kerbs[k]) return kerbs[k]; const x0 = (MX + bi * PITCH + 8) * T, y = (MX + bj * PITCH + 39) * T; let best = 11, bs = 1e9;
+  for (let o = 2; o <= 28; o++) { const x = x0 + o * T; let s = Math.abs(o - 11); for (const d of doors) if (frontDoor(d) && y - d.y > 0 && y - d.y < 180 && Math.abs(d.x - x) < 74 + d.w / 2) s += 100; for (const l of [lamps, props, trees]) for (const p of l) if (Math.abs(p.x - x) < 34 && Math.abs(p.y - y) < 22) s += 20; if (s < bs) { bs = s; best = o; } }
+  return kerbs[k] = { x: x0 + best * T, y };
+}
+function ninesCar(bi, bj) { // parked facing the way that lane runs
+  if (NB.car) cars = cars.filter(c => c !== NB.car); const { x, y } = kerbAt(bi, bj); cars = cars.filter(c => c === P.car || hyp(c.x - x, c.y - y) > 50);
   NB.car = mkCar('sedan', x, y, Math.PI, { nines: 1, col: '#a3772c', road: [bi, bj + 1] });
 }
 function ninesGo() { const c = NB.car; if (!c) { NB.st = 'gone'; return; } const [i, j] = c.road; Object.assign(c, { ai: 'traffic', i, j, d: 2, wp: laneP(i, j, 2, -52), stage: 0, sp: 165, wait: 0 }); NB.st = 'drive'; snd.play('door', c.x, c.y); }
@@ -23,11 +29,11 @@ function ninesTick(dt) {
     if (!j) { if (NB.st === 'off' || NB.st === 'gone') ninesHome(); }
     else if ((NB.st !== 'wait' || NB.key !== j.id) && hidden && !(NB.st === 'home' && D < 700)) { const m = meetOf(j); if (offScreen(m.x, m.y, 90) || NB.st === 'off') ninesMeet(j); }
   } else {
-    const b = jobB[M.j.id], [bi, bj] = blockOf(b), lx = (MX + bi * PITCH + 19) * T, ly = (MX + bj * PITCH + 39) * T;
+    const b = jobB[M.j.id], [bi, bj] = blockOf(b), { x: lx, y: ly } = kerbAt(bi, bj);
     if (NB.st === 'gone' || NB.st === 'off') { if (st.key) ninesHome(); else if (heat === 0 && offScreen(lx, ly, 90)) { ninesCar(bi, bj); NB.st = 'lookout'; NB.told = {}; NB.out = 0; } }
     if (NB.st === 'lookout') {
       if (D < 360 && !NB.told.near) { NB.told.near = 1; ninesSay(M.j.lookout); }
-      if (b.alarm > 0 || heat > 0 || st.key) { const w = st.key ? 'go' : 'run'; if (!NB.told[w]) { NB.told[w] = 1; ninesSay(st.key ? 'You got it. Go, go! I’ll meet you at the garage.' : 'Cops are coming! Grab it and move!'); hooks.nines(st.key ? 'You got it. Get home. I’ll be there.' : 'I hear sirens. Grab it and move.'); } if (st.key && (NB.out += dt) > 1.6) ninesGo(); }
+      if (b.alarm > 0 || heat > 0 || st.key) { const w = st.key ? 'go' : 'run'; if (!NB.told[w]) { NB.told[w] = 1; ninesSay(st.key ? 'You got it. Go, go! I’ll meet you at the garage.' : 'Cops are coming! You got fifteen seconds!'); hooks.nines(st.key ? 'You got it. Get home. I’ll be there.' : 'Somebody called it in. You got about fifteen seconds. Move.'); } if (st.key && (NB.out += dt) > 1.6) ninesGo(); }
     }
   }
   if (onFoot && D < 260) { NB.a += clamp(angd(NB.a, Math.atan2(P.y - NB.y, P.x - NB.x)), -4 * dt, 4 * dt); if (NB.st === 'wait' && !NB.told.hi && D < 150 && !M) { NB.told.hi = 1; ninesSay(P.car ? 'Pull up. I got something for you.' : 'There you are. I got something for you.'); } }
