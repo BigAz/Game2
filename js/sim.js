@@ -4,7 +4,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = 
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const R = Math.random, pick = a => a[(R() * a.length) | 0], hyp = Math.hypot;
 
-const FRESH = () => ({ v: 1, map: 3, cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, bags: [], trunk: [], tips: {}, armor: 0, clock: 21.05, played: 0 });
+const FRESH = () => ({ v: 1, map: 3, cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, met: 0, crew: [], paid: {}, bags: [], trunk: [], tips: {}, armor: 0, clock: 21.05, played: 0 });
 let st = FRESH();
 const P = { x: 0, y: 0, a: -Math.PI / 2, ma: 0, w: 0, ad: 100, md: 100, hp: 100, stam: 1, gun: 'fists', cool: 0, reload: 0, flash: 0, walk: 0, car: null, dead: 0, hurt: 0, swing: 0, player: 1, shirt: '#3c4048', hair: '#1d1714', skin: '#8d5a3c' };
 const cam = { x: 0, y: 0, z: 2.3, shake: 0 };
@@ -166,13 +166,14 @@ function bulletsTick(dt) {
   bullets = bullets.filter(b => b.t > 0);
 }
 function hurt(p, d, a, mine) {
+  if (p.kind === 'pal') { if (mine && !(p.mad > time)) { p.mad = time + 4; hooks.toast(p.name + ' ducked. Quit it.'); } return; } // your own people
   p.hp -= d; p.flash = .12; part(p.x, p.y, 5, { v: 60, a, arc: 1.2, c: '#7d1a17', r: 1.6, life: .35 });
   if (mine) { if (p.kind === 'guard') { p.mad = 1; } else if (p.kind === 'cop') { if (heat <= 0) crime(14); goDeadly('You hurt a cop. They’re shooting now.'); } else scare(p); }
   if (p.hp > 0) return;
   p.dead = 1; p.t = 30; p.a = a; p.fall = 0; if (p.sp) p.sp.dead = true;
   decal({ k: 'pool', x: p.x, y: p.y, a: R() * TAU });
   if (mine) {
-    const wit = patrolSees(340) || people.some(q => !q.dead && q !== p && hyp(q.x - p.x, q.y - p.y) < 240 && los(q.x, q.y, p.x, p.y));
+    const wit = patrolSees(340) || people.some(q => !q.dead && q !== p && q.kind !== 'pal' && hyp(q.x - p.x, q.y - p.y) < 240 && los(q.x, q.y, p.x, p.y));
     if (p.kind === 'cop') crime(16, p); else if (wit) crime(p.kind === 'guard' ? 8 : 18, p);
     if (p.kind === 'ped' || p.kind === 'clerk') drop('cash', p.x, p.y, 10 + R() * 40 | 0);
     if (p.kind === 'cop' || p.kind === 'guard') { drop('ammo', p.x + 6, p.y, 12); if (R() < .35) drop('med', p.x - 8, p.y + 4, 30); }
@@ -366,7 +367,7 @@ function peopleTick(dt) {
     p.lt = (p.lt || R() * .15) - dt; if (p.lt < 0) { p.lt = .12; p.sees = D < 520 && los(p.x, p.y, P.x, P.y); }
     const ox = p.x, oy = p.y, b = buildings[p.b];
     if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) { if (b) alarm(b); else { crime(14, p.at || p); hooks.toast('Someone called the police.'); } } }
-    if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else copAI(p, dt, D);
+    if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else if (p.kind === 'pal') palAI(p, dt, D); else copAI(p, dt, D);
     pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
     if (p.kind === 'ped' && D > 1000) p.gone = 1; if (p.kind === 'cop' && (D > 1250 || (level() === 0 && D > viewR() + 80))) p.gone = 1;
   }
@@ -459,7 +460,7 @@ function findAct() {
   if (at(world.fence, 70)) return sellAct(); if (at(world.used, 60)) return { k: 'shop', b: { shop: 'used' }, x: P.x, y: P.y, label: 'Buy a car', hold: 0 }; if (at(world.apex, 60)) return { k: 'shop', b: { shop: 'apex' }, x: P.x, y: P.y, label: 'Buy a car', hold: 0 };
   if (at(world.black, 46)) return { k: 'shop', b: { shop: 'black' }, x: P.x, y: P.y, label: 'Black market', hold: 0 };
   if (P.car) return atChop() ? { k: 'chop', x: P.x, y: P.y, label: trunkOf(P.car).length ? 'Take your bags out of the trunk first' : 'Sell this car for $' + chopVal().toLocaleString('en-US'), hold: trunkOf(P.car).length ? 0 : 1 } : null;
-  let best = null, bd = 30; const tryIt = (x, y, o, r) => { const d = hyp(x - P.x, y - P.y); if (d < (r || bd) && (d < bd || r)) { best = Object.assign({ x, y }, o); bd = d; } };
+  const gd = geraldAct(); if (gd) return gd; let best = null, bd = 30; const tryIt = (x, y, o, r) => { const d = hyp(x - P.x, y - P.y); if (d < (r || bd) && (d < bd || r)) { best = Object.assign({ x, y }, o); bd = d; } };
   for (const o of objects) {
     if (o.got || Math.abs(o.x - P.x) > 40 || Math.abs(o.y - P.y) > 40) continue; const b = buildings[o.b];
     if (b.home || b.safe) continue; if (!los(P.x, P.y, o.x, o.y, isOpaque)) continue;
@@ -479,7 +480,7 @@ function actTick(dt) {
   if (mini) return miniTick(dt); act = findAct(); const key = act && (act.o || act.k); if (key !== holdK) { holdK = key; holdT = 0; }
   if (!act) return; const down = keys.e && !keys.eUsed;
   if (act.mash) { Object.assign(act, smashInfo(act)); if (down) { keys.eUsed = 1; hooks.toast('Tap F for that.'); } return; }
-  if (!act.hold) { if (down) { keys.eUsed = 1; if (act.k === 'trunk') hooks.trunk(act.c); else if (act.k === 'shop') hooks.shop(act.b.shop); else hooks.toast(act.label); } return; }
+  if (!act.hold) { if (down) { keys.eUsed = 1; if (act.k === 'trunk') hooks.trunk(act.c); else if (act.k === 'gerald') hooks.gerald(); else if (act.k === 'shop') hooks.shop(act.b.shop); else hooks.toast(act.label); } return; }
   if (down) {
     holdT += dt; if (holdT >= act.hold) { holdT = 0; keys.eUsed = 0; finish(act); }
   } else holdT = Math.max(0, holdT - dt * 2); act.p = holdT / act.hold;
@@ -504,7 +505,7 @@ function step(dt) {
 }
 function stepRest(dt) {
   if (P.car) { const k = P.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
-  if (!P.dead) { playerTick(dt); gateTick(dt); actTick(dt); if (mode !== 'play') return; } buildingsTick(dt); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
+  if (!P.dead) { playerTick(dt); gateTick(dt); actTick(dt); if (mode !== 'play') return; } buildingsTick(dt); palsTick(); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
   // heat only drops while nobody can see you
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.8) { lk.x = lost.x = P.x; lk.y = lost.y = P.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block

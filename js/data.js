@@ -82,6 +82,26 @@ const BLACK = [
   { id: 'emp', name: 'EMP kit', price: 95000, text: 'Drops the power to a whole building.' },
 ];
 
+// Gerald shows up outside your place when you buy your first home. He puts your crew together.
+const GERALD_TEXT = 'Heard you moved up in the world. Name’s Gerald. I’m standing right outside your new place. Come talk to me.';
+const GERALD_MEET = [
+  ['Gerald', 'There you are. I’m Gerald. I heard about your homeboy, Tino.'],
+  ['Gerald', 'Parking meters won’t get him out. A real job will, and nobody pulls off a real job alone.'],
+  ['Gerald', 'I know people. Drivers, shooters, hackers, safecrackers. You pay them, I bring them. When it’s time for a heist, we all go together.'],
+];
+// People you can hire. price = what they want up front, cut = their share of a heist in %. The heists themselves come later.
+const CREWMAX = 3; // plus Gerald and you
+const CREW = [
+  { id: 'dee', name: 'Dee', job: 'Driver', price: 2500, cut: 8, text: 'Drives fine. Never stops talking.', shirt: '#7a3b2c', hair: '#2a1a14', skin: '#8d5a3c' },
+  { id: 'otis', name: 'Big Otis', job: 'Shooter', price: 3000, cut: 8, text: 'Loud, slow, hard to knock down.', shirt: '#3d4a38', cap: '#23261f', skin: '#6b4329' },
+  { id: 'wren', name: 'Wren', job: 'Hacker', price: 4000, cut: 9, text: 'Learned it all from library computers.', shirt: '#46506e', hood: true, skin: '#e0b48f' },
+  { id: 'walt', name: 'Old Walt', job: 'Safecracker', price: 5000, cut: 10, text: 'Bad knees, steady hands.', shirt: '#6b6152', hair: '#b9b4a8', skin: '#c99773' },
+  { id: 'marcy', name: 'Marcy', job: 'Driver', price: 28000, cut: 14, text: 'Has never been caught. Not once.', shirt: '#8a6a2c', hair: '#6d2f1c', skin: '#e0b48f', home: 3 },
+  { id: 'sloane', name: 'Sloane', job: 'Shooter', price: 34000, cut: 15, text: 'Doesn’t miss. Doesn’t smile.', shirt: '#232529', hair: '#0f0f12', skin: '#a87050', home: 3 },
+  { id: 'ines', name: 'Ines', job: 'Hacker', price: 48000, cut: 16, text: 'Can turn off a whole street from a phone.', shirt: '#2f6a70', hair: '#1d1714', skin: '#c99773', home: 4 },
+  { id: 'fitz', name: 'Fitz', job: 'Safecracker', price: 60000, cut: 18, text: 'Opens vaults for fun. Will do it for money.', shirt: '#54344e', hair: '#8c8478', skin: '#e0b48f', home: 4 },
+];
+
 const RADIO_FIRST = [
   'You’re on eighty-eight one, Redeye. This is Late Lou, coming to you live from a room with one working light.',
   'It’s raining like the sky owes somebody money. Drive slow. Or don’t. I’m a radio, not a cop.',

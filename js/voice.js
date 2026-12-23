@@ -53,5 +53,17 @@ const VOICE = {
  "Police scanner’s lit up like Christmas. Keep your head down.": [
   "lou-9.mp3",
   4.0
+ ],
+ "There you are. I’m Gerald. I heard about your homeboy, Tino.": [
+  "ger-1.mp3",
+  3.91
+ ],
+ "Parking meters won’t get him out. A real job will, and nobody pulls off a real job alone.": [
+  "ger-2.mp3",
+  6.0
+ ],
+ "I know people. Drivers, shooters, hackers, safecrackers. You pay them, I bring them. When it’s time for a heist, we all go together.": [
+  "ger-3.mp3",
+  7.46
  ]
 };
