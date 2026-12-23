@@ -1,7 +1,7 @@
 // REDLINE - which parts of the city are open, and buying homes and cars.
 'use strict';
 const blockTier = new Uint8Array(NBX * NBY); for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) blockTier[j * NBX + i] = tierAt(i, j);
-const openTier = () => MATE ? Math.max(st.hm, MATE.hm || 0) : st.hm; // online, whoever got further opens the city for both
+const openTier = () => st.hm; // online you both live in the same place
 const blockOpen = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY && blockTier[j * NBX + i] <= openTier();
 function segOpen(i, j, d) { // is the street from this junction in this direction drivable? It is if either side of it is open
   const [dx, dy] = DIRS[d]; if (!okN(i, j) || !okN(i + dx, j + dy)) return false;
@@ -34,21 +34,17 @@ function gateTick(dt) { // bump into a barrier and it tells you what opens it
 /* ---------- homes ---------- */
 const homeNow = () => world.homes[st.hm], nextHome = () => HOMES[st.hm + 1];
 function buyHome() {
-  const h = nextHome(); if (!h || st.cash < h.price) return false;
-  st.cash -= h.price; st.hm++; applyGates(); snd.play('win'); gpsPick = st.met ? 1 : 2; gpsT = 0; save();
+  const h = nextHome(); if (!h || !payHome(h.price)) return false;
+  st.hm++; applyGates(); snd.play('win'); gpsPick = st.met ? 1 : 2; gpsT = 0; save();
   hooks.opened(h, st.hm === HOMES.length - 1); hooks.changed(); return true;
 }
 
 /* ---------- cars you own ---------- */
 const myCar = () => st.cars[st.car], saleCol = {}, colorFor = t => saleCol[t] || (saleCol[t] = pick(NICE[t] || PAINT)), fixPrice = q => Math.round(CARS[q.t].price * .08 / 10) * 10;
-function spawnHomeCar() { // your car waits outside your place, with whatever is in its trunk
-  if (P.car && P.car.mine) return; if (myCar().w) { if (CARS[myCar().t].price === 0) myCar().w = 0; else { st.car = 0; st.cars[0].w = 0; } }
-  const h = { ...homeNow().park }, q = myCar(); if (MATE && cars.some(c => c.mates && hyp(c.x - h.x, c.y - h.y) < 48)) { const s = h.a ? [38, -38, 76] : [60, -60], k = s.find(d => !pushOut({ x: h.x + d, y: h.y }, 12, blocksWalk)); h.x += k || 38; } // your friend parked there first
-  cars = cars.filter(c => !c.mine && (c.mates || hyp(c.x - h.x, c.y - h.y) > 34)); mkCar(q.t, h.x, h.y, h.a, { mine: 1, col: q.c });
-}
+const spawnHomeCar = () => { if (!(P.car && P.car.mine)) carHome(); }, friendHasCar = () => MATE && MATE.car && MATE.car.mine && !MATE.pass;
 function buyCar(t, out) {
-  const k = CARS[t]; if (st.cash < k.price) return; if (st.trunk.length > k.trunk) { hooks.toast('Too many bags for that trunk. Sell some first.'); return; }
-  st.cash -= k.price; st.cars.push({ t, c: colorFor(t) }); delete saleCol[t]; st.car = st.cars.length - 1; snd.play('win');
-  if (P.car && P.car.mine) { P.x = P.car.x; P.y = P.car.y; P.car = null; } cars = cars.filter(c => !c.mine && (c.mates || hyp(c.x - out.x, c.y - out.y) > 50)); mkCar(t, out.x, out.y, out.a, { mine: 1, col: myCar().c }); hooks.toast(k.name + ' is yours. It’s parked by the street.'); hooks.changed(); save();
+  const k = CARS[t], busy = friendHasCar(); if (st.cash < k.price) return; if (!busy && st.trunk.length > k.trunk) { hooks.toast('Too many bags for that trunk. Sell some first.'); return; }
+  st.cash -= k.price; st.cars.push({ t, c: colorFor(t) }); delete saleCol[t]; snd.play('win'); if (busy) { hooks.toast(k.name + ' is yours. It’s at home, because ' + MATE.name + ' has your other car out.'); hooks.changed(); save(); return; } st.car = st.cars.length - 1;
+  if (P.car && P.car.mine) { P.x = P.car.x; P.y = P.car.y; P.car = null; P.pass = 0; } carAt(out); hooks.toast(k.name + ' is yours. It’s parked by the street.'); hooks.changed(); save();
 }
-function useCar(i) { const q = st.cars[i], k = CARS[q.t]; if (st.trunk.length > k.trunk) { hooks.toast('That trunk is too small for your bags.'); return; } st.car = i; if (P.car && P.car.mine) P.car = null; spawnHomeCar(); hooks.toast(k.name + ' is out front.'); }
+function useCar(i) { const q = st.cars[i], k = CARS[q.t]; if (friendHasCar()) { hooks.toast(MATE.name + ' is driving your car. You can only have one out.'); return; } if (st.trunk.length > k.trunk) { hooks.toast('That trunk is too small for your bags.'); return; } st.car = i; if (P.car && P.car.mine) { P.car = null; P.pass = 0; } carHome(1); hooks.toast(k.name + ' is out front.'); }

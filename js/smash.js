@@ -24,7 +24,7 @@ function smashOnce() { // one press of F
     return true;
   }
   const b = a.b; if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) crime(10); if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
-  if (i.phase === 'crack') { b.hot = 1; if (NET.guest) NET.tell('bs', b.id); mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
+  if (i.phase === 'crack') { b.hot = 1; b.who = P; if (NET.guest) NET.tell('bs', b.id); mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
   o.shake = time + .14;
   if (i.phase === 'smash') {
     o.sm = i.done + 1; P.swing = 1; cam.shake = Math.max(cam.shake, 2.5); noise(P.x, P.y, 130); const glass = o.t === 'C', last = o.sm >= i.n; snd.play(glass && last ? 'glass' : 'thud'); part(o.x, o.y, last ? 10 : 4, { v: 75, c: glass ? '#bfe0e4' : '#b08a5a', r: 1.4, life: .4, k: 1 });
@@ -39,5 +39,5 @@ function smashOnce() { // one press of F
   if (a.L.pocket) st.cash += v; else if (!addLoot({ n: pick(PIECES[o.t]), v, w: a.L.w / i.n })) return true;
   o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; o.back = time + 240; snd.play('cash'); } hooks.changed(); return true;
 }
-function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
+function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; b.who = P; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1]; return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }

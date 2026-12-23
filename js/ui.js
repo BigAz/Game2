@@ -25,7 +25,7 @@ hooks.changed = () => { // the goal up in the corner is always the next home
   shownCash = st.cash; const h = nextHome(); $('obar').hidden = !h;
   if (geraldHere() && !st.met) { $('obar').hidden = true; $('otitle').textContent = 'Meet Gerald'; $('otext').textContent = 'He’s waiting outside your place.'; return; }
   if (!h) { $('otitle').textContent = 'Inner city'; $('otext').textContent = 'The whole city is open. Heists are coming.'; return; }
-  const ok = st.cash >= h.price; $('otitle').textContent = 'Next: ' + h.name; $('otext').textContent = ok ? 'You can afford it. Go home and buy it.' : usd(st.cash) + ' of ' + usd(h.price) + '. Opens ' + h.opens.filter(q => q !== 'The Cut').join(' and ') + '.'; $('obar').firstElementChild.style.width = Math.min(100, st.cash / h.price * 100) + '%';
+  const ok = riches() >= h.price; $('otitle').textContent = 'Next: ' + h.name; $('otext').textContent = ok ? 'You can afford it. Go home and buy it.' : usd(riches()) + ' of ' + usd(h.price) + '. Opens ' + h.opens.filter(q => q !== 'The Cut').join(' and ') + '.'; $('obar').firstElementChild.style.width = Math.min(100, riches() / h.price * 100) + '%';
 };
 hooks.opened = (h, last) => { setMode('play'); talkReset(); $('bname').textContent = h.opens.filter(q => q !== 'The Cut').join(' and '); $('bsub').textContent = (h.opens.filter(q => q !== 'The Cut').length > 1 ? 'are' : 'is') + ' open. ' + h.name + ' is yours.'; $('banner').classList.add('on'); bannerT = 4.5; if (st.met) hooks.tip('Follow the GPS to your new place. Your old ones still work too. Gerald’s already there.'); else msgs.push(['Gerald', GERALD_TEXT]); if (last) setTimeout(() => cards(ENDING, () => setMode('play')), 1200); };
 let seq = null; // story cards
@@ -41,20 +41,19 @@ function begin(s) {
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
 /* ---------- save files ---------- */
-let onPick = null; // what happens after a save file is chosen, when going online
-$('play').onclick = () => { snd.start(); onPick = null; openFiles(0); };
-$('fback').onclick = () => { if (onPick) { onPick = null; NET.end(true); openOnline(); } else setMode('title', 'title'); };
+$('play').onclick = () => { snd.start(); openFiles(0); };
+$('fback').onclick = () => { setMode('title', 'title'); };
 const miniTach = v => { const A = q => Math.PI * (.75 + 1.5 * q), p = (q, r) => (50 + Math.cos(A(q)) * r).toFixed(1) + ' ' + (50 + Math.sin(A(q)) * r).toFixed(1); let h = `<path d="M${p(0, 42)}A42 42 0 1 1 ${p(.7, 42)}" fill="none" stroke="#6b655c" stroke-width="5"/><path d="M${p(.7, 42)}A42 42 0 0 1 ${p(1, 42)}" fill="none" stroke="#e0382a" stroke-width="5"/>`; return `<svg viewBox="0 0 100 92" aria-hidden="true">${h}<path d="M50 50L${p(v, 34)}" stroke="#ff5a48" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="5.5" fill="#d8cfba"/></svg>`; };
 function openFiles(at) {
-  $('fpop').hidden = true; $('slots').innerHTML = Array.from({ length: SLOTS }, (_, i) => { const s = readSlot(i); return `<button data-slot="${i}"><b>File ${i + 1}</b>${miniTach(s ? s.hm / (HOMES.length - 1) : 0)}${s ? `<i>${esc(HOMES[s.hm].name)}</i><span>${usd(s.cash)}</span><span>${playedFor(s.played)} played</span>` : '<i>New game</i><span>Empty</span>'}</button>`; }).join('');
+  $('fpop').hidden = true; $('slots').innerHTML = Array.from({ length: SLOTS }, (_, i) => { const s = readSlot(i); return `<button data-slot="${i}"><b>File ${i + 1}</b>${miniTach(s ? s.hm / (HOMES.length - 1) : 0)}${s ? `<i>${esc(HOMES[s.hm].name)}</i><span>${usd(s.cash + s.stash.cash)}</span><span>${playedFor(s.played)} played</span>` : '<i>New game</i><span>Empty</span>'}</button>`; }).join('');
   setMode('files', 'files'); $('slots').children[at].focus({ preventScroll: true });
 }
 $('slots').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.slot, s = readSlot(i); if (s) filePop(i, s); else newFile(i); };
-function newFile(i) { SLOT = i; document.body.classList.remove('killed', 'nabbed'); begin(FRESH()); save(); if (onPick) { const f = onPick; onPick = null; setMode('play'); f(); return; } cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
+function newFile(i) { SLOT = i; document.body.classList.remove('killed', 'nabbed'); begin(FRESH()); save(); cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
 let popI = 0;
 function filePop(i, s) { popI = i;
   const ask = (h, a, fa, b, fb) => { $('fph').textContent = h; $('fp1').textContent = a; $('fp1').onclick = fa; $('fp2').textContent = b; $('fp2').onclick = fb; $('fpop').hidden = false; $('fp1').focus(); };
-  ask('File ' + (i + 1), 'Continue', () => { SLOT = i; $('fpop').hidden = true; begin(s); setMode('play'); if (onPick) { const f = onPick; onPick = null; f(); } }, 'Delete file', () =>
+  ask('File ' + (i + 1), 'Continue', () => { SLOT = i; $('fpop').hidden = true; begin(s); setMode('play'); }, 'Delete file', () =>
     ask('Delete file ' + (i + 1) + ' forever?', 'No, keep it', () => openFiles(i), 'Yes, delete it', () => { try { localStorage.removeItem(SLOTKEY(i)); } catch (e) { } snd.play('fail'); openFiles(i); }));
 }
 $('fp3').onclick = () => openFiles(popI);
@@ -63,8 +62,8 @@ const talkReset = () => { msgs.length = 0; msgT = 0; $('msg').hidden = true; rad
 hooks.dead = lost => {
   const bust = P.bust; document.body.classList.add(bust ? 'nabbed' : 'killed'); $('banner').classList.remove('on'); talkReset(); const why = bust ? 'The police got you.' : P.why || 'You got shot.', n = st.lostBags;
   setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dead').classList.toggle('bust', !!bust); $('dead').querySelector('h2').textContent = bust ? 'BUSTED' : 'KIA'; $('again').textContent = bust ? 'Post bail' : 'Get back up';
-    $('dtext').textContent = bust ? why + (n ? ' They took the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' + (lost ? ', and bail cost ' + usd(lost) : '') + '.' : lost ? ' Bail cost ' + usd(lost) + '.' : '') : why + ' ' + (n ? 'You lost the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' : 'You lost nothing') + (lost ? (n ? ' and' : ' but') + ' paid ' + usd(lost) + ' to the hospital.' : '.');
-    $('dtip').textContent = pick(bust ? ['Tap F fast when a cop grabs you. One cop is easy to shake, three aren’t.', 'When a cop raises a taser, back off or get behind a wall.', 'Keep the car moving. They can’t pull you out of a moving car.', 'Break their line of sight and they forget you.'] : ['Cops only shoot if you do, or once your heat hits 4.', 'Get out of sight and they lose you.', 'Heavier guns swing slower. Line up before you step out.', 'Look through a window before you kick a door.', 'A vest from Loud & Clear soaks up over half of each hit.', 'Bags in your trunk are safe, even if you’re not.']); endAt = performance.now(); setMode('dead', 'dead'); }, bust ? 1700 : 2200);
+    $('dtext').textContent = bust ? why + (n ? ' They took the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' + (lost ? ', and bail cost ' + usd(lost) : '') + '.' : lost ? ' Bail cost ' + usd(lost) + '.' : '') : why + ' ' + (n ? 'You dropped the ' + (n > 1 ? 'bags' : 'bag') + ' where you fell' : 'You lost nothing') + (lost ? (n ? ' and' : ' but') + ' paid ' + usd(lost) + ' to the hospital.' : '.') + (n ? ' Go get ' + (n > 1 ? 'them' : 'it') + ' back.' : '');
+    $('dtip').textContent = pick(bust ? ['Tap F fast when a cop grabs you. One cop is easy to shake, three aren’t.', 'When a cop raises a taser, back off or get behind a wall.', 'Keep the car moving. They can’t pull you out of a moving car.', 'Break their line of sight and they forget you.', 'Bail only touches the cash you’re carrying. What’s in your safe stays there.'] : ['Cops only shoot if you do, or once your heat hits 4.', 'Get out of sight and they lose you.', 'Heavier guns swing slower. Line up before you step out.', 'Look through a window before you kick a door.', 'A vest from Loud & Clear soaks up over half of each hit.', 'Bags in your trunk are safe, even if you’re not.', 'Cash in the safe at home stays yours when you go down.']); endAt = performance.now(); setMode('dead', 'dead'); }, bust ? 1700 : 2200);
 };
 $('again').onclick = () => { if (performance.now() - endAt < 700) return; // ignore keys you were still mashing
   document.body.classList.remove('killed', 'nabbed'); respawn(); hooks.changed(); setMode('play'); };
@@ -89,32 +88,34 @@ function drawShop() {
     for (const c of CREW) { const on = st.crew.includes(c.id), full = st.crew.length >= CREWMAX, name = c.name + ', ' + c.job.toLowerCase(), info = `${c.text} Takes ${c.cut}%.`; if (st.paid[c.id]) line(name, info, on ? done('In') + btn('cd:' + c.id, 'Bench') : btn('cb:' + c.id, 'Bring', full)); else if (c.home && st.hm < c.home) line(name, `Won’t work with you till you live somewhere better. Needs the ${HOMES[c.home].name}.`, done(usd(c.price)), { dim: 1 }); else line(name, info, btn('ch:' + c.id, usd(c.price), poor(c.price))); }
   }
   else if (shopK === 'used' || shopK === 'apex') { $('stitle').textContent = shopK === 'used' ? 'Used cars' : 'Apex Motors'; note = 'A car you own is never reported stolen, and bags in its trunk are safe when you go down.'; for (const t of shopK === 'used' ? USED_LOT : APEX) { const k = CARS[t], n = st.cars.filter(q => q.t === t).length; line(k.name, k.text + ' ' + specs(k), (n ? done('Own ' + n) : '') + btn('c:' + t, usd(k.price), poor(k.price)), { pic: carPic(t, colorFor(t)) }); } }
+  else if (shopK === 'safe') { $('stitle').textContent = 'Your safe'; note = 'Cash and bags in here stay yours if you go down or get busted. The safe moves with you, and a better home fits more bags.'; safeRows(line, btn, head); }
   else if (shopK === 'trunk') {
     const c = trunkCar, t = trunkOf(c), cap = trunkCap(c); $('stitle').textContent = c.mine ? 'Your trunk' : 'Trunk'; note = `${t.length} of ${cap} bag spaces used. ` + (c.mine ? 'This car is yours, so bags stay in it. If it blows up, they’re gone.' : 'This isn’t your car. If you lose it, you lose the bags.');
     st.bags.forEach((b, i) => line('Bag on you, ' + usd(bagWorth(b)), bagText(b), btn('bs:' + i, 'Stow', t.length >= cap), { bar: bagFill(b) / BAGMAX })); t.forEach((b, i) => line('Bag in trunk, ' + usd(bagWorth(b)), bagText(b), btn('bt:' + i, 'Take', st.bags.length >= BAGS), { bar: bagFill(b) / BAGMAX }));
     if (!st.bags.length && !t.length) line('No bags', 'Rob something and it goes in a bag.', ''); if (c.mine) for (const q of owned) line(q.name, where(q), swap(q));
   } else {
     $('stitle').textContent = HOMES[(inB() && inB().home || st.hm + 1) - 1].name; if (!myCar().w && !cars.some(c => c.mine && !c.boom)) spawnHomeCar();
-    const h = nextHome(); if (h) { head('Move up'); line(h.name, `${h.text} Opens ${h.opens.filter(q => q !== 'The Cut').join(' and ')}. What’s there: ${h.hits.toLowerCase()}.`, btn('home', usd(h.price), poor(h.price)), { bar: Math.min(1, st.cash / h.price) }); for (const q of HOMES.slice(st.hm + 2)) line(q.name, 'Opens ' + q.opens.filter(z => z !== 'The Cut').join(' and ') + '.', done(usd(q.price)), { dim: 1 }); }
+    if (st.stash.cash) note = `Plus ${usd(st.stash.cash)} in your safe. Anything you pay for here can use it.`;
+    const h = nextHome(); if (h) { head('Move up'); line(h.name, `${h.text} Opens ${h.opens.filter(q => q !== 'The Cut').join(' and ')}. What’s there: ${h.hits.toLowerCase()}.`, btn('home', usd(h.price), riches() < h.price), { bar: Math.min(1, riches() / h.price) }); for (const q of HOMES.slice(st.hm + 2)) line(q.name, 'Opens ' + q.opens.filter(z => z !== 'The Cut').join(' and ') + '.', done(usd(q.price)), { dim: 1 }); }
     head('This place'); line('Rest and patch up', 'Full health.', P.hp >= MAXHP ? done('Healthy') : btn('heal', 'Rest')); line('Sleep', 'Skip ahead six hours.', btn('sleep', 'Sleep'));
-    head('Your cars'); st.cars.forEach((q, i) => { const k = CARS[q.t]; line(k.name, q.w ? 'Wrecked.' : specs(k), i === st.car && !q.w ? done('Out front') : q.w && fixPrice(q) ? btn('fix:' + i, 'Fix, ' + usd(fixPrice(q)), poor(fixPrice(q))) : btn('car:' + i, 'Bring out'), { pic: carPic(q.t, q.c) }); });
+    head('Your cars'); st.cars.forEach((q, i) => { const k = CARS[q.t]; line(k.name, q.w ? 'Wrecked.' : specs(k), i === st.car && !q.w ? done('Out front') : q.w && fixPrice(q) ? btn('fix:' + i, 'Fix, ' + usd(fixPrice(q)), riches() < fixPrice(q)) : btn('car:' + i, 'Bring out'), { pic: carPic(q.t, q.c) }); });
     head('Your guns'); for (const q of owned) line(q.name, where(q), swap(q)); if (Object.keys(st.gear).length) { head('Heist gear'); for (const t of BLACK) if (st.gear[t.id]) line(t.name, t.text, done('Stored')); }
   }
-  $('snote').textContent = note; $('snote').hidden = !note; $('scash').textContent = usd(st.cash); $('slist').innerHTML = rows.join('');
+  $('snote').textContent = note; $('snote').hidden = !note; $('scash').textContent = usd(shopK === 'safe' ? st.stash.cash : st.cash); $('slist').innerHTML = rows.join('');
 }
 $('slist').onclick = e => { const id = e.target.dataset && e.target.dataset.buy; if (!id) return; const [a, b] = id.split(':'), top = $('slist').scrollTop, pay = n => { if (st.cash < n) return false; st.cash -= n; snd.play('cash'); return true; };
   if (id === 'home') { buyHome(); return; } if (a === 'ch' || a === 'cb' || a === 'cd') { crewClick(a, b); save(); drawShop(); hooks.changed(); $('slist').scrollTop = top; return; } if (a === 'c') { buyCar(b, shopK === 'used' ? world.usedOut : world.apexOut); setMode('play'); return; }
-  if (a === 'car') useCar(+b); else if (a === 'fix') { const q = st.cars[+b]; if (pay(fixPrice(q))) { q.w = 0; useCar(+b); } } else if (a === 'b') { if (pay(BLACK.find(t => t.id === b).price)) st.gear[b] = 1; }
+  if (a === 'car') useCar(+b); else if (a === 'fix') { const q = st.cars[+b]; if (payHome(fixPrice(q))) { snd.play('cash'); q.w = 0; useCar(+b); } } else if (a === 'b') { if (pay(BLACK.find(t => t.id === b).price)) st.gear[b] = 1; }
   else if (a === 'g') { const q = gunOf(b); if (pay(q.price)) { st.mags[b] = q.mag; st.ammo[b] = (st.ammo[b] || 0) + q.ammo; if (gainGun(b) && !(handsFull() && isLong(q))) P.gun = b; } } else if (a === 'a') { const q = gunOf(b); if (pay(q.ammoCost)) st.ammo[b] = (st.ammo[b] || 0) + q.ammo; }
   else if (a === 'gc') { if (canCarry(b)) st.carry.push(b); snd.play('reload'); } else if (a === 'gs') { stowGun(b); snd.play('click'); }
   else if (a === 'bs') { const t = trunkOf(trunkCar); if (t.length < trunkCap(trunkCar)) t.push(...st.bags.splice(+b, 1)); snd.play('door'); } else if (a === 'bt') { if (st.bags.length < BAGS) { st.bags.push(...trunkOf(trunkCar).splice(+b, 1)); if (handsFull() && isLong(G0())) P.gun = 'fists'; } snd.play('door'); }
-  if (a === 'bs' || a === 'bt') NET.trunk(trunkCar);
-  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; if (!NET.guest) heat = 0; hooks.toast('Saved.'); }
+  if (shopK === 'safe') safeClick(a, b); else if (a === 'bs' || a === 'bt') NET.trunk(trunkCar);
+  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; if (NET.guest) NET.tell('sl'); else if (MATE) leaveCase(ME); else heat = 0; hooks.toast('Saved.'); }
   save(); drawShop(); hooks.changed(); $('slist').scrollTop = top; const f = $('slist').querySelector('button:not(:disabled)') || $('sclose'); f.focus({ preventScroll: true }); };
 $('sclose').onclick = () => setMode('play');
 
 /* ---------- pause and map ---------- */
-function pause() { save(); hooks.net(); $('pfile').textContent = 'File ' + (SLOT + 1) + ', ' + playedFor(st.played) + ' played'; drawBig(); setMode('pause', 'pause'); snd.hush(); }
+function pause() { save(); hooks.net(); $('pfile').textContent = (NET.guest || SLOT === 'online' ? 'Online game, ' : 'File ' + (SLOT + 1) + ', ') + playedFor(st.played) + ' played'; drawBig(); setMode('pause', 'pause'); snd.hush(); }
 $('resume').onclick = () => setMode('play'); $('quit').onclick = () => { save(); toTitle(); };
 $('vol').value = OPT.vol * 100; $('vol').oninput = e => { OPT.vol = e.target.value / 100; applyOpt(); };
 const tog = (id, k) => { const f = () => { $(id).setAttribute('aria-pressed', OPT[k]); $(id).textContent = OPT[k] ? 'On' : 'Off'; }; f(); $(id).onclick = () => { OPT[k] = !OPT[k]; f(); applyOpt(); if (k === 'voice') snd.hush(); }; }; tog('voice', 'voice'); tog('hi', 'hi');
@@ -133,20 +134,20 @@ addEventListener('keydown', e => {
   if (mode === 'pause' || mode === 'shop') { if ((k === 'escape' || k === 'm' || k === 'p' || (k === 'e' && mode === 'shop')) && !e.repeat) { e.preventDefault(); setMode('play'); keys.eUsed = 1; } return; } if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (e.repeat || P.dead) return;
   if (k === ' ' && !P.car) { mouse.down = mouse.hit = true; } if (k === 'escape' && mini) { mini = null; keys.escape = false; return; } if (k === 'escape' || k === 'p' || k === 'm') { keys[k] = false; pause(); return; } if (k === 'r') reload(); if (k === 't') { gpsPick = (gpsPick + 1) % GPSTO().length; gpsT = 0; const o = GPSTO()[gpsPick]; hooks.toast(o ? 'GPS: ' + o.l : 'GPS off'); }
-  if (k >= '1' && k <= '5') { const q = carried()[k - 1]; if (q) setGun(q.id); } if (k === 'g') dropBag(); if (k === 'q') cycle(1);
+  if (k >= '1' && k <= '5') { const q = carried()[k - 1]; if (q) setGun(q.id); } if (k === 'g') { if (!P.car && st.bags.length) chg = 0; else dropBag(); } if (k === 'q') cycle(1);
   if (k === 'f' && (P.cuff > 0 || time < P.freeT)) { struggle(); return; } // ignore the extra taps right after you break free
   if (k === 'f' && mini) { mini.tap = 1; return; }
   if (k === 'f' && !P.car && act && act.mash) { smashTap(); return; }
   if (k === 'f') { if (P.car) exitCar(); else { let b = null, bd = 44; for (const c of cars) { const d = hyp(c.x - P.x, c.y - P.y) - 8; if (!c.boom && d < bd && los(P.x, P.y, c.x, c.y, blocksWalk)) { bd = d; b = c; } } if (b) enterCar(b); else hooks.toast('No car close enough.'); } hooks.changed(); }
 });
-addEventListener('keyup', e => { const k = KEY[e.key.toLowerCase()] || e.key.toLowerCase(); keys[k] = false; if (k === ' ') mouse.down = false; if (k === 'shift') keys.shift = false; });
+addEventListener('keyup', e => { const k = KEY[e.key.toLowerCase()] || e.key.toLowerCase(); if (k === 'g') letGo(); keys[k] = false; if (k === ' ') mouse.down = false; if (k === 'shift') keys.shift = false; });
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }); cv.addEventListener('mousedown', e => { if (mode === 'play' && e.button === 0) { mouse.down = mouse.hit = true; snd.start(); } }); addEventListener('mouseup', () => mouse.down = false);
 cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; if (mode === 'play' && !window.RLtest) pause(); });
 const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car) && !(handsFull() && isLong(q))), i = o.findIndex(q => q.id === P.gun); setGun(o[(i + d + o.length) % o.length].id); }; let wheelT = 0; addEventListener('wheel', e => { if (mode === 'play' && time - wheelT > .12 && Math.abs(e.deltaY) > 3) { wheelT = time; cycle(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
 
 /* ---------- loop ---------- */
 const BANK = (() => { const j = CITY.findIndex(r => r.includes('B')); return NC(CITY[j].indexOf('B'), j + 1); })(); // the title screen drifts past the bank
-function toTitle() { if (NET.live) NET.leave(); else if (NET.role) NET.end(true); onPick = null; talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
+function toTitle() { if (NET.live) NET.leave(); else if (NET.role) NET.end(true); talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);
@@ -164,27 +165,37 @@ requestAnimationFrame(loop);
 
 /* ---------- playing online ---------- */
 {
-  const t = hooks.toast, tip = hooks.tip; hooks.toast = s => P !== ME ? NET.tell('to', s) : t(s); hooks.tip = s => P !== ME ? NET.tell('tip', s) : tip(s); hooks.both = (s, s2) => { t(s); NET.tell('to', s2 || s); };
+  const t = hooks.toast, tip = hooks.tip; hooks.toast = s => P !== ME ? NET.tell('to', s) : t(s); hooks.tip = s => P !== ME ? NET.tell('tip', s) : tip(s); hooks.both = (s, s2) => { if (inOn(ME)) t(s); if (MATE && !NET.guest && inOn(MATE)) NET.tell('to', s2 || s); };
   $('nname').value = NET.name(); $('nname').oninput = () => { try { localStorage.setItem('redline-name', $('nname').value.trim().slice(0, 12)); } catch (e) { } };
 }
-function openOnline(msg) { $('nmenu').hidden = false; $('ncode').hidden = true; $('nmsg').textContent = msg || ''; setMode('online', 'online'); $('nhost').focus({ preventScroll: true }); }
+function openOnline(msg) { onSave(); $('nmenu').hidden = false; $('ncode').hidden = true; $('nmsg').textContent = msg || ''; setMode('online', 'online'); $('nhost').focus({ preventScroll: true }); }
 $('online_').onclick = () => { snd.start(); openOnline(); };
-$('nhost').onclick = () => { onPick = () => NET.host(); openFiles(0); };
-$('njoin').onclick = () => { $('nmenu').hidden = true; $('ncode').hidden = false; $('nmsg').textContent = ''; $('ncin').value = ''; $('ncin').focus(); };
+$('nhost').onclick = () => { // straight into the one online save
+  const old = readSlot('online'); SLOT = 'online'; document.body.classList.remove('killed', 'nabbed'); begin(old || FRESH()); if (!old) hooks.tip('This is your online game. It’s separate from your single player files, and you two share the money, the home and the car.'); setMode('play'); save(); NET.host();
+};
+const onSave = () => { const s = readSlot('online'); $('nsave').hidden = !s; $('ndel').hidden = !s; if (s) $('nsave').textContent = `Your online game: ${HOMES[s.hm].name}, ${usd(s.cash + s.stash.cash)}, ${playedFor(s.played)} played.`; $('ndel').textContent = 'Start over'; $('ndel').dataset.sure = ''; };
+$('ndel').onclick = () => { if (!$('ndel').dataset.sure) { $('ndel').dataset.sure = 1; $('ndel').textContent = 'Delete it for good?'; return; } try { localStorage.removeItem(SLOTKEY('online')); } catch (e) { } snd.play('fail'); onSave(); };
+$('njoin').onclick = () => { $('nmenu').hidden = $('nsave').hidden = $('ndel').hidden = true; $('ncode').hidden = false; $('nmsg').textContent = ''; $('ncin').value = ''; $('ncin').focus(); };
 $('nback').onclick = () => { if (NET.role) NET.end(true); if ($('nmenu').hidden) openOnline(); else setMode('title', 'title'); };
 $('ncin').oninput = () => { $('ncin').value = $('ncin').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 $('ncode').onsubmit = e => { e.preventDefault(); const c = $('ncin').value; if (c.length < 4) { $('nmsg').textContent = 'The code is 4 letters.'; return; } NET.join(c); };
+hooks.join = h => { // no save to pick: you walk into the game you two share
+  const own = readSlot('online'), s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), own && own.tips); SLOT = !own || own.id === s.id || own.played < 180 ? 'online' : -1; // keep a copy here too, so either of you can host next time
+  document.body.classList.remove('killed', 'nabbed'); begin(s); setMode('play'); NET.enter(); if (!st.tips.team) { st.tips.team = 1; hooks.tip('You and ' + MATE.name + ' share the money, the home, the guns and one car. Your single player files are separate.'); } save();
+};
+hooks.newer = h => { const s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), st.tips); begin(s); save(); hooks.toast('Picked up where you two left off with ' + (h.name || 'your friend') + ' hosting.'); };
+hooks.redraw = () => { if (mode === 'shop') { const t = $('slist').scrollTop; drawShop(); $('slist').scrollTop = t; } };
+hooks.left = (msg, code) => { toTitle(); if (!msg) return; openOnline(msg); if (code) { $('nmenu').hidden = $('nsave').hidden = $('ndel').hidden = true; $('ncode').hidden = false; $('ncin').value = code; $('ngo').focus({ preventScroll: true }); } };
+hooks.moved = (h, who) => { $('bname').textContent = h.opens.filter(q => q !== 'The Cut').join(' and '); $('bsub').textContent = who + ' bought the ' + h.name + '. You both live there now.'; $('banner').classList.add('on'); bannerT = 4.5; if (!st.met) msgs.push(['Gerald', GERALD_TEXT]); snd.play('win'); hooks.changed(); };
 hooks.net = () => { // keep every bit of online text up to date
   const s = NET.state, h = NET.role === 'host', box = $('net');
   if (mode === 'online') { if (s === 'joining') $('nmsg').textContent = 'Connecting…'; else if (s === 'error') { $('nmsg').textContent = NET.err; $('nmenu').hidden = true; $('ncode').hidden = false; } }
-  if (s === 'pick' && NET.role === 'guest') { onPick = () => NET.enter(); openFiles(0); return; }
-  if (s === 'error' && mode === 'files' && onPick) { onPick = null; openOnline(NET.err); return; }
   box.hidden = !s || (s === 'live' && mode !== 'play'); box.classList.toggle('small', s === 'live');
   if (s === 'live') box.textContent = 'Online with ' + MATE.name + ', ' + Math.round(NET.rtt) + ' ms'; else if (s === 'waiting') box.innerHTML = 'Room code <b>' + NET.code + '</b> Waiting for your friend'; else if (s === 'starting') box.textContent = 'Opening a room…'; else if (s === 'error') box.textContent = NET.err;
-  $('ptxt').innerHTML = s === 'live' ? 'Online with <b>' + esc(MATE.name) + '</b>. The city keeps going while you’re in here.' : s === 'waiting' ? 'Room code <b>' + NET.code + '</b>. Your friend picks “Play with a friend”, then “Join a game”.' : s === 'starting' ? 'Opening a room…' : s === 'error' ? esc(NET.err) : 'Play with a friend on another device.';
-  $('pgo').hidden = s !== 'live'; $('pgo').textContent = s === 'live' ? 'Go to ' + MATE.name : ''; $('ponl').textContent = s === 'live' ? 'Leave online game' : s === 'waiting' || s === 'starting' ? 'Close the room' : 'Get a room code';
+  $('ptxt').innerHTML = s === 'live' ? 'Online with <b>' + esc(MATE.name) + '</b>. The city keeps going while you’re in here.' : s === 'waiting' ? 'Room code <b>' + NET.code + '</b>. Your friend picks “Play with a friend”, then “Join a game”.' : s === 'starting' ? 'Opening a room…' : s === 'error' ? esc(NET.err) : SLOT === 'online' ? 'Your friend isn’t here. Get a room code to play together.' : 'Online games have their own save, apart from your files.';
+  $('pgo').hidden = s !== 'live'; $('pgo').textContent = s === 'live' ? 'Go to ' + MATE.name : ''; $('ponl').textContent = s === 'live' ? 'Leave online game' : s === 'waiting' || s === 'starting' ? 'Close the room' : SLOT === 'online' ? 'Get a room code' : 'Play with a friend';
 };
 $('pgo').onclick = () => { setMode('play'); NET.goTo(); };
-$('ponl').onclick = () => { if (NET.state === 'live') NET.leave(); else if (NET.state === 'waiting' || NET.state === 'starting') NET.end(); else NET.host(); hooks.net(); };
+$('ponl').onclick = () => { if (NET.state === 'live') NET.leave(); else if (NET.state === 'waiting' || NET.state === 'starting') NET.end(); else if (SLOT === 'online') NET.host(); else { save(); toTitle(); openOnline(); } hooks.net(); };
 setInterval(() => { if (NET.state === 'live') hooks.net(); else if (NET.state === 'error' && mode === 'play' && !NET.errT) { NET.errT = setTimeout(() => { NET.errT = 0; if (NET.state === 'error') { NET.state = ''; hooks.net(); } }, 7000); } }, 1000);
 hooks.net();

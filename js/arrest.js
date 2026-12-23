@@ -46,15 +46,15 @@ function shoveCops() {
   if (NET.guest) NET.tell('bk'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 3);
   for (const p of people) if (p.kind === 'cop' && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = hyp(dx, dy) || 1; if (d < 46) { p.x += dx / d * 14; p.y += dy / d * 14; p.down = 2.8; p.zap = 0; } }
 }
-function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; P.pass = 0; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
+function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; P.pass = 0; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; leaveCase(ME); snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
 
 /* ---------- they forget you ---------- */
 function forget() { // nobody remembers your face, your car, or the place you just robbed
-  NET.ev('fg');
+  const all = !split() || inOn(other()) || heatOf(root(other().cs)) <= 0, mine = o => all || !o.who || o.who === P; if (!split() || P === MATE || inOn(MATE)) NET.ev('fg');
   heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
-  for (const c of cars) { c.hot = 0; c.spot0 = 0; }
-  for (const p of people) { p.call = 0; p.at = null; p.told = 0; p.warn = p.zap = 0; if (p.kind === 'guard') p.mad = p.sus = 0; else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
-  for (const b of buildings) if (b && (b.hot || b.alarm > 0)) { b.hit = 1; b.hot = b.alarm = b.trespass = 0; }
+  for (const c of cars) if (all || c === P.car) { c.hot = 0; c.spot0 = 0; }
+  for (const p of people) if (mine(p)) { p.call = 0; p.at = null; p.told = 0; p.warn = p.zap = 0; if (p.kind === 'guard') p.mad = p.sus = 0; else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
+  for (const b of buildings) if (b && (b.hot || b.alarm > 0) && mine(b)) { b.hit = 1; b.hot = b.alarm = b.trespass = 0; }
 }
 function backToCar(p, dt) { // chase is over: walk back to the car and go
   const c = p.car0; if (!c || c.boom || c === P.car || !cars.includes(c) || (p.lv = (p.lv || 0) + dt) > 14) return false;

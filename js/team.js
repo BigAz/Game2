@@ -1,0 +1,47 @@
+// REDLINE - playing online is one save for the two of you, apart from the single player files. Money, the safe,
+// homes, cars, guns, tools, Gerald and the crew belong to both. What you carry on you is your own.
+'use strict';
+const SETS = ['guns', 'tools', 'gear', 'paid'], copyOf = o => JSON.parse(JSON.stringify(o)), bagId = b => b.id || (b.id = Math.floor(R() * 2 ** 48).toString(36));
+const newKit = () => ({ carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, bags: [], armor: 0 }), kitOf = s => copyOf({ carry: s.carry, ammo: s.ammo, mags: s.mags, bags: s.bags, armor: s.armor });
+const TEAM = {
+  base: null, kit: '', t: 0,
+  start() { // from here on, only send what changes
+    this.base = { cash: st.cash, safe: st.stash.cash, hm: st.hm, met: st.met, crew: st.crew.join(), cars: JSON.stringify([st.cars, st.car]), trunk: new Set(st.trunk.map(bagId)), box: new Set(st.stash.bags.map(bagId)) }; for (const k of SETS) this.base[k] = { ...st[k] }; this.kit = '';
+  },
+  lists: () => [['trunk', st.trunk], ['box', st.stash.bags]],
+  tick(dt) { if (!NET.live || (this.t -= dt) > 0) return; this.t = .1; this.sync(); const k = JSON.stringify(kitOf(st)); if (k !== this.kit) { this.kit = k; NET.tell('kit', kitOf(st)); }
+    const two = NET.guest && st.mate && st.bags.find(b => st.mate.bags.some(q => q.id === b.id)); this.two = two ? (this.two || 0) + 1 : 0; if (this.two > 8) { st.bags = st.bags.filter(b => b !== two); hooks.toast(MATE.name + ' grabbed that bag first.'); hooks.changed(); } }, // you both took the same one in the same split second
+  sync() { // money goes as "plus or minus this much", so both of you can earn and spend at the same moment
+    const b = this.base, m = {}; if (!b || !NET.live) return; let any = 0; const put = (k, v) => { m[k] = v; any = 1; };
+    if (st.cash !== b.cash) { put('c', st.cash - b.cash); b.cash = st.cash; } if (st.stash.cash !== b.safe) { put('s', st.stash.cash - b.safe); b.safe = st.stash.cash; } if (st.hm > b.hm) { put('hm', st.hm); b.hm = st.hm; } if (st.met && !b.met) { put('met', 1); b.met = 1; }
+    for (const k of SETS) { const l = Object.keys(st[k]).filter(q => st[k][q] && !b[k][q]); if (l.length) { put(k, l); for (const q of l) b[k][q] = 1; } }
+    const cw = st.crew.join(), cr = JSON.stringify([st.cars, st.car]); if (cw !== b.crew) { put('crew', st.crew); b.crew = cw; } if (cr !== b.cars) { put('cars', [st.cars, st.car]); b.cars = cr; }
+    for (const [k, l] of this.lists()) { for (let i = l.length - 1; i > 0; i--) if (l.findIndex(q => bagId(q) === bagId(l[i])) < i) l.splice(i, 1); const has = new Set(l.map(bagId)), add = l.filter(q => !b[k].has(q.id)), del = [...b[k]].filter(q => !has.has(q)); if (add.length || del.length) { put(k, [add, del]); b[k] = has; } }
+    if (any) { if (ME.dead) m.q = 1; NET.tell('sh', copyOf(m)); }
+  },
+  apply(m) { // the other one bought, sold, stashed or grabbed something
+    const b = this.base; if (!b) return; if (m.c) { st.cash += m.c; b.cash += m.c; } if (m.s) { st.stash.cash += m.s; b.safe += m.s; } if (m.met) st.met = b.met = 1;
+    for (const k of SETS) for (const q of m[k] || []) st[k][q] = b[k][q] = 1; if (m.crew) { st.crew = m.crew; b.crew = st.crew.join(); } if (m.cars) { [st.cars, st.car] = m.cars; b.cars = JSON.stringify(m.cars); }
+    for (const [k, l] of this.lists()) if (m[k]) { const [add, del] = m[k]; for (const q of del) { const i = l.findIndex(z => z.id === q); if (i >= 0) l.splice(i, 1); b[k].delete(q); } for (const q of add) if (!l.some(z => z.id === q.id)) { l.push(q); b[k].add(q.id); } }
+    const n = (m.c || 0) + (m.s || 0); if (!m.q && !m.hm && Math.abs(n) >= 100) hooks.toast(MATE.name + (n > 0 ? ' brought in ' : ' spent ') + '$' + Math.abs(n).toLocaleString('en-US') + '.');
+    if (m.hm > st.hm) { st.hm = b.hm = m.hm; applyGates(); palKey = ''; gpsT = 0; hooks.moved(HOMES[st.hm], MATE.name); } hooks.changed(); hooks.redraw();
+  },
+  hosted() { // what a friend gets when they walk in
+    if (!st.id) st.id = Math.floor(R() * 2 ** 40).toString(36); this.start(); return copyOf(st);
+  },
+  flip(s, tips) { const mine = s.mate || newKit(), theirs = kitOf(s); return Object.assign(s, mine, { mate: theirs, tips: tips || {} }); }, // the same save, seen from the other seat
+};
+hooks.moved = hooks.redraw = () => { };
+
+/* ---------- the one car you two own ---------- */
+const teamCar = () => cars.find(c => c.mine && !c.boom), inUse = c => MATE && duo().some(q => q.car === c);
+function unmake(f) { for (const c of cars) if (f(c)) { if (NET.live) { NET.ev('cx', c.nid); NET.dead.add(c.nid); } } cars = cars.filter(c => !f(c)); }
+function carHome(force) { // it waits outside your place, with whatever is in its trunk
+  if (NET.guest) { TEAM.sync(); NET.tell('tc', force ? 1 : 0); return; } const old = teamCar();
+  const o = MATE && other(); if (old && o && o.car === old) { if (force) hooks.toast('Your friend is in that car right now.'); return; } if (old && o && !force && !o.dead && hyp(o.x - old.x, o.y - old.y) < 500) return; // your friend is standing next to it
+  if (myCar().w) { if (CARS[myCar().t].price === 0) myCar().w = 0; else { st.car = 0; st.cars[0].w = 0; } }
+  const h = homeNow().park, q = myCar(); unmake(c => c.mine || (hyp(c.x - h.x, c.y - h.y) <= 34 && !inUse(c))); mkCar(q.t, h.x, h.y, h.a, { mine: 1, col: q.c });
+}
+function carAt(out) { // straight off the lot
+  if (NET.guest) { TEAM.sync(); NET.tell('tc', out === world.usedOut ? 2 : 3); return; } unmake(c => c.mine || (hyp(c.x - out.x, c.y - out.y) <= 50 && !inUse(c))); mkCar(myCar().t, out.x, out.y, out.a, { mine: 1, col: myCar().c });
+}

@@ -29,6 +29,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
  . floor  (space) outside
  c counter s shelf b bed t table o sofa k kitchen d desk p plant m-crate
  R register C glass case S safe l laptop T tv j dresser m crate X the big score Y shop / stash spot
+ v your safe (only in homes)
  N clerk G guard g heavy guard B boss with keycard h resident   z laser across   Z laser up-down */
 const PLANS = {
   houseA: [
@@ -118,7 +119,7 @@ const PLANS = {
     '#WWWW##DD##WWWW#'],
   garage: [
     '####WW########',
-    '#bb.....s..s.#',
+    '#bb...v.s..s.#',
     '#bb..........#',
     '#........t...W',
     'W........t...W',
@@ -133,11 +134,11 @@ const PLANS = {
     '#bb..D...Y.k.W',
     '#....D.......W',
     '#....#.....o.#',
-    '#....#.t...o.#',
+    '#v...#.t...o.#',
     '##WW####DD####'],
   apartment: [
     '###WWW####WWW#####',
-    '#bb....#..kkkk...#',
+    '#bb...v#..kkkk...#',
     '#bb....#.........#',
     '#......D...tt....W',
     'W......D...tt....W',
@@ -150,7 +151,7 @@ const PLANS = {
     '###WWW###DD##WWW##'],
   rowhouse: [
     '####WWW#####WWWW######',
-    '#bbb....#..kkkkkk....#',
+    '#bbb...v#..kkkkkk....#',
     '#bbb....#............#',
     '#.......D....ttt.....W',
     'W.......D....ttt.....W',
@@ -164,7 +165,7 @@ const PLANS = {
     '####WWWW##DD##WWWW####'],
   hillhouse: [
     '####WWWW######WWWWW#######',
-    '#bbb......#..kkkkkkkk....#',
+    '#bbb.....v#..kkkkkkkk....#',
     '#bbb......#..............#',
     '#.........D....tttt......W',
     'W.........D....tttt......W',
@@ -179,7 +180,7 @@ const PLANS = {
     '####WWWWW###DDDD##WWWW####'],
   condo: [
     '####WWWWWW######WWWWWWWW####',
-    '#bbbb......#...kkkkkkkkk...#',
+    '#bbbb.....v#...kkkkkkkkk...#',
     '#bbbb......#...............#',
     '#..........D...............W',
     'W..........D.....ttttt.....W',
@@ -441,6 +442,7 @@ function stamp(plan, ox, oy, o) {
       }
       solid[i] = S.PROP;
     }
+    else if (c === 'v') { solid[i] = S.PROP; b.box = { x: cx, y: cy }; }
     else if (c === 'Y') b.spot = { x: cx, y: cy };
     else if ('NGgBhq'.includes(c)) b.spawns.push({ k: c, x: cx, y: cy, dead: false });
     else if (c === 'z' && !seen.has(key(x, y))) {
