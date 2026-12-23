@@ -72,6 +72,9 @@ const GUNS = [
   { id: 'marksman', name: 'Marksman rifle', dmg: 120, rate: .9, mag: 8, spread: .004, turn: 1.6, reload: 2.2, kick: 8, far: 1.7, len: 21, snd: 'revolver', wood: 1, price: 30000, ammo: 16, ammoCost: 160 },
   { id: 'lmg', name: 'Light machine gun', dmg: 30, rate: .085, mag: 100, spread: .07, turn: 1.2, reload: 3.4, kick: 3, auto: 1, len: 19, snd: 'rifle', price: 52000, ammo: 100, ammoCost: 260 },
   { id: 'launcher', name: 'Grenade launcher', dmg: 0, blast: 1, rate: 1, mag: 1, spread: .01, turn: 1.7, reload: 2, kick: 8, len: 13, snd: 'thump', price: 74000, ammo: 4, ammoCost: 900 },
+  // the next two only come from gang bosses. The price here just sets what mods cost
+  { id: 'fang', name: 'Fang’s revolver', dmg: 74, rate: .4, mag: 8, spread: .012, turn: 4, reload: 1.4, kick: 6, car: 1, hand: 1, len: 8.5, snd: 'revolver', price: 2600, ammo: 16, ammoCost: 50, prize: 1 },
+  { id: 'harpoon', name: 'Harpoon gun', dmg: 175, rate: 1, mag: 1, spread: .004, turn: 2.4, reload: 1.4, kick: 4, far: 1.3, len: 19, snd: 'twang', quiet: 1, bow: 1, thru: 1, price: 9000, ammo: 6, ammoCost: 90, prize: 1 },
 ];
 // Things you swing. reach = how far, r = how wide, stun = seconds they stay down, at = who sells it. Press 1 again to switch.
 const MELEE = [
@@ -84,6 +87,7 @@ const MELEE = [
   { id: 'sledge', name: 'Sledgehammer', dmg: 115, rate: 1, reach: 20, r: 18, stun: 1.7, sweep: 1, len: 15, c: '#6d5436', head: 1, price: 1400, at: 'tools', text: 'Slow and huge. Doors and glass cases break in one hit.' },
   { id: 'baton', name: 'Stun baton', dmg: 30, rate: .55, reach: 17, r: 15, stun: 2.6, len: 9, c: '#3a6ad0', price: 2200, at: 'guns', text: 'They go down and stay down for a bit.' },
   { id: 'katana', name: 'Katana', dmg: 125, rate: .46, reach: 23, r: 20, sweep: 1, len: 17, c: '#e4ebee', price: 9000, at: 'guns', quiet: 1, text: 'Long reach, clean cut. Hits everyone in front of you.' },
+  { id: 'pin', name: 'The Kingpin’s pin', dmg: 110, rate: .62, reach: 21, r: 20, stun: 2, sweep: 1, len: 13, c: '#f0eadc', price: 12000, at: 'boss', text: 'A bowling pin the size of your leg.' },
 ];
 // Gun mods. price is a share of the gun's price (k), never less than min
 const MODS = [
@@ -113,7 +117,7 @@ const BUYERS = [ // area = which part of town (0 is The Flats), on = the kinds o
   { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER BUYS ANYTHING', area: 5, on: 'PVOD', pays: { tech: 1, jewel: 1, art: 1, hot: 1, cash: 1 }, no: 'The Broker buys anything. Bring him something', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
 ];
 // Gangs hold small spots in the rough areas, with a stash worth taking
-const GANGS = [{ name: 'Dogtooth', c: '#a8352b' }, { name: 'Tidewater', c: '#2a8791' }, { name: 'Nine Pins', c: '#7d4fa8' }];
+const GANGS = [{ name: 'Dogtooth', c: '#a8352b', l: '#ff8370', boss: 'Fang', prize: 'fang' }, { name: 'Tidewater', c: '#2a8791', l: '#62d6e2', boss: 'Riptide', prize: 'harpoon' }, { name: 'Nine Pins', c: '#7d4fa8', l: '#c39bff', boss: 'The Kingpin', prize: 'pin' }]; // one gang for each of the first three areas
 const TOOLS = [
   { id: 'crowbar', name: 'Crowbar', price: 150, text: 'Smashes things open in half the taps, and hits harder than fists.' },
   { id: 'gloves', name: 'Safecracker’s gloves', price: 900, text: 'Makes the red zone on a safe dial a lot wider.' },
@@ -187,6 +191,9 @@ const RADIO = [ // he goes through all of these before he repeats one
   'Trivia time! What has four wheels and never uses a turn signal? That’s right. All of you.',
   'To whoever spray painted my car: it’s spelled L, O, U. You had one job. Three letters!',
   'Somebody asked me if I ever sleep. Buddy, I’ve been asleep since the second commercial break.',
+  'A realtor called in. She says the gang hideout next door is bringing down the neighborhood. Ma’am. Have you seen the neighborhood?',
+  'Tonight’s sponsor is Nine Pins Bowling. The shoes are free. Don’t ask what’s in the lockers.',
+  'The Dogtooth boys wrote in to say they are not a gang. They’re a club, for people who own too many bats.',
 ];
 const RADIO_RAIN = [
   'Weather for The Flats: wet. Weather for Founders Hill: seventy-four, and smug.',
@@ -210,5 +217,8 @@ const RADIO_NEWS = { // things he heard you did
   kia: ['Somebody had a rough night in the emergency room. Drink some water. Buy a vest. Not necessarily in that order.'],
   home: ['Word is somebody moved up in the world. Good for you. Don’t forget us little people. Or our phone number.'],
   gang: ['A fight broke out on gang turf tonight. Police asked for witnesses. Everybody was, quote, tying their shoes.'],
+  den0: ['Somebody cleaned out the Dogtooth hideout tonight. Word is they’re looking for a new place. And a dentist.'],
+  den1: ['It’s low tide for Tidewater, folks. Somebody emptied their whole hideout. I’ve been waiting years to say that.'],
+  den2: ['The Nine Pins hideout got hit tonight. Every last one of them went down. That’s a strike, folks. I’ll see myself out.'],
   engine: ['To the guy with the new engine: we can hear you. Everyone can hear you. My plants can hear you.'],
 };

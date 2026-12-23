@@ -29,20 +29,28 @@ function foeFight(p, D, dt) { // they can see you and want you gone
 /* ---------- gangs ---------- */
 function gangsTick() { // members are only there while somebody is near
   for (const [n, h] of world.hangs.entries()) {
-    const D = nearD(h.x, h.y); if (h.live && D > 1150) { h.live = 0; people = people.filter(p => p.h !== n + 1); } if (h.live && !people.some(p => p.h === n + 1 && !p.dead)) { h.live = 0; h.cd = time + 260; for (const p of people) if (p.h === n + 1) p.h = 0; }
+    if (gangOut(h.g) && !h.live) continue; // their boss is down, so nobody's here
+    const D = nearD(h.x, h.y); if (h.live && D > 1150) { h.live = 0; people = people.filter(p => p.h !== n + 1); } if (h.live && !people.some(p => p.h === n + 1 && !p.dead)) { h.live = 0; h.cd = time + 260; findDen(h.g); for (const p of people) if (p.h === n + 1) p.h = 0; }
     if (!h.live && D < 850 && D > (time < 1 ? 0 : 420) && time > (h.cd || 0)) { h.live = 1; const kit = [['bat', 'std', 'bat'], ['bat', 'std', 'bat', 'std'], ['bat', 'rush', 'std', 'bat']][h.g]; kit.forEach((role, i) => { const a = i / kit.length * TAU + .6, x = h.x + Math.cos(a) * 26, y = h.y + Math.sin(a) * 26; if (blocksWalk(tileAt(x, y))) return; mkP('gang', x, y, { h: n + 1, hx: x, hy: y, role, gun: ROLES[role].gun, hp: ROLES[role].hp - 15 + h.g * 12, shirt: pick(['#33302e', '#3a3a40', '#4a4138']), cap: GANGS[h.g].c, a: a + Math.PI }); }); }
   }
 }
-function riled(p, all) { if (p.kind !== 'gang' || !p.h) return; for (const q of people) if (q.h === p.h && !q.dead) { q.mad = 1; q.madT = time + 14; q.cool = Math.max(q.cool, .25 + R() * .5); } if (all) { floatText(p.x, p.y - 12, all, GANGS[world.hangs[p.h - 1].g].c); floats[floats.length - 1].slow = 1; } }
+function riled(p, all) { if (p.kind !== 'gang' || !(p.h || p.den)) return; for (const q of people) if (!q.dead && (p.den ? q.den === p.den && (q === p || (hyp(q.x - p.x, q.y - p.y) < 230 && los(q.x, q.y, p.x, p.y))) : p.h && q.h === p.h)) { q.mad = 1; q.madT = time + 14; q.cool = Math.max(q.cool, .25 + R() * .5); } if (all) { floatText(p.x, p.y - 12, all, GANGS[p.den ? p.den - 1 : world.hangs[p.h - 1].g].l); floats[floats.length - 1].slow = 1; } }
 function gangAI(p, dt, D) {
-  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } const h = world.hangs[p.h - 1]; if (!h) { move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
-  if (p.mad) { if (p.sees && D < 340 && !P.dead) { p.madT = time + 9; guardSee(); foeFight(p, D, dt); return; } if (time > p.madT || D > 620) { p.mad = 0; p.warnT = 0; return; } const s = footStep(p); if (s) move(p, s.x, s.y, 84, dt); return; }
+  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (p.dash > 0) { bossDash(p, dt); return; } const den = p.den && buildings[p.b], h = den || world.hangs[p.h - 1]; if (!h) { move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
+  if (p.mad) { if (p.sees && D < 340 && !P.dead) { p.madT = time + 9; guardSee(); if (p.role === 'boss') bossFight(p, D, dt); else foeFight(p, D, dt); return; } p.wind = p.aim = 0; if (time > p.madT || D > 620) { p.mad = 0; p.warnT = p.sus = 0; return; } if (p.role === 'boss' && bAt(P.x, P.y) !== p.b) { if (hyp(p.x - p.hx, p.y - p.hy) > 14 && los(p.x, p.y, p.hx, p.hy, blocksWalk)) move(p, p.hx, p.hy, 60, dt); return; } const s = footStep(p); if (s) move(p, s.x, s.y, 84, dt); return; }
+  if (den) { denCalm(p, dt, D, den); return; }
   const poked = h.stash && !h.stash.got && (h.stash.touched || h.stash.sm || h.stash.cracked); if (poked && !h.stash.wasMad) { h.stash.wasMad = 1; riled(p, 'Hey! That’s ours!'); return; } if (!poked && h.stash && !h.stash.got) h.stash.wasMad = 0;
-  if (threat(p)) { riled(p, 'He’s got a gun!'); return; }
+  if (threat(p)) { riled(p, 'He’s got a gun!'); return; } loiter(p, dt, D, h.x, h.y);
+}
+function loiter(p, dt, D, cx, cy) { // stand around, and warn off anyone who hangs about
   if (D < 84 && p.sees && !P.dead) { p.a += clamp(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x)), -6 * dt, 6 * dt); const w = p.warnT = (p.warnT || 0) + dt * (P.car ? .5 : 1); if (w > .5 && w - dt * 1.01 <= .5 && p.nid % 2) { floatText(p.x, p.y - 12, pick(['Keep walking.', 'You lost?', 'Wrong block.']), '#e8dfc9'); floats[floats.length - 1].slow = 1; } if (w > 4.5 && D < 60) riled(p, 'I said walk.'); return; }
-  p.warnT = Math.max(0, (p.warnT || 0) - dt); if (hyp(p.x - p.hx, p.y - p.hy) > 8) { move(p, p.hx, p.hy, 44, dt); return; } p.a += clamp(angd(p.a, Math.atan2(h.y - p.y, h.x - p.x) + Math.sin(time * .4 + p.hx) * .7), -2 * dt, 2 * dt);
+  p.warnT = Math.max(0, (p.warnT || 0) - dt); if (hyp(p.x - p.hx, p.y - p.hy) > 8) { move(p, p.hx, p.hy, 44, dt); return; } p.a += clamp(angd(p.a, Math.atan2(cy - p.y, cx - p.x) + Math.sin(time * .4 + p.hx) * .7), -2 * dt, 2 * dt);
+}
+function roam(p, dt, sp) { // wander around the room, stop and look about
+  if (!p.go || p.wait > 0) { p.wait = (p.wait || 0) - dt; if (p.look === undefined || R() < dt * .5) p.look = R() * TAU; p.a += clamp(angd(p.a, p.look), -1.6 * dt, 1.6 * dt); if (p.wait <= 0) { for (let k = 0; k < 6; k++) { const a = R() * TAU, r = 40 + R() * 130, x = p.hx + Math.cos(a) * r, y = p.hy + Math.sin(a) * r; if (bAt(x, y) === p.b && los(p.x, p.y, x, y, blocksWalk) && !blocksWalk(tileAt(x, y))) { p.go = { x, y }; break; } } p.wait = 0; } }
+  else { move(p, p.go.x, p.go.y, sp, dt); p.gt = (p.gt || 0) + dt; if (hyp(p.go.x - p.x, p.go.y - p.y) < 8 || p.gt > 5) { p.go = null; p.gt = 0; p.wait = 1.5 + R() * 3; } }
 }
 let turfT = 0, turf = null;
 function turfTick(dt) { // tells you whose block you just walked into
-  if ((turfT -= dt) > 0) return; turfT = .5; const h = world.hangs.find(h => hyp(h.x - P.x, h.y - P.y) < 330); if (h && h !== turf && !(h.toldT > time)) { h.toldT = time + 90; hooks.toast(GANGS[h.g].name + ' turf. Watch yourself.'); } turf = h || null;
+  if ((turfT -= dt) > 0) return; turfT = .5; denWatch(); const h = world.hangs.find(h => hyp(h.x - P.x, h.y - P.y) < 330); if (h && !gangOut(h.g) && h !== turf && !(h.toldT > time)) { h.toldT = time + 90; hooks.toast(GANGS[h.g].name + ' turf. Watch yourself.'); } turf = h || null;
 }

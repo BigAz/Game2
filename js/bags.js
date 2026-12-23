@@ -92,7 +92,7 @@ const sellable = () => [...st.bags, ...nearCars().flatMap(trunkOf)];
 
 /* ---------- older saves ---------- */
 function fixSave(s) {
-  s.mods = s.mods || {}; s.mel = s.mel || (s.tools && s.tools.crowbar ? 'crowbar' : 'hands'); s.job = s.job || {}; if (s.job.s === 'live') s.job = { ...s.job, s: 'ready', run: null };
+  s.mods = s.mods || {}; s.mel = s.mel || (s.tools && s.tools.crowbar ? 'crowbar' : 'hands'); s.job = s.job || {}; s.dens = s.dens || {}; if (s.job.s === 'live') s.job = { ...s.job, s: 'ready', run: null };
   s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
   if (!s.carry) { s.carry = []; for (const g of GUNS) if (!g.melee && s.guns && s.guns[g.id]) { const l = isLong(g); if (s.carry.filter(q => isLong(gunOf(q)) === l).length < 2) s.carry.push(g.id); } }
   if (s.bag && s.bag.length) { s.bags = [{ items: s.bag.slice(0, BAGMAX) }]; } delete s.bag; s.bags = s.bags || []; s.trunk = s.trunk || []; s.stash = s.stash || { cash: 0, bags: [] }; s.tips = s.tips || {};

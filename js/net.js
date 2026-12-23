@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 19; // both players need the same version of the game
+const BUILD = 20; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -154,6 +154,7 @@ const NET = {
       case 'bl': { const D = hyp(ME.x - a, ME.y - b); cam.shake = Math.max(cam.shake, 12 * clamp(1 - D / 500, 0, 1)); if (!ME.car && D < 90) hurtP(110 * (1 - D / 100), 'You stood too close to an explosion.'); break; }
       case 'za': { const p = this.who(a); if (p) zaps.push({ p, t: .35, q: b ? MATE : ME }); break; } case 'sh': { const p = this.who(a); if (p) { floatText(p.x, p.y - 12, c, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(b, p.x, p.y); } break; }
 case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) * 860, t: d, dmg: f, team: g, own: this.car(h) || this.who(h) || {}, ghost: g === 0 }); if (g === 0) { SFX(i, a, b); MATE.flash = .05; } else { const p = this.who(h); if (p) p.muz = .05; } break; }
+      case 'bs0': { const p = this.who(a); if (p) { floatText(p.x, p.y - 16, b, '#ffb09a'); floats[floats.length - 1].slow = 1; } break; } case 'ba': balls.push({ x: a, y: b, vx: Math.cos(c) * 240, vy: Math.sin(c) * 240, t: 2.6, n: 0, r: 0 }); break;
       case 'fg': this.calm(); break; case 'to': break;
     }
   },

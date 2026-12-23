@@ -13,7 +13,7 @@ function modGun(id) { // the gun with everything you bolted onto it
 }
 function swing(g) { // one hit with whatever is in your hand
   P.cool = g.rate; P.swing = 1; snd.play('swing'); const hx = P.x + Math.cos(P.a) * g.reach, hy = P.y + Math.sin(P.a) * g.reach; let hit = 0;
-  for (const p of people) if (!p.dead && p.kind !== 'pal' && p.kind !== 'ally' && hyp(p.x - hx, p.y - hy) < g.r) { const quiet = p.kind === 'guard' && !p.mad; hurt(p, quiet ? 999 : g.dmg, P.a, 1, g.stun ? { s: g.stun } : 0); hit = 1; if (!g.sweep) break; }
+  for (const p of people) if (!p.dead && p.kind !== 'pal' && p.kind !== 'ally' && hyp(p.x - hx, p.y - hy) < g.r) { const quiet = (p.kind === 'guard' || (p.kind === 'gang' && p.role !== 'boss' && (buildings[p.b] || {}).den)) && !p.mad; hurt(p, quiet ? 999 : g.dmg, P.a, 1, g.stun ? { s: g.stun } : 0); hit = 1; if (!g.sweep) break; }
   if (hit) { snd.play('thud'); if (!g.quiet) noise(P.x, P.y, 70); }
   for (const r of [8, 16, g.reach + 6]) { const x = P.x + Math.cos(P.a) * r, y = P.y + Math.sin(P.a) * r; if (tileAt(x, y) === S.GLASS) { breakGlass(idx(x / T | 0, y / T | 0), P.a); break; } }
 }

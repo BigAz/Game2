@@ -217,5 +217,29 @@ const VOICE = {
  "That’s how it’s done. Clean job, split fair. Lay low for a while. There’s bigger places than Sterling’s.": [
   "ger-8.mp3",
   6.13
+ ],
+ "A realtor called in. She says the gang hideout next door is bringing down the neighborhood. Ma’am. Have you seen the neighborhood?": [
+  "lou-43.mp3",
+  8.02
+ ],
+ "Tonight’s sponsor is Nine Pins Bowling. The shoes are free. Don’t ask what’s in the lockers.": [
+  "lou-44.mp3",
+  6.22
+ ],
+ "The Dogtooth boys wrote in to say they are not a gang. They’re a club, for people who own too many bats.": [
+  "lou-45.mp3",
+  6.73
+ ],
+ "Somebody cleaned out the Dogtooth hideout tonight. Word is they’re looking for a new place. And a dentist.": [
+  "lou-46.mp3",
+  6.78
+ ],
+ "It’s low tide for Tidewater, folks. Somebody emptied their whole hideout. I’ve been waiting years to say that.": [
+  "lou-47.mp3",
+  7.31
+ ],
+ "The Nine Pins hideout got hit tonight. Every last one of them went down. That’s a strike, folks. I’ll see myself out.": [
+  "lou-48.mp3",
+  7.89
  ]
 };

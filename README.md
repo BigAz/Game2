@@ -93,8 +93,21 @@ Gerald's first job opens up when you live in Southgate.
 
 Drivers leave a van out back, shooters come in with you, hackers turn the cameras off for a while, and safecrackers open the vault. If it goes wrong you can go straight back in.
 
-## Gangs and security
-Gangs hold spots in the first three areas. Hang around, pull a gun or touch their stash and they fight. Richer places hire better guards: shields that stop bullets from the front, sharpshooters with a laser, and fast ones with SMGs.
+## Gangs and hideouts
+Three gangs run the first three areas: Dogtooth in The Flats, Tidewater in Northside Yards and Nine Pins in Southgate. They stand around on street corners next to a stash. Hang around, pull a gun or touch the stash and they fight.
+
+Each gang also has a hideout. Beat one of their street crews and you find the address, or just drive past it. Inside there's contraband, cash tables, a safe, a strongbox and a gun locker with ammo and a vest.
+
+- The yellow ring over somebody's head means they're about to notice you. One hit from behind takes down anyone who hasn't.
+- The back door is locked, but you can kick it in.
+- **Fang** (Dogtooth) charges. Step aside and he hits the wall, and he's stunned.
+- **Riptide** (Tidewater) lines up a harpoon with a laser, and calls for backup when he's hurt.
+- **The Kingpin** (Nine Pins) rolls bowling balls that bounce off walls, and swings a giant pin up close.
+- The first time you beat a boss you get his weapon. You can't buy those.
+- Drop the boss and the whole gang leaves for 20 minutes, corners included. Then they're back with new stuff and a tougher boss.
+
+## Security
+Richer places hire better guards: shields that stop bullets from the front, sharpshooters with a laser, and fast ones with SMGs.
 
 ## Police
 Cops try to arrest you first: they yell, tase and grab you. Tap F to break free. They only shoot if you shoot, hurt a cop, keep a gun pointed at one, or reach heat 4. Lose them, go down or get busted, and they forget you, your car and the place you robbed.
@@ -102,4 +115,4 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heist is in `js/heist.js`, and gangs and guards are in `js/foes.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heist is in `js/heist.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

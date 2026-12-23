@@ -26,7 +26,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
 
 const FLOORS = { // [run-down areas, nice areas]
   house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
-  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE] };
+  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], hideout: [G.CONC, G.CONC] };
 
 // what each lootable thing is worth, multiplied by the building's tier
 // smash = taps of F to break it open, grabs = taps to empty it, pull = taps to rip it loose
@@ -42,6 +42,8 @@ const LOOT = {
   X: { name: 'strongbox', smash: 3, grabs: 5, val: 900, w: 3 },
   meter: { name: 'parking meter', smash: 4, grabs: 2, cash: [10, 26], pocket: 1 }, // pocket = loose change, no bag needed
   stash: { name: 'gang stash', smash: 3, grabs: 6, val: 460, w: 2 },
+  A: { name: 'gun locker', smash: 4, grabs: 3, guns: 1, w: 0 }, // ammo and a vest, only in gang hideouts
+  M: { name: 'cash table', smash: 0, grabs: 5, cash: [90, 150], pocket: 1 },
   vend: { name: 'vending machine', smash: 4, grabs: 3, cash: [35, 80], pocket: 1 },
   atm: { name: 'ATM', smash: 10, grabs: 6, val: 520, w: 2 },
 };
@@ -114,19 +116,19 @@ function fence(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0;
 const park = (x, y, a) => parkSpots.push({ x: x * T, y: y * T, a });
 
 const ROOFS = ['#6b443b', '#4e5a61', '#665a44', '#495c53', '#705a50', '#564d62'];
-const CITY = [ // one letter per block, see BLOCK below for what each letter builds. 1 to 5 are the homes you can buy
+const CITY = [ // one letter per block, see BLOCK below for what each letter builds. 1 to 5 are the homes you can buy, 6 to 8 the gang hideouts
   'QwYmyIRMPH4HlHUH',
-  'wKyXIwRHHMHPHHMa',
+  'wKyX7wRHHMHPHHMa',
   'T1CwKyRPHHfHHPHH',
   'TTDEFTRVOVVDOaHN',
   'HDAHDPROVBVVGHvD',
   'TSHdWHRDV5PJOHHF',
   'DuFPTDRVOPVOVnEa',
-  'HeDTHERcVODVhDHZ',
+  'HeD6HERcVODVhDHZ',
   'HNFODHRODVPOVHAH',
   'DJPEfCRHODZHHCHD',
   'O2HDcHRD3HEDNHZP',
-  'TYwNHORHFCHOHLwH',
+  'TYwN8ORHFCHOHLwH',
   'bbbbbbRbbbbbbbbb'];
 // neighbourhood names, by block
 const districtAt = (i, j) => i < 0 || j < 0 || i >= NBX || j >= NBY ? '' : i === 6 ? 'The Cut' : j === 12 ? 'Sundown Beach' : i < 6 ? j < 3 ? 'Northside Yards' : j < 8 ? 'The Flats' : 'Southgate' : j < 3 ? 'Founders Hill' : i > 12 ? 'Eastbank' : j < 9 ? 'Downtown' : 'Lower East';
@@ -173,6 +175,7 @@ const BLOCK = {
   3(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 1, y + 15, 7, 15, G.LOT); home(3, 'rowhouse', x + 8, y + 15, '#495c53', x + 4, y + 24, .1); stamp('house', x + 1, y + 2, { flip: true, roof: rpick(ROOFS) }); stamp('house', x + 16, y + 2, { flip: true, roof: rpick(ROOFS) }); fillG(x + 17, y + 28, 4, 2, G.WALK); for (const a of [9, 13, 24, 28]) tree(x + a, y + 28); },
   4(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x, y + 14, 6, 16, G.LOT); home(4, 'hillhouse', x + 3, y + 4, '#54433f', x + 3, y + 24, .1); fillG(x + 14, y + 18, 4, 12, G.WALK); fillG(x + 20, y + 20, 8, 6, G.WATER); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); for (const a of [8, 11, 19, 23, 27]) tree(x + a, y + 28); },
   5(x, y) { fillG(x, y, 30, 30, G.WALK); solidBlock(x + 1, y + 1, 28, 9, '#4e6570', 'Meridian Heights', { hf: .3 }); home(5, 'condo', x + 1, y + 12, '#3d4a55', x + 26, y + 28.6, .16, 0); tree(x + 2, y + 28); tree(x + 9, y + 28); },
+  6(x, y) { den(0, x, y); }, 7(x, y) { den(1, x, y); }, 8(x, y) { den(2, x, y); },
   A(x, y) {
     fillG(x, y, 30, 30, G.LOT);
     stamp('ammo', x + 1, y + 20, { name: 'Loud & Clear Guns', roof: '#5a5f45', open: true, shop: 'guns', tier: 2 });
@@ -301,12 +304,18 @@ function nice(x, y) { // where the money lives: bigger houses, gardens, pools
   fillG(x + 14, y + 28, 3, 2, G.WALK); fillG(x + 14, y, 3, 1, G.WALK); for (const [a, b] of [[0, 0], [29, 0], [0, 29], [29, 29]]) tree(x + a, y + b);
 }
 function home(n, plan, x, y, roof, px, py, hf, pa) { const b = stamp(plan, x, y, { name: '', roof, home: n + 1, open: true, shop: 'home', hf: hf || .09 }); world.homes[n] = { b, get spot() { return b.spot; }, park: { x: px * T, y: py * T, a: pa === undefined ? Math.PI / 2 : pa } }; }
+function den(g, x, y) { // a gang hideout: a fenced yard with junk cars, a fire going, and one way in at the front
+  fillG(x, y, 30, 30, g === 1 ? G.SAND : G.LOT); const b = stamp('hideout', x + 4, y + 7, { roof: ['#4e3a34', '#38474a', '#443a50'][g], hf: .1 }); b.den = g + 1; world.dens[g] = b;
+  fence(x, y, x + 19, y); fence(x + 25, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); fence(x, y + 29, x + 9, y + 29); fence(x + 20, y + 29, x + 29, y + 29);
+  for (const [a, c, t] of [[2, 25, 'sedan'], [25, 25, 'van']]) { wrecks.push({ x: (x + a + .8) * T, y: (y + c + 1) * T, a: (a < 9 ? .2 : -.15), type: t, col: ['#5a3a30', '#3f5658', '#4a3f5a'][g] }); for (let q = 0; q < 6; q++) solid[idx(x + a + q % 3 - (q % 3 === 2 ? 2 : 0), y + c + (q > 2 ? 1 : 0))] = S.PROP; }
+  props.push({ k: 'barrel', x: (x + 9) * T, y: (y + 25.5) * T, r: 0, down: 0, a: 0 }, { k: 'barrel', x: (x + 21) * T, y: (y + 25.5) * T, r: 0, down: 0, a: 0 }, { k: 'trash', x: (x + 2) * T, y: (y + 9) * T, r: 0, down: 0, a: 0 }, { k: 'trash', x: (x + 27.4) * T, y: (y + 16) * T, r: 0, down: 0, a: 0 }); tree(x + 1, y + 2); street('m', x + 27, y + 10); street('m', x + 2, y + 17);
+}
 function showCar(type, x, y) { wrecks.push({ x: x * T, y: y * T, a: -Math.PI / 2, type, col: rpick(NICE[type] || PAINT), clean: 1 }); for (let j = -1; j <= 1; j++) solid[idx(x | 0, (y + j) | 0)] = S.PROP; }
 const streetAt = new Map();
 function street(t, x, y) { const i = idx(x | 0, y | 0); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.PROP; const o = { t, x: ((x | 0) + .5) * T, y: ((y | 0) + .5) * T, b: STREET, got: false, tile: i, tier: 1 + tierAt((x - MX) / PITCH | 0, (y - MX) / PITCH | 0) }; objects.push(o); streetAt.set(i, o); }
 function lot(x, y, w) { for (let i = 0; i + 2 < w; i += 3) if (rnd() < .5) park(x + i + 1.5, y + 2, rnd() < .5 ? Math.PI / 2 : -Math.PI / 2); world.lots.push([x, y, w]); }
 
-const world = { lots: [], boats: [], homes: [], buyers: [], hangs: [] };
+const world = { lots: [], boats: [], homes: [], buyers: [], hangs: [], dens: [] };
 const tierAt = (i, j) => { const d = districtAt(i, j), n = HOMES.findIndex(h => h.opens.includes(d)); return n < 0 ? HOMES.length : n; }; // which home opens this block
 const PAINT = ['#6e2a27', '#2e4656', '#54564f', '#7a745f', '#26282b', '#8b8d8a', '#3a4b3a', '#7d5a2e', '#4a3a55'];
 const NICE = { junker: ['#6b4a34', '#5a5a4a', '#4f4038'], muscle: ['#8a2620', '#1d2a44', '#c0692a', '#23252a'], suv: ['#1f2226', '#d8d5cc', '#3f4a3a'], coupe: ['#a32c26', '#dcd9d0', '#27435c'], sport: ['#c22a20', '#d9a520', '#1f5f7a', '#e8e4da'], lux: ['#17181c', '#dedbd2', '#3a2a30'], super: ['#d6b11e', '#c8361f', '#2a7a5c', '#d9dde0'], hyper: ['#d3231b', '#12141a', '#e6e6e6'] };
@@ -361,10 +370,14 @@ const allSpots = parkSpots.slice(), solid0 = solid.slice(), streetN = objects.le
 /* ---------- which floor plan goes where: decided by the save file, so two people online see the same rooms ---------- */
 function mixN(a, b) { let n = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 77, 0xc2b2ae35); n = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); return (n ^ n >>> 13) >>> 0; }
 const homeLay = n => { const l = PLANS[world.homes[n].b.plan].length, c = st.lay && st.lay[n]; return c >= 0 ? c % l : mixN(st.seed || 1, 900 + n) % l; };
+function denSpots(b) { // where the front and back doors ended up in this floor plan, and the two who stand outside
+  const mine = doors.filter(d => d.b === b.id), y1 = b.y + b.h - 1; b.front = mine.find(d => d.kind === 'D' && (d.y / T | 0) === y1); b.back = mine.find(d => d.kind === 'L');
+  for (const s of [-1, 1]) b.spawns.push({ k: 'G', out: 1, x: b.front.x + s * 34, y: (y1 + 2.4) * T, dead: false });
+}
 let layN = 0; // goes up every time the rooms change
 function layOut(seed, homesToo) {
   doors.length = 0; lasers.length = 0; objects.length = streetN; doorAt.clear(); glassAt.clear(); solid.set(solid0); const n = {}, real = buildings.filter(b => b && !b.tower);
-  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, mixN(seed, b.id + 5000) % 2); } // neighbours never get the same one twice in a row
+  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, mixN(seed, b.id + 5000) % 2); if (b.den) denSpots(b); } // neighbours never get the same one twice in a row
   world.homes.forEach((h, k) => fillPlan(h.b, homesToo ? homeLay(k) : 0)); // homes go last, so changing one doesn't renumber the other doors
   settle(real);
 }
