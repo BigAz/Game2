@@ -1,7 +1,8 @@
 // REDLINE - which parts of the city are open, and buying homes and cars.
 'use strict';
 const blockTier = new Uint8Array(NBX * NBY); for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) blockTier[j * NBX + i] = tierAt(i, j);
-const blockOpen = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY && blockTier[j * NBX + i] <= st.hm;
+const openTier = () => MATE ? Math.max(st.hm, MATE.hm || 0) : st.hm; // online, whoever got further opens the city for both
+const blockOpen = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY && blockTier[j * NBX + i] <= openTier();
 function segOpen(i, j, d) { // is the street from this junction in this direction drivable? It is if either side of it is open
   const [dx, dy] = DIRS[d]; if (!okN(i, j) || !okN(i + dx, j + dy)) return false;
   if (dx) { const a = dx > 0 ? i : i - 1; return blockOpen(a, j - 1) || blockOpen(a, j); } const b = dy > 0 ? j : j - 1; return blockOpen(i - 1, b) || blockOpen(i, b);
@@ -26,7 +27,7 @@ function gateTick(dt) { // bump into a barrier and it tells you what opens it
   if ((gateT -= dt) > 0) return; gateT = .25; const r = P.car ? 3 : 1, a = P.x / T | 0, b = P.y / T | 0;
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (solid[idx(a + x, b + y)] === S.GATE) {
     let n = 99; for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [9, 0], [-9, 0], [0, 9], [0, -9]]) { const u = a + x + i, v = b + y + j; if (inMap(u, v) && !allow[idx(u, v)]) n = Math.min(n, blockTier[clamp((v - MX - 3) / PITCH | 0, 0, NBY - 1) * NBX + clamp((u - MX - 3) / PITCH | 0, 0, NBX - 1)]); }
-    if (n > st.hm && HOMES[n]) { hooks.toast('Closed. The ' + HOMES[n].name + ' opens this area.'); gateT = 6; } return;
+    if (n > openTier() && HOMES[n]) { hooks.toast('Closed. The ' + HOMES[n].name + ' opens this area.'); gateT = 6; } return;
   }
 }
 
@@ -42,11 +43,12 @@ function buyHome() {
 const myCar = () => st.cars[st.car], saleCol = {}, colorFor = t => saleCol[t] || (saleCol[t] = pick(NICE[t] || PAINT)), fixPrice = q => Math.round(CARS[q.t].price * .08 / 10) * 10;
 function spawnHomeCar() { // your car waits outside your place, with whatever is in its trunk
   if (P.car && P.car.mine) return; if (myCar().w) { if (CARS[myCar().t].price === 0) myCar().w = 0; else { st.car = 0; st.cars[0].w = 0; } }
-  const h = homeNow().park, q = myCar(); cars = cars.filter(c => !c.mine && hyp(c.x - h.x, c.y - h.y) > 48); mkCar(q.t, h.x, h.y, h.a, { mine: 1, col: q.c });
+  const h = { ...homeNow().park }, q = myCar(); if (MATE && cars.some(c => c.mates && hyp(c.x - h.x, c.y - h.y) < 48)) { const s = h.a ? [38, -38, 76] : [60, -60], k = s.find(d => !pushOut({ x: h.x + d, y: h.y }, 12, blocksWalk)); h.x += k || 38; } // your friend parked there first
+  cars = cars.filter(c => !c.mine && (c.mates || hyp(c.x - h.x, c.y - h.y) > 34)); mkCar(q.t, h.x, h.y, h.a, { mine: 1, col: q.c });
 }
 function buyCar(t, out) {
   const k = CARS[t]; if (st.cash < k.price) return; if (st.trunk.length > k.trunk) { hooks.toast('Too many bags for that trunk. Sell some first.'); return; }
   st.cash -= k.price; st.cars.push({ t, c: colorFor(t) }); delete saleCol[t]; st.car = st.cars.length - 1; snd.play('win');
-  if (P.car && P.car.mine) { P.x = P.car.x; P.y = P.car.y; P.car = null; } cars = cars.filter(c => !c.mine && hyp(c.x - out.x, c.y - out.y) > 50); mkCar(t, out.x, out.y, out.a, { mine: 1, col: myCar().c }); hooks.toast(k.name + ' is yours. It’s parked by the street.'); hooks.changed(); save();
+  if (P.car && P.car.mine) { P.x = P.car.x; P.y = P.car.y; P.car = null; } cars = cars.filter(c => !c.mine && (c.mates || hyp(c.x - out.x, c.y - out.y) > 50)); mkCar(t, out.x, out.y, out.a, { mine: 1, col: myCar().c }); hooks.toast(k.name + ' is yours. It’s parked by the street.'); hooks.changed(); save();
 }
 function useCar(i) { const q = st.cars[i], k = CARS[q.t]; if (st.trunk.length > k.trunk) { hooks.toast('That trunk is too small for your bags.'); return; } st.car = i; if (P.car && P.car.mine) P.car = null; spawnHomeCar(); hooks.toast(k.name + ' is out front.'); }

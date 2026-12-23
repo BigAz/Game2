@@ -6,6 +6,19 @@ A gritty top-down open-world crime sandbox that runs in the browser. You just go
 
 Three save files, kept in your browser.
 
+## Playing online
+1. One person picks **Play with a friend**, then **Host a game**, and gets a 4-letter room code. You can also get a code from the pause menu.
+2. The other person picks **Play with a friend**, then **Join a game**, and types the code.
+
+- You share one city: same traffic, police, people and broken stuff. Each of you keeps your own money, guns, cars, home and save file.
+- Your own character, car and shooting run on your own device, so moving never waits on the internet, whether you host or join.
+- Press F at your friend's car to ride along. You can shoot from the passenger seat. Drop a bag with G to hand it over.
+- Whoever has the better home opens those areas for both of you while you play.
+- The pause menu can jump you to your friend. The city keeps going while you're in menus.
+- The two devices connect directly. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.
+
+Online play uses [PeerJS](https://peerjs.com) (MIT license, in `js/peerjs-LICENSE.txt`). If you change the game, raise `BUILD` in `js/net.js` so old and new versions don't mix.
+
 ## Moving up
 | Home | Price | Opens |
 |---|---|---|

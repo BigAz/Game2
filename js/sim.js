@@ -6,7 +6,13 @@ const R = Math.random, pick = a => a[(R() * a.length) | 0], hyp = Math.hypot;
 
 const FRESH = () => ({ v: 1, map: 3, cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, met: 0, crew: [], paid: {}, bags: [], trunk: [], tips: {}, armor: 0, clock: 21.05, played: 0 });
 let st = FRESH();
-const P = { x: 0, y: 0, a: -Math.PI / 2, ma: 0, w: 0, ad: 100, md: 100, hp: 100, stam: 1, gun: 'fists', cool: 0, reload: 0, flash: 0, walk: 0, car: null, dead: 0, hurt: 0, swing: 0, player: 1, shirt: '#3c4048', hair: '#1d1714', skin: '#8d5a3c' };
+let P = { x: 0, y: 0, a: -Math.PI / 2, ma: 0, w: 0, ad: 100, md: 100, hp: 100, stam: 1, gun: 'fists', cool: 0, reload: 0, flash: 0, walk: 0, car: null, dead: 0, hurt: 0, swing: 0, player: 1, shirt: '#3c4048', hair: '#1d1714', skin: '#8d5a3c' };
+const ME = P; let MATE = null; // ME is you. MATE is your friend, when you play online
+const as = (q, f) => { if (q === P) return f(); const o = P; P = q; try { return f(); } finally { P = o; } }; // run a rule as if this player was "you"
+const duo = () => MATE ? [ME, MATE] : [ME], nearD = (x, y) => MATE ? Math.min(hyp(x - ME.x, y - ME.y), hyp(x - MATE.x, y - MATE.y)) : hyp(x - P.x, y - P.y); // how far the closest player is
+const closest = (x, y) => MATE && !MATE.dead && (ME.dead || hyp(x - MATE.x, y - MATE.y) < hyp(x - ME.x, y - ME.y)) ? MATE : ME;
+let mark = ME; // the player police saw last
+const viewOf = q => q === ME ? viewR() : q.vr || 700, seenBy = (x, y, m) => duo().some(q => hyp(x - q.x, y - q.y) < viewOf(q) + m);
 const cam = { x: 0, y: 0, z: 2.3, shake: 0 };
 const keys = {}, mouse = { x: 640, y: 360, down: false, hit: false };
 let people = [], cars = [], bullets = [], parts = [], decals = [], pickups = [];
@@ -20,7 +26,7 @@ let heat = 0, lastSeen = 99, lk = { x: 0, y: 0 }, time = 0, mode = 'title', act 
 const level = () => heat <= 0 ? 0 : Math.min(5, Math.ceil(heat / 20));
 const gunOf = id => GUNS.find(g => g.id === id), G0 = () => gunOf(P.gun);
 const inB = () => buildings[bAt(P.x, P.y)];
-const hooks = { toast() { }, say() { }, radio() { }, shop() { }, cards() { }, changed() { }, dead() { }, tip() { }, trunk() { }, opened() { } };
+const hooks = { toast() { }, say() { }, radio() { }, shop() { }, cards() { }, changed() { }, dead() { }, tip() { }, trunk() { }, opened() { }, both(s) { hooks.toast(s); NET.ev('to', s); } }; // both = a message for everyone playing
 let SLOT = -1; // which of the 3 save files is open, -1 on the title screen
 const SLOTKEY = i => 'redline-file' + (i + 1);
 const save = () => { if (SLOT < 0) return; try { localStorage.setItem(SLOTKEY(SLOT), JSON.stringify(st)); } catch (e) { } };
@@ -83,14 +89,15 @@ function noise(x, y, r) { // a loud sound: guards and police come looking, every
 }
 function scare(p) { if (!p.at) p.at = { x: P.x, y: P.y }; if (p.kind === 'ped') { p.st = 'run'; p.t = 5 + R() * 4; if (!p.told) { p.told = 1; p.call = 2 + R() * 2; } } else if (p.kind === 'clerk' || p.kind === 'res') { if (p.st !== 'up') { p.st = 'run'; if (!p.call) p.call = 2.2; } } }
 const patrolSees = r => cars.some(c => c.patrol && hyp(c.x - P.x, c.y - P.y) < r && los(c.x, c.y, P.x, P.y, s => isOpaque(s)));
-const copEyes = () => cars.some(c => c.cop && hyp(c.x - P.x, c.y - P.y) < 340 && los(c.x, c.y, P.x, P.y, isOpaque)) || people.some(p => p.kind === 'cop' && !p.dead && p.sees && hyp(p.x - P.x, p.y - P.y) < 340);
+const seen = p => MATE && !NET.guest ? P === ME ? p.meSees : p.maSees : p.sees; // can this person and the current player see each other?
+const copEyes = () => cars.some(c => c.cop && hyp(c.x - P.x, c.y - P.y) < 340 && los(c.x, c.y, P.x, P.y, isOpaque)) || people.some(p => p.kind === 'cop' && !p.dead && seen(p) && hyp(p.x - P.x, p.y - P.y) < 340);
 const isHot = c => !!c && c.hot > time; // driving a car that's been reported stolen
 // can this cop pick you out? Easy in a chase or in a stolen car, hard if they never saw you
 function spots(o, D, far) {
   if (lastSeen < 4 && !unseen) return D < far; const hot = isHot(P.car), r = P.car ? hot ? 330 : unseen ? 110 : 270 : 190;
   return D < r && Math.abs(angd(o.a, Math.atan2(P.y - o.y, P.x - o.x))) < (hot ? 1.5 : 1.1);
 }
-function see() { if (unseen && heat > 0) { unseen = false; onWay = 0; hooks.toast(isHot(P.car) ? 'They spotted the stolen car.' : 'They spotted you.'); snd.play('up'); hooks.changed(); } lost.x = lk.x = P.x; lost.y = lk.y = P.y; lastSeen = 0; }
+function see() { if (unseen && heat > 0) { unseen = false; onWay = 0; if (isHot(P.car)) hooks.both('They spotted the stolen car.'); else hooks.both('They spotted ' + (P === ME ? 'you.' : MATE.name + '.'), 'They spotted ' + (P === ME ? NET.myName() + '.' : 'you.')); snd.play('up'); hooks.changed(); } if (P !== mark && lastSeen < 1 && !mark.dead && MATE) return; mark = P; lost.x = lk.x = P.x; lost.y = lk.y = P.y; lastSeen = 0; }
 function guardSee() { lk.x = P.x; lk.y = P.y; if (heat <= 0) lastSeen = 0; } // guards aren't police
 function crime(n, at) { // police get sent to where it happened. They only come after you if they see you
   const seen = copEyes(), x = at ? at.x : P.x, y = at ? at.y : P.y;
@@ -108,13 +115,13 @@ function heatTick(dt) {
     if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .35)); // the longer they chase you, the more they send
     if (lastSeen < 6 && heat < heatGoal) heat = Math.min(heatGoal, heat + dt * .8); if (lastSeen >= 6) heatGoal = heat;
   }
-  const l = level(); if (l > lastLevel && lastLevel) { hooks.changed(); snd.play('up'); hooks.toast('Heat level ' + l + '. More police coming.'); if (R() < .5) hooks.radio(pick(RADIO_HOT)); } lastLevel = l;
+  const l = level(); if (l > lastLevel && lastLevel) { hooks.changed(); snd.play('up'); hooks.both('Heat level ' + l + '. More police coming.'); if (R() < .5) hooks.radio(pick(RADIO_HOT)); } lastLevel = l;
 }
-function alarm(b, why) { if (!b || b.alarm > 0) return; b.alarm = 40; crime(18 + b.tier * 7, bAt(P.x, P.y) === b.id ? null : { x: (b.x + b.w / 2) * T, y: (b.flip ? b.y - 1 : b.y + b.h + 1) * T }); hooks.toast(why || 'The alarm is going off. Grab what you can.'); }
+function alarm(b, why) { if (!b || b.alarm > 0) return; b.alarm = 40; crime(18 + b.tier * 7, bAt(P.x, P.y) === b.id ? null : { x: (b.x + b.w / 2) * T, y: (b.flip ? b.y - 1 : b.y + b.h + 1) * T }); hooks.both(why || 'The alarm is going off. Grab what you can.'); }
 
 /* ---------- scenery that breaks ---------- */
-function breakTree(t, a) { if (t.down) return; t.down = time || .01; t.a = a; t.fall = 0; solid[t.i] = 0; snd.play('crash', t.x, t.y); part(t.x, t.y, 18, { v: 110, c: '#46532f', r: 3, life: .9, k: 1 }); part(t.x, t.y, 8, { v: 80, c: '#7a5b3c', r: 2, life: .6, k: 1 }); }
-function breakProp(p, a) { if (p.down) return; p.down = time || .01; p.a = a; p.fall = 0; if (p.k === 'pump') { blast(p); return; } snd.play(p.k === 'lamp' ? 'crash' : 'thud', p.x, p.y); part(p.x, p.y, p.k === 'lamp' ? 12 : 7, { v: 130, c: p.k === 'lamp' ? '#ffd98a' : p.k === 'bin' ? '#8f8a7c' : p.k === 'bench' ? '#7a5b3c' : '#b0453a', r: 1.8, life: .5, k: 1 }); if (p.k === 'lamp') snd.play('glass', p.x, p.y); }
+function breakTree(t, a) { if (t.down) return; NET.ev('tr', trees.indexOf(t), a); t.down = time || .01; t.a = a; t.fall = 0; solid[t.i] = 0; snd.play('crash', t.x, t.y); part(t.x, t.y, 18, { v: 110, c: '#46532f', r: 3, life: .9, k: 1 }); part(t.x, t.y, 8, { v: 80, c: '#7a5b3c', r: 2, life: .6, k: 1 }); }
+function breakProp(p, a) { if (p.down) return; NET.ev(p.k === 'lamp' ? 'la' : 'pr', (p.k === 'lamp' ? lamps : props).indexOf(p), a); p.down = time || .01; p.a = a; p.fall = 0; if (p.k === 'pump') { if (!NET.rx) blast(p); return; } snd.play(p.k === 'lamp' ? 'crash' : 'thud', p.x, p.y); part(p.x, p.y, p.k === 'lamp' ? 12 : 7, { v: 130, c: p.k === 'lamp' ? '#ffd98a' : p.k === 'bin' ? '#8f8a7c' : p.k === 'bench' ? '#7a5b3c' : '#b0453a', r: 1.8, life: .5, k: 1 }); if (p.k === 'lamp') snd.play('glass', p.x, p.y); }
 const scenery = () => [lamps, props];
 function hitScenery(c) {
   const sp = hyp(c.vx, c.vy); if (sp < 45) return; const a = Math.atan2(c.vy, c.vx), ca = Math.cos(c.a), sa = Math.sin(c.a);
@@ -123,23 +130,23 @@ function hitScenery(c) {
 function ramStreet(o, c) { // run over a parking meter and the change goes everywhere
   solid[o.tile] = 0; snd.play('crash', o.x, o.y); part(o.x, o.y, 9, { v: 110, c: '#b9b4a4', r: 1.6, life: .5, k: 1 }); c.vx *= .82; c.vy *= .82; hurtCar(c, 3); if (P.car === c) cam.shake = Math.max(cam.shake, 4);
   if (!o.got && LOOT[o.t].pocket) { const v = lootValue(o, buildings[o.b], LOOT[o.t]); for (let i = 0; i < 3; i++) drop('cash', o.x + (R() - .5) * 46, o.y + (R() - .5) * 46, Math.max(1, Math.round(v / 3))); }
-  o.got = true; o.back = time + 240; if (P.car === c && copEyes()) crime(8);
+  o.got = true; o.back = time + 240; NET.obj(o); if (P.car === c && copEyes()) crime(8);
 }
 let regT = 0;
 function sceneryTick(dt) {
   for (const list of [trees, lamps, props]) for (const p of list) if (p.down) { if (p.fall < 1) p.fall = Math.min(1, p.fall + dt * 3); if (p.k === 'hydrant' && time - p.down < 30 && Math.abs(p.x - P.x) < 500 && Math.abs(p.y - P.y) < 400) part(p.x, p.y, 1, { v: 75, c: '#cfe0ea', r: 2.6, life: .55, grow: 5, k: 2 }); }
-  if ((regT -= dt) > 0) return; regT = 3; for (const o of streetAt.values()) if (o.got && time > o.back && hyp(o.x - P.x, o.y - P.y) > 900) resetO(o); for (const list of [trees, lamps, props]) for (const p of list) if ((p.down && time - p.down > 100 || p.out) && hyp(p.x - P.x, p.y - P.y) > 1200) fixOne(p);
+  if ((regT -= dt) > 0 || NET.guest) return; regT = 3; for (const o of streetAt.values()) if (o.got && time > o.back && nearD(o.x, o.y) > 900) { resetO(o); NET.obj(o); } for (const list of [trees, lamps, props]) for (const p of list) if ((p.down && time - p.down > 100 || p.out) && nearD(p.x, p.y) > 1200) { fixOne(p); NET.ev('fx', [trees, lamps, props].indexOf(list), list.indexOf(p)); }
 }
 function fixOne(p) { p.down = 0; p.out = 0; p.fall = 0; if (p.r && p.i !== undefined) { p.hp = 220; solid[p.i] = S.TREE; } }
 /* ---------- glass and doors ---------- */
-function breakGlass(i, ang) { const g = glassAt.get(i); if (!g) return; let any = 0; for (const k of g.tiles) if (solid[k] === S.GLASS) { any = 1; solid[k] = S.BROKEN; const x = (k % MW + .5) * T, y = ((k / MW | 0) + .5) * T; part(x, y, 9, { v: 90, a: ang, arc: 2.4, c: '#bfe0e4', r: 1.5, life: .6, k: 1 }); decal({ k: 'glass', x, y, a: R() * TAU }); } if (any) { snd.play('glass', (i % MW) * T, (i / MW | 0) * T); b_hot(buildings[g.b]); } }
+function breakGlass(i, ang) { const g = glassAt.get(i); if (!g) return; let any = 0; for (const k of g.tiles) if (solid[k] === S.GLASS) { if (!any) NET.ev('gl', i, ang); any = 1; solid[k] = S.BROKEN; const x = (k % MW + .5) * T, y = ((k / MW | 0) + .5) * T; part(x, y, 9, { v: 90, a: ang, arc: 2.4, c: '#bfe0e4', r: 1.5, life: .6, k: 1 }); decal({ k: 'glass', x, y, a: R() * TAU }); } if (any) { snd.play('glass', (i % MW) * T, (i / MW | 0) * T); b_hot(buildings[g.b]); } }
 function b_hot(b) { if (!b) return; b.hot = 1; for (const p of people) if (p.b === b.id && !p.dead) { if (p.kind === 'guard') p.mad = 1; else if (p.st !== 'up') scare(p); } }
 function doorsTick(dt) {
   for (const d of doors) {
-    if (Math.abs(d.x - P.x) > 800 || Math.abs(d.y - P.y) > 800) continue;
+    if (nearD(d.x, d.y) > 1100) continue;
     const near = (o, r) => Math.abs(o.x - d.x) < d.w / 2 + r && Math.abs(o.y - d.y) < d.h / 2 + r;
     if (d.down) { d.s = 1; continue; } // somebody drove through it
-    let want = P.car ? !!buildings[d.b].home && !d.lock && near(P, 46) : near(P, 15) && !d.lock;
+    let want = !d.lock && duo().some(q => q.car ? !!buildings[d.b].home && near(q, 46) : near(q, 15));
     if (!want) for (const p of people) if (!p.dead && near(p, 11) && d.kind !== 'V') { want = true; break; }
     if (want) { if (!d.open) { d.open = true; for (const k of d.tiles) solid[k] = S.OPEN; if (hyp(d.x - P.x, d.y - P.y) < 200) snd.play('door'); } d.t = .5; }
     else if (d.open && (d.t -= dt) < 0 && !cars.some(c => Math.abs(c.x - d.x) < d.w / 2 + 24 && Math.abs(c.y - d.y) < d.h / 2 + 24)) { d.open = false; for (const k of d.tiles) solid[k] = S.DOOR; }
@@ -148,19 +155,20 @@ function doorsTick(dt) {
 }
 
 /* ---------- bullets and damage ---------- */
-function shoot(o, a, g, dmg, team) { bullets.push({ x: o.x + Math.cos(a) * 13, y: o.y + Math.sin(a) * 13, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, t: .62 * (g && g.far || 1), dmg, team, own: o.car || o }); }
+function shoot(o, a, g, dmg, team) { const b = { x: o.x + Math.cos(a) * 13, y: o.y + Math.sin(a) * 13, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, t: .62 * (g && g.far || 1), dmg, team, own: o.car || o }; bullets.push(b); NET.shot(b, o, g); }
 function bulletsTick(dt) {
   for (const b of bullets) {
     b.t -= dt; const n = 3;
     for (let k = 0; k < n && b.t > 0; k++) {
       b.x += b.vx * dt / n; b.y += b.vy * dt / n; const tx = b.x / T | 0, ty = b.y / T | 0, i = idx(tx, ty), s = tileAt(b.x, b.y), back = Math.atan2(-b.vy, -b.vx);
-      if (s === S.GLASS) { breakGlass(i, back + Math.PI); b.dmg *= .85; }
-      else if (blocksShot(s)) { b.t = 0; if (s === S.TREE) { const t = treeAt.get(i); if (t && (t.hp -= b.dmg) <= 0) breakTree(t, Math.atan2(b.vy, b.vx)); } part(b.x, b.y, 4, { v: 70, a: back, arc: 1.6, c: '#d8c9a6', r: 1.2, life: .25, k: 1 }); break; }
-      if (b.team === 0) { for (const l of props) if (l.k === 'pump' && !l.down && Math.abs(l.x - b.x) < 8 && Math.abs(l.y - b.y) < 8) { b.t = 0; breakProp(l, 0); crime(15, l); break; } for (const l of lamps) if (!l.down && !l.out && Math.abs(l.x - b.x) < 5 && Math.abs(l.y - b.y) < 5) { l.out = 1; snd.play('glass', l.x, l.y); part(l.x, l.y, 6, { v: 80, c: '#ffd98a', r: 1.4, k: 1 }); } for (const o of objects) if (!o.got && o.t === 'C' && Math.abs(o.x - b.x) < 8 && Math.abs(o.y - b.y) < 8 && !o.cracked) { o.cracked = 1; snd.play('glass', o.x, o.y); part(o.x, o.y, 6, { v: 60, c: '#bfe0e4', r: 1.3, k: 1 }); b_hot(buildings[o.b]); } }
-      for (const c of cars) { if (c === b.own) continue; const dx = b.x - c.x, dy = b.y - c.y; if (dx * dx + dy * dy > 900) continue; const ca = Math.cos(c.a), sa = Math.sin(c.a); if (Math.abs(dx * ca + dy * sa) < c.L / 2 && Math.abs(-dx * sa + dy * ca) < c.W / 2) { b.t = 0; hurtCar(c, b.dmg * .8, b.team === 0); if (P.car === c && b.team) hurtP(b.dmg * .45); part(b.x, b.y, 4, { v: 90, a: back, arc: 1.6, c: '#ffcf7a', r: 1.1, life: .2, k: 1 }); break; } }
+      if (s === S.GLASS) { if (!b.ghost) breakGlass(i, back + Math.PI); b.dmg *= .85; }
+      else if (blocksShot(s)) { b.t = 0; if (s === S.TREE) { const t = treeAt.get(i); if (t && !b.ghost && (t.hp -= b.dmg) <= 0) breakTree(t, Math.atan2(b.vy, b.vx)); } part(b.x, b.y, 4, { v: 70, a: back, arc: 1.6, c: '#d8c9a6', r: 1.2, life: .25, k: 1 }); break; }
+      if (b.team === 0 && !b.ghost) { for (const l of props) if (l.k === 'pump' && !l.down && Math.abs(l.x - b.x) < 8 && Math.abs(l.y - b.y) < 8) { b.t = 0; breakProp(l, 0); crime(15, l); break; } for (const l of lamps) if (!l.down && !l.out && Math.abs(l.x - b.x) < 5 && Math.abs(l.y - b.y) < 5) { l.out = 1; NET.ev('lo', lamps.indexOf(l)); snd.play('glass', l.x, l.y); part(l.x, l.y, 6, { v: 80, c: '#ffd98a', r: 1.4, k: 1 }); } for (const o of objects) if (!o.got && o.t === 'C' && Math.abs(o.x - b.x) < 8 && Math.abs(o.y - b.y) < 8 && !o.cracked) { o.cracked = 1; NET.obj(o); snd.play('glass', o.x, o.y); part(o.x, o.y, 6, { v: 60, c: '#bfe0e4', r: 1.3, k: 1 }); b_hot(buildings[o.b]); } }
+      for (const c of cars) { if (c === b.own) continue; const dx = b.x - c.x, dy = b.y - c.y; if (dx * dx + dy * dy > 900) continue; const ca = Math.cos(c.a), sa = Math.sin(c.a); if (Math.abs(dx * ca + dy * sa) < c.L / 2 && Math.abs(-dx * sa + dy * ca) < c.W / 2) { b.t = 0; if (!b.ghost && (b.team === 0 || mineCar(c))) hurtCar(c, b.dmg * .8, b.team === 0); if (P.car === c && b.team) hurtP(b.dmg * .45); part(b.x, b.y, 4, { v: 90, a: back, arc: 1.6, c: '#ffcf7a', r: 1.1, life: .2, k: 1 }); break; } }
       if (b.t <= 0) break;
       if (b.team && !P.car && !P.dead && hyp(b.x - P.x, b.y - P.y) < 8) { b.t = 0; hurtP(b.dmg, b.own.kind === 'guard' ? 'A guard shot you.' : 'The police shot you.'); break; }
-      for (const p of people) if (!p.dead && (b.team === 0 || p.kind === 'ped') && b.own !== p && hyp(b.x - p.x, b.y - p.y) < 8.5) { b.t = 0; hurt(p, b.dmg, Math.atan2(b.vy, b.vx), b.team === 0); break; }
+      if (b.team && MATE && !MATE.car && !MATE.dead && hyp(b.x - MATE.x, b.y - MATE.y) < 8) { b.t = 0; break; }
+      for (const p of people) if (!p.dead && (b.team === 0 || p.kind === 'ped') && b.own !== p && hyp(b.x - p.x, b.y - p.y) < 8.5) { b.t = 0; if (!b.ghost && (b.team === 0 || !NET.guest)) hurt(p, b.dmg, Math.atan2(b.vy, b.vx), b.team === 0); break; }
     }
   }
   bullets = bullets.filter(b => b.t > 0);
@@ -179,14 +187,16 @@ function hurt(p, d, a, mine) {
     if (p.kind === 'cop' || p.kind === 'guard') { drop('ammo', p.x + 6, p.y, 12); if (R() < .35) drop('med', p.x - 8, p.y + 4, 30); }
   }
 }
-function drop(k, x, y, v) { pickups.push({ k, x, y, v, t: 60 }); }
+function dropPick(k) { k.id = k.id || NET.id(); pickups.push(k); NET.ev('pk', k); return k; }
+function drop(k, x, y, v) { dropPick({ k, x: Math.round(x), y: Math.round(y), v, t: 60 }); }
 function hurtP(d, why) { P.why = why || 'You got shot.'; if (P.dead || P.safe > 0) return; if (st.armor > 0) { const a = Math.min(st.armor, d * .6); st.armor -= a; d -= a; } P.hp -= d; P.hurt = 1; P.rest = 0; cam.shake = Math.max(cam.shake, 3); snd.play('hit'); if (P.hp <= 0) die(); }
-function die() { P.hp = 0; P.dead = 1; mini = null; P.car = null; snd.play('kia'); const lost = Math.round(st.cash * .1); st.cash -= lost; st.lostBags = st.bags.length; st.bags = []; hooks.dead(lost); }
-function freshStreets() { forget(); P.dead = 0; P.bust = 0; P.fall = 0; P.hurt = 0; P.car = null; P.safe = 2; heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; mini = null; act = null; bullets = []; people = []; pickups = []; zaps.length = 0; cars = cars.filter(c => !c.cop && !c.boom && !c.fire); gpsT = 0; buildings.forEach(b => { if (b) { b.live = false; b.alarm = 0; if (b.hot || b.hit) resetB(b); } }); }
-function respawn() { freshStreets(); P.hp = MAXHP; const h = homeNow().spot; P.x = h.x; P.y = h.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); save(); }
+function die() { P.hp = 0; P.dead = 1; mini = null; P.car = null; P.pass = 0; snd.play('kia'); const lost = Math.round(st.cash * .1); st.cash -= lost; st.lostBags = st.bags.length; st.bags = []; hooks.dead(lost); }
+function freshStreets() { forget(); P.dead = 0; P.bust = 0; P.fall = 0; P.hurt = 0; P.car = null; P.pass = 0; P.safe = 2; heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; mini = null; act = null; bullets = []; people = []; pickups = []; zaps.length = 0; cars = cars.filter(c => !c.cop && !c.boom && !c.fire); gpsT = 0; buildings.forEach(b => { if (b) { b.live = false; b.alarm = 0; if (b.hot || b.hit) resetB(b); } }); }
+function respawn() { if (NET.live) { NET.respawn(); return; } freshStreets(); P.hp = MAXHP; const h = homeNow().spot; P.x = h.x; P.y = h.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); save(); }
 
 /* ---------- cars ---------- */
-function mkCar(type, x, y, a, o) { const c = Object.assign({ x, y, a, vx: 0, vy: 0, st: 0, thr: 0, col: pick(PAINT), dent: 0, t: 0, id: R() }, CARS[type], { type }, o); c.max0 = c.hp; cars.push(c); return c; }
+const mineCar = c => !NET.live || (c.own ? 1 : 0) === (NET.guest ? 1 : 0); // is this device in charge of this car?
+function mkCar(type, x, y, a, o) { const c = Object.assign({ nid: NET.id(), own: NET.guest ? 1 : 0, x, y, a, vx: 0, vy: 0, st: 0, thr: 0, col: pick(PAINT), dent: 0, t: 0, id: R() }, CARS[type], { type, trunk: null }, o); c.max0 = c.hp; cars.push(c); return c; }
 function drive(c, dt) {
   const ca = Math.cos(c.a), sa = Math.sin(c.a); let f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
   const wet = c.brake ? 1.3 : 4.6; // wet road: the back end slides
@@ -204,7 +214,7 @@ function wallCar(c) {
   const cb = Math.cos(c.a), sb = Math.sin(c.a), r = c.W / 2 - .5;
   for (const k of [-1, 0, 1]) {
     const q = { x: c.x + cb * k * (c.L / 2 - r), y: c.y + sb * k * (c.L / 2 - r) }, ax = q.x, ay = q.y, sp = hyp(c.vx, c.vy);
-    pushOut(q, r, (s, x, y) => { if (s === S.BROKEN || s === S.OPEN) return false; if (sp > 55 && s === S.GLASS && ramGlass(idx(x, y), c, sp)) return false; if (sp > 55 && s === S.DOOR && ramDoor(doorAt.get(idx(x, y)), c, sp)) return false; if (s === S.PROP && bmap[idx(x, y)]) ramCase(idx(x, y), c, sp); if (s === S.PROP && sp > 70 && streetAt.has(idx(x, y))) { ramStreet(streetAt.get(idx(x, y)), c); return false; } if (s === S.TREE && sp > 105) { breakTree(treeAt.get(idx(x, y)), Math.atan2(c.vy, c.vx)); c.vx *= .6; c.vy *= .6; hurtCar(c, sp * .06); if (P.car === c) cam.shake = 7; return false; } if (s === S.FENCE && sp > 60) { solid[idx(x, y)] = 0; dirty(x, y); part((x + .5) * T, (y + .5) * T, 5, { v: 80, c: '#8a8f8f', r: 1.5, k: 1 }); c.vx *= .9; c.vy *= .9; return false; } return blocksWalk(s); });
+    pushOut(q, r, (s, x, y) => { if (s === S.BROKEN || s === S.OPEN) return false; if (sp > 55 && s === S.GLASS && ramGlass(idx(x, y), c, sp)) return false; if (sp > 55 && s === S.DOOR && ramDoor(doorAt.get(idx(x, y)), c, sp)) return false; if (s === S.PROP && bmap[idx(x, y)]) ramCase(idx(x, y), c, sp); if (s === S.PROP && sp > 70 && streetAt.has(idx(x, y))) { ramStreet(streetAt.get(idx(x, y)), c); return false; } if (s === S.TREE && sp > 105) { breakTree(treeAt.get(idx(x, y)), Math.atan2(c.vy, c.vx)); c.vx *= .6; c.vy *= .6; hurtCar(c, sp * .06); if (P.car === c) cam.shake = 7; return false; } if (s === S.FENCE && sp > 60) { solid[idx(x, y)] = 0; NET.ev('fe', idx(x, y)); dirty(x, y); part((x + .5) * T, (y + .5) * T, 5, { v: 80, c: '#8a8f8f', r: 1.5, k: 1 }); c.vx *= .9; c.vy *= .9; return false; } return blocksWalk(s); });
     const dx = q.x - ax, dy = q.y - ay, d = hyp(dx, dy); if (d < .02) continue;
     c.x += dx; c.y += dy; const nx = dx / d, ny = dy / d, vn = c.vx * nx + c.vy * ny;
     if (vn < 0) { c.vx -= vn * nx * 1.3; c.vy -= vn * ny * 1.3; c.vx *= .97; c.vy *= .97; if (vn < -70) { hurtCar(c, -vn * .09, 0); snd.play('crash', c.x, c.y); part(c.x + cb * k * 20, c.y + sb * k * 20, 6, { v: 110, c: '#ffcf7a', r: 1.2, life: .3, k: 1 }); if (P.car === c) cam.shake = Math.min(8, -vn * .03); } }
@@ -220,31 +230,37 @@ function carsHit(a, b) {
     if (v < 0) { const J = -v * .62; a.vx -= nx * J; a.vy -= ny * J; b.vx += nx * J; b.vy += ny * J; const tw = J * .004; a.a += (i * ny * Math.cos(a.a) - i * nx * Math.sin(a.a)) * -tw * .3; b.a += (j * ny * Math.cos(b.a) - j * nx * Math.sin(b.a)) * tw * .3; if (J > 28) { a.knock = b.knock = 1; hurtCar(a, J * .08); hurtCar(b, J * .08); snd.play('crash', ax, ay); part((ax + bx) / 2, (ay + by) / 2, 5, { v: 100, c: '#ffcf7a', r: 1.2, life: .3, k: 1 }); if (a === P.car || b === P.car) { cam.shake = Math.min(7, J * .05); const o = a === P.car ? b : a; const mine = a === P.car ? va : -vb, his = a === P.car ? -vb : va; if (o.cop && mine > 90 && mine > his * 1.2 && time > (P.ramT || 0)) { P.ramT = time + 3; crime(6); } } } }
   }
 }
-function hurtCar(c, d) { if (c.boom) return; c.hp -= d; c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
+function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.tell('hc', c.nid, Math.round(d)); return; } c.hp -= d; c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
 function boom(c) {
   c.boom = 1; c.fire = 0; c.t = 40; c.ai = null; c.cop = 0; const t = trunkOf(c); if (t.length) { hooks.toast(plural(t.length, 'bag') + ' burned up in that trunk.'); t.length = 0; } if (c.mine) { myCar().w = 1; hooks.changed(); }
   if (P.car === c) { exitCar(true); hurtP(95, 'Your car blew up.'); blast(c, true); } else blast(c);
 }
 function blast(c, safe) {
-  snd.play('boom', c.x, c.y); cam.shake = Math.max(cam.shake, 12 * clamp(1 - hyp(c.x - P.x, c.y - P.y) / 500, 0, 1));
+  NET.ev('bl', Math.round(c.x), Math.round(c.y)); snd.play('boom', c.x, c.y); cam.shake = Math.max(cam.shake, 12 * clamp(1 - hyp(c.x - P.x, c.y - P.y) / 500, 0, 1));
   part(c.x, c.y, 26, { v: 170, c: '#ff9a3c', r: 7, life: .55, grow: 14, k: 3 }); part(c.x, c.y, 22, { v: 70, c: '#2a2624', r: 9, life: 1.6, grow: 16, k: 2 }); decal({ k: 'burn', x: c.x, y: c.y, a: R() * TAU });
   for (const l of [trees, lamps, props]) for (const p of l) if (!p.down && hyp(p.x - c.x, p.y - c.y) < 75) (l === trees ? breakTree : breakProp)(p, Math.atan2(p.y - c.y, p.x - c.x));
   const hitD = (o, f) => { const d = hyp(o.x - c.x, o.y - c.y); if (d < 90) f(110 * (1 - d / 100)); };
-  if (!safe && !P.car) hitD(P, d => hurtP(d, 'You stood too close to an explosion.')); for (const p of people) if (!p.dead) hitD(p, d => hurt(p, d, Math.atan2(p.y - c.y, p.x - c.x), 0)); for (const q of cars) if (q !== c) hitD(q, d => hurtCar(q, d));
+  if (!safe && !P.car) hitD(P, d => hurtP(d, 'You stood too close to an explosion.')); for (const p of people) if (!p.dead) hitD(p, d => hurt(p, d, Math.atan2(p.y - c.y, p.x - c.x), 0)); for (const q of cars) if (q !== c) hitD(q, d => hurtCar(q, d, 1));
 }
 function enterCar(c) {
   if (c.boom) return;
+  if (MATE && MATE.car === c && !MATE.pass) { P.car = c; P.pass = 1; P.reload = 0; snd.play('door'); if (!gunFits()) setGun(carried().find(g => g.car)?.id || 'fists'); hooks.toast('You’re riding with ' + MATE.name + '. You can still shoot.'); hooks.changed(); return; }
+  if (c.mates) { hooks.toast('That’s ' + MATE.name + '’s car. They have to drive it.'); return; }
+  if (!mineCar(c)) NET.take(c); else stealCar(c);
+  P.car = c; P.pass = 0; P.reload = 0; snd.play('door'); if (!gunFits()) setGun(carried().find(g => g.car)?.id || 'fists'); hooks.changed();
+}
+function stealCar(c) { // throw the driver out and call it in
   const driver = c.ai === 'traffic' && !c.cop; if (driver) { const p = mkPed(c.x - Math.sin(c.a) * -22, c.y + Math.cos(c.a) * -22); p.st = 'run'; p.t = 8; p.told = 1; }
   if (!c.mine && !c.taken) { // every stolen car gets called in, and police go to where you took it
     c.taken = 1; const police = c.cop || c.type === 'police', saw = copEyes(); crime(police ? 20 : 12, { x: c.x, y: c.y }); c.hot = time + HOT; if (!driver && !police) snd.play('alarm');
     hooks.toast(police ? 'You stole a police car.' : saw ? 'A cop saw you take it.' : 'Reported stolen. Cops are headed to this spot.');
   }
-  c.ai = null; c.cop = c.patrol = c.block = 0; c.spot = null; P.car = c; P.reload = 0; snd.play('door'); if (!gunFits()) setGun(carried().find(g => g.car)?.id || 'fists'); hooks.changed();
+  c.ai = null; c.cop = c.patrol = c.block = 0; c.spot = null;
 }
 const gunFits = () => P.gun === 'fists' || G0().car;
 function exitCar(force) {
   const c = P.car; if (!c) return; if (!force && hyp(c.vx, c.vy) > 140) { hooks.toast('Slow down first.'); return; }
-  for (const [s, k] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const q = { x: c.x + Math.sin(c.a) * -s * (c.W / 2 + 9) + Math.cos(c.a) * k * (c.L / 2 + 9), y: c.y + Math.cos(c.a) * s * (c.W / 2 + 9) + Math.sin(c.a) * k * (c.L / 2 + 9) }; const x = q.x, y = q.y; if (!pushOut(q, 7, blocksWalk) || force) { P.x = x; P.y = y; P.car = null; c.thr = c.st = 0; snd.play('door'); hooks.changed(); return; } }
+  for (const [s, k] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const q = { x: c.x + Math.sin(c.a) * -s * (c.W / 2 + 9) + Math.cos(c.a) * k * (c.L / 2 + 9), y: c.y + Math.cos(c.a) * s * (c.W / 2 + 9) + Math.sin(c.a) * k * (c.L / 2 + 9) }; const x = q.x, y = q.y; if (!pushOut(q, 7, blocksWalk) || force) { P.x = x; P.y = y; P.car = null; if (!P.pass) c.thr = c.st = 0; P.pass = 0; snd.play('door'); hooks.changed(); return; } }
   hooks.toast('No room to get out here.');
 }
 // traffic drives a lane from junction to junction
@@ -254,7 +270,7 @@ const laneP = (i, j, d, along) => { const n = NC(i, j), [dx, dy] = DIRS[d]; retu
 function spawnTraffic(cop) { const pat = cop === 'patrol';
   for (let k = 0; k < 12; k++) {
     const o = cop === true ? lk : P, i = Math.round((o.x / T - MX - 3) / PITCH) + (R() * 5 | 0) - 2, j = Math.round((o.y / T - MX - 3) / PITCH) + (R() * 5 | 0) - 2, d = R() * 4 | 0, [dx, dy] = DIRS[d]; if (!segOpen(i, j, (d + 2) % 4)) continue;
-    const p = laneP(i, j, d, -(70 + R() * 480)), D = hyp(p.x - P.x, p.y - P.y), lead = cop === true && !unseen && P.car ? 2.8 : 0, far = cop === true ? hyp(p.x - lk.x - (lead && P.car.vx * lead), p.y - lk.y - (lead && P.car.vy * lead)) : D; if (D < viewR() + 60 || far > (cop === true ? unseen ? 780 : 950 : 1150) || (cop === true && unseen && far < 380) || (cop === true && dx * (lk.x - p.x) + dy * (lk.y - p.y) < 0) || // backup comes from the way you're heading
+    const p = laneP(i, j, d, -(70 + R() * 480)), D = hyp(p.x - P.x, p.y - P.y), lead = cop === true && !unseen && P.car ? 2.8 : 0, far = cop === true ? hyp(p.x - lk.x - (lead && P.car.vx * lead), p.y - lk.y - (lead && P.car.vy * lead)) : D; if (D < viewR() + 60 || (MATE && seenBy(p.x, p.y, 60)) || far > (cop === true ? unseen ? 780 : 950 : 1150) || (cop === true && unseen && far < 380) || (cop === true && dx * (lk.x - p.x) + dy * (lk.y - p.y) < 0) || // backup comes from the way you're heading
       cars.some(c => hyp(c.x - p.x, c.y - p.y) < 80)) continue;
     const c = mkCar(cop ? 'police' : randType(p.x, p.y), p.x, p.y, d * Math.PI / 2, pat ? { cop: 1, patrol: 1, ai: 'traffic', col: '#22262b', i, j, d, wp: laneP(i, j, d, -52), stage: 0, sp: 88 } : cop ? { cop: 1, ai: 'cop', crew: 2, col: '#22262b', role: copN++ % 2, vx: dx * 230, vy: dy * 230 } : { ai: 'traffic', i, j, d, wp: laneP(i, j, d, -52), stage: 0, sp: 95 + R() * 45 }); return c;
   }
@@ -271,7 +287,7 @@ function trafficAI(c, dt) {
   }
   const want = Math.atan2(c.wp.y - c.y, c.wp.x - c.x), da = angd(c.a, want); let sp = c.stage === 1 ? 62 : D < 80 ? 78 : c.sp; if (c.panic > 0) { c.panic -= dt; sp = 210; }
   const ca = Math.cos(c.a), sa = Math.sin(c.a), block = o => { const dx = o.x - c.x, dy = o.y - c.y, f = dx * ca + dy * sa, l = Math.abs(-dx * sa + dy * ca); return f > 8 && f < 62 + (c.f || 0) * .25 && l < 15; };
-  let stop = false; for (const o of cars) if (o !== c && block(o) && !(o.wait > 2 && c.id > o.id)) { stop = true; break; } if (!stop && !P.car && block(P)) stop = true; if (!stop) for (const p of people) if (!p.dead && block(p)) { stop = true; break; }
+  let stop = false; for (const o of cars) if (o !== c && block(o) && !(o.wait > 2 && c.id > o.id)) { stop = true; break; } if (!stop && duo().some(q => !q.car && !q.dead && block(q))) stop = true; if (!stop) for (const p of people) if (!p.dead && block(p)) { stop = true; break; }
   c.wait = stop ? (c.wait || 0) + dt : 0; if (stop && c.wait < 7) sp = 0; if (stop && c.wait > 2 && c.wait < 2.02 && c === cars.find(q => q.ai === 'traffic')) snd.play('horn', c.x, c.y);
   c.f = lerp(c.f || 0, sp, Math.min(1, dt * (sp < (c.f || 0) ? 5 : 1.4))); c.a += clamp(da, -3.2 * dt, 3.2 * dt) * clamp((c.f || 0) / 40, 0, 1); c.steer = clamp(da * 2, -1, 1);
   c.vx = Math.cos(c.a) * c.f; c.vy = Math.sin(c.a) * c.f; c.x += c.vx * dt; c.y += c.vy * dt; c.slip = 0; if (c.panic > 0) hitScenery(c);
@@ -290,7 +306,7 @@ function roadblock(dt) { // at high heat they shut the road ahead of you
   const hz = Math.abs(v.vx) > Math.abs(v.vy), s = Math.sign(hz ? v.vx : v.vy), ahead = viewR() + 130, along = (hz ? P.x : P.y) + s * ahead, u = ((along / T - MX) % PITCH + PITCH) % PITCH, n = Math.round(((hz ? P.y : P.x) / T - MX - 3) / PITCH), across = (MX + n * PITCH + 3) * T;
   if (Math.abs((hz ? P.y : P.x) - across) > 60 || u < 10 || u > 36 || along < MX * T || along > (hz ? MW : MH) * T - MX * T || !isOpenAt(hz ? along : across, hz ? across : along)) return;
   for (const o of [-1, 1]) { const x = hz ? along : across + o * 25, y = hz ? across + o * 25 : along; for (const q of cars) if (q !== P.car && hyp(q.x - x, q.y - y) < 50) q.gone = 1; const c = mkCar('police', x, y, (hz ? Math.PI / 2 : 0) + o * .12, { cop: 1, block: 1, ai: 'cop', crew: 0, col: '#22262b', role: 0 }); if (onFoot() < COPFOOT[level()]) mkCop(x + (hz ? s * 26 : 0), y + (hz ? 0 : s * 26), c); }
-  blockT = 40; hooks.toast('Roadblock ahead.');
+  blockT = 40; hooks.both('Roadblock ahead.');
 }
 function copCarAI(c, dt) {
   if (c.block) { c.thr = 0; c.st = 0; c.brake = 1; const D = hyp(P.x - c.x, P.y - c.y); if (spots(c, D, 330) && los(c.x, c.y, P.x, P.y)) see(); if (level() === 0 ? D > viewR() + 100 : D > viewR() + 260) c.gone = 1; return; }
@@ -332,22 +348,22 @@ function tail(c, D) { // where to point the car, and how fast to go, to follow w
 }
 function carsTick(dt) {
   for (const c of cars) {
-    if (c.patrol) patrolTick(c, dt);
+    if (!mineCar(c)) { NET.glide(c, dt); continue; } if (c.patrol) as(closest(c.x, c.y), () => patrolTick(c, dt));
     if (c.knock > 0) c.knock -= dt;
     if (c.boom) { c.t -= dt; c.vx *= .94; c.vy *= .94; c.x += c.vx * dt; c.y += c.vy * dt; wallCar(c); if (R() < .15) part(c.x, c.y, 1, { v: 12, c: '#1f1d1c', r: 5, life: 1.4, grow: 9, k: 2 }); continue; }
     if (c.fire) { c.fire -= dt; part(c.x + Math.cos(c.a) * 14, c.y + Math.sin(c.a) * 14, 1, { v: 24, c: '#ff8b2e', r: 4, life: .4, grow: 4, k: 3 }); if (c.fire <= 0) { boom(c); continue; } } else if (c.hp < c.max0 * .4 && R() < .2) part(c.x + Math.cos(c.a) * 15, c.y + Math.sin(c.a) * 15, 1, { v: 12, c: '#77797a', r: 3, life: .8, grow: 8, k: 2 });
-    if (c === P.car) drive(c, dt); else if (c.ai === 'traffic' && !(c.knock > 0)) trafficAI(c, dt); else { if (c.ai === 'cop') copCarAI(c, dt); else { c.thr = 0; c.st = 0; } if (c.ai || Math.abs(c.vx) + Math.abs(c.vy) > 2) drive(c, dt); }
+    if (c === P.car && !P.pass) drive(c, dt); else if (c.ai === 'traffic' && !(c.knock > 0)) trafficAI(c, dt); else { if (c.ai === 'cop') as(closest(c.x, c.y), () => copCarAI(c, dt)); else { c.thr = 0; c.st = 0; } if (c.ai || Math.abs(c.vx) + Math.abs(c.vy) > 2) drive(c, dt); }
     const v = hyp(c.vx, c.vy);
     if (v > 60) { const run = (o, f) => { const dx = o.x - c.x, dy = o.y - c.y; if (dx * dx + dy * dy > 1100) return; const ca = Math.cos(c.a), sa = Math.sin(c.a); if (Math.abs(dx * ca + dy * sa) < c.L / 2 + 5 && Math.abs(-dx * sa + dy * ca) < c.W / 2 + 4) f(v * .55); }; for (const p of people) if (!p.dead && !(p.kind === 'cop' && c.cop)) run(p, d => { if (p.runT > time) return; p.runT = time + .5; hurt(p, d, Math.atan2(c.vy, c.vx), c === P.car); snd.play('thud', c.x, c.y); }); if (!P.car && !P.dead && P.runT !== c) run(P, d => { if (time > (P.runAt || 0)) { P.runAt = time + 1; hurtP(d * .5, 'You got run over.'); } }); }
   }
   for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) carsHit(cars[i], cars[j]);
-  cars = cars.filter(c => { const D = hyp(c.x - P.x, c.y - P.y); if (c === P.car) return true; const out = c.gone || (c.boom && c.t < 0) || (!c.mine && !(c.trunk && c.trunk.length) && D > (c.cop && !c.patrol ? 1900 : 1250)) || (c.ai === 'traffic' && c.wait > 9 && D > viewR()); if (out && c.spot) c.spot.used = 0; return !out; });
-  for (const s of parkSpots) { if (s.used || !isOpenAt(s.x, s.y)) continue; const D = hyp(s.x - P.x, s.y - P.y); if (D < 1100 && D > viewR() * .9 || (D < 1100 && time < .5)) { s.used = 1; mkCar(s.type || randType(s.x, s.y), s.x, s.y, s.a, s.type ? { spot: s, col: '#22262b' } : { spot: s }); } }
+  cars = cars.filter(c => { const D = nearD(c.x, c.y); if (c === P.car || (MATE && (MATE.car === c || !mineCar(c)))) return true; const out = c.gone || (c.boom && c.t < 0) || (!c.mine && !(c.trunk && c.trunk.length) && D > (c.cop && !c.patrol ? 1900 : 1250)) || (c.ai === 'traffic' && c.wait > 9 && D > viewR()); if (out && c.spot) c.spot.used = 0; return !out; });
+  if (!NET.guest) for (const s of parkSpots) { if (s.used || !isOpenAt(s.x, s.y)) continue; const D = nearD(s.x, s.y); if (D < 1100 && D > (MATE ? Math.max(viewOf(ME), viewOf(MATE)) : viewR()) * .9 || (D < 1100 && time < .5)) { s.used = 1; mkCar(s.type || randType(s.x, s.y), s.x, s.y, s.a, s.type ? { spot: s, col: '#22262b' } : { spot: s }); } }
 }
 
 /* ---------- people ---------- */
 const SKIN = ['#8d5a3c', '#c99773', '#e0b48f', '#6b4329', '#a87050'], HAIR = ['#1d1714', '#3b2a1c', '#6d5236', '#8c8478', '#15151a'], SHIRT = ['#5a4b3d', '#3f4e57', '#6b5a52', '#4a5140', '#6a3f39', '#77716a', '#373a4a'];
-function mkP(kind, x, y, o) { const p = Object.assign({ kind, x, y, a: R() * TAU, hp: 40, walk: 0, t: 0, st: 'idle', skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), cool: 1, vis: 0 }, o); people.push(p); return p; }
+function mkP(kind, x, y, o) { const p = Object.assign({ nid: NET.id(), kind, x, y, a: R() * TAU, hp: 40, walk: 0, t: 0, st: 'idle', skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), cool: 1, vis: 0 }, o); people.push(p); return p; }
 const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, hood: R() < .3, umb: R() < .28 && pick(['#2b2d31', '#5a2826', '#2f4a55']) });
 // regular cops only ever carry pistols. SWAT shows up at heat 5, about one in three, and they bring rifles
 const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0; return mkP('cop', x, y, { hp: swat ? 110 : 60, shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
@@ -355,11 +371,11 @@ function activate(b) {
   b.live = true;
   for (const s of b.spawns) { if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (s.k === 'N') mkP('clerk', s.x, s.y, o); else if (s.k === 'h') mkP('res', s.x, s.y, o); else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, s.k === 'G' ? { hp: 65, gun: 'pistol', shirt: '#2b2b30', cap: '#1a1a1d' } : { hp: 130, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' })); }
 }
-function resetB(b) { b.hot = b.alarm = b.trespass = b.quiet = b.hit = 0; for (const s of b.spawns) s.dead = false; for (const o of objects) if (o.b === b.id) resetO(o); for (const d of doors) if (d.b === b.id) { d.lock = d.lock0; d.sm = 0; if (d.down) { d.down = 0; d.open = false; d.s = 0; for (const k of d.tiles) solid[k] = S.DOOR; } } for (const [k, g] of glassAt) if (g.b === b.id) solid[k] = S.GLASS; }
+function resetB(b) { NET.ev('rb', b.id); b.hot = b.alarm = b.trespass = b.quiet = b.hit = 0; for (const s of b.spawns) s.dead = false; for (const o of objects) if (o.b === b.id) resetO(o); for (const d of doors) if (d.b === b.id) { d.lock = d.lock0; d.sm = 0; if (d.down) { d.down = 0; d.open = false; d.s = 0; for (const k of d.tiles) solid[k] = S.DOOR; } } for (const [k, g] of glassAt) if (g.b === b.id) solid[k] = S.GLASS; }
 function resetO(o) { o.got = false; o.cracked = o.sm = o.gr = o.open = o.touched = o.val = 0; if (o.tile) solid[o.tile] = S.PROP; }
 function buildingsTick(dt) {
   for (const b of buildings) {
-    if (!b || b.tower) continue; const D = hyp((b.x + b.w / 2) * T - P.x, (b.y + b.h / 2) * T - P.y);
+    if (!b || b.tower) continue; const D = nearD((b.x + b.w / 2) * T, (b.y + b.h / 2) * T);
     if (!b.live && D < 760) activate(b); else if (b.live && D > 1050) { b.live = false; people = people.filter(p => p.b !== b.id); }
     if (b.hot || b.hit) { b.quiet = D > 700 ? (b.quiet || 0) + dt : 0; if (b.quiet > 150) resetB(b); }
     if (b.alarm > 0) { b.alarm -= dt; }
@@ -368,19 +384,24 @@ function buildingsTick(dt) {
 function move(p, tx, ty, sp, dt) { const a = Math.atan2(ty - p.y, tx - p.x), da = angd(p.a, a); p.a += clamp(da, -8 * dt, 8 * dt); p.x += Math.cos(a) * sp * dt; p.y += Math.sin(a) * sp * dt; p.walk += sp * dt; }
 const threat = p => !P.car && !P.dead && P.gun !== 'fists' && hyp(p.x - P.x, p.y - P.y) < 190 && Math.abs(angd(P.a, Math.atan2(p.y - P.y, p.x - P.x))) < .3 && p.sees;
 const calm = b => !(b && (b.hot || b.trespass || !b.open));
+const chased = p => { // which player this person cares about: whoever they can see, then whoever is closer
+  if (!MATE || p.kind === 'pal') return ME; if (p.kind !== 'cop' && p.kind !== 'guard') return closest(p.x, p.y); if (p.tgT > time && !p.tg.dead) return p.tg; p.tgT = time + .4;
+  const w = q => q.dead ? 1e9 : hyp(q.x - p.x, q.y - p.y) + (los(p.x, p.y, q.x, q.y) ? 0 : 300) - (p.tg === q ? 60 : 0); return p.tg = w(MATE) < w(ME) ? MATE : ME;
+};
 function peopleTick(dt) {
-  for (const p of people) {
-    const D = hyp(p.x - P.x, p.y - P.y); p.flash -= dt; if (p.dead) { p.t -= dt; p.fall = Math.min(1, p.fall + dt * 5); if (p.t < 0 || D > 900) p.gone = 1; continue; }
-    p.lt = (p.lt || R() * .15) - dt; if (p.lt < 0) { p.lt = .12; p.sees = D < 520 && los(p.x, p.y, P.x, P.y); }
-    const ox = p.x, oy = p.y, b = buildings[p.b];
-    if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) { if (b) alarm(b); else { crime(14, p.at || p); hooks.toast('Someone called the police.'); } } }
-    if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else if (p.kind === 'pal') palAI(p, dt, D); else copAI(p, dt, D);
-    pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
-    if (p.kind === 'ped' && D > 1000) p.gone = 1; if (p.kind === 'cop' && (D > 1250 || (level() === 0 && D > viewR() + 80))) p.gone = 1;
-  }
+  for (const p of people) as(chased(p), () => personTick(p, dt));
   for (const p of people) for (const q of people) if (p !== q && !p.dead && !q.dead) { const dx = q.x - p.x, dy = q.y - p.y, d = dx * dx + dy * dy; if (d < 144 && d > .01) { const e = Math.sqrt(d), m = (12 - e) * .25; p.x -= dx / e * m; p.y -= dy / e * m; } }
   people = people.filter(p => !p.gone);
-  if (people.reduce((n, p) => n + (p.kind === 'ped' && !p.b), 0) < 15 && R() < dt * 5) { const a = R() * TAU, r = viewR() + 40 + R() * 300, x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r, tx = x / T | 0, ty = y / T | 0; if (inMap(tx, ty) && ground[idx(tx, ty)] === G.WALK && !solid[idx(tx, ty)] && !bmap[idx(tx, ty)] && allow[idx(tx, ty)]) mkPed(x, y); }
+  for (const w of duo()) if (people.reduce((n, p) => n + (p.kind === 'ped' && !p.b && (!MATE || hyp(p.x - w.x, p.y - w.y) < 1000)), 0) < 15 && R() < dt * 5) { const a = R() * TAU, r = viewOf(w) + 40 + R() * 300, x = w.x + Math.cos(a) * r, y = w.y + Math.sin(a) * r, tx = x / T | 0, ty = y / T | 0; if (inMap(tx, ty) && ground[idx(tx, ty)] === G.WALK && !solid[idx(tx, ty)] && !bmap[idx(tx, ty)] && allow[idx(tx, ty)] && !(MATE && seenBy(x, y, 20))) mkPed(x, y); }
+}
+function personTick(p, dt) {
+  const D = hyp(p.x - P.x, p.y - P.y); p.flash -= dt; if (p.dead) { p.t -= dt; p.fall = Math.min(1, p.fall + dt * 5); if (p.t < 0 || D > 900) p.gone = 1; return; }
+  p.lt = (p.lt || R() * .15) - dt; if (p.lt < 0) { p.lt = .12; p.sees = D < 520 && los(p.x, p.y, P.x, P.y); if (MATE) { const eye = q => P === q ? p.sees : hyp(p.x - q.x, p.y - q.y) < 520 && los(p.x, p.y, q.x, q.y); p.meSees = eye(ME); p.maSees = eye(MATE); } }
+  const ox = p.x, oy = p.y, b = buildings[p.b];
+  if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) { if (b) alarm(b); else { crime(14, p.at || p); hooks.both('Someone called the police.'); } } }
+  if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else if (p.kind === 'pal') palAI(p, dt, D); else copAI(p, dt, D);
+  pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
+  if (p.kind === 'ped' && D > 1000) p.gone = 1; if (p.kind === 'cop' && (D > 1250 || (level() === 0 && D > viewOf(P) + 80))) p.gone = 1;
 }
 function pedAI(p, dt, D) {
   if (threat(p) && p.st !== 'run2') { p.st = 'up'; p.up = 1.2; if (!p.robbed && D < 110) { p.robT = (p.robT || 0) + dt; if (p.robT > .9) { p.robbed = 1; p.at = { x: P.x, y: P.y }; drop('cash', p.x + Math.cos(p.a) * 10, p.y + Math.sin(p.a) * 10, 15 + R() * 60 | 0); p.st = 'run2'; p.t = 9; p.call = 3.5; return; } } }
@@ -442,9 +463,9 @@ function aimTick(dt) { // the fast crosshair is the mouse; the slow one is where
 }
 function playerTick(dt) {
   P.cool -= dt; P.flash -= dt; P.swing = Math.max(0, P.swing - dt * 4); P.hurt = Math.max(0, P.hurt - dt * 2); P.safe = (P.safe || 0) - dt; P.rest = (P.rest || 0) + dt; if (P.rest > 6 && P.hp < 75) P.hp = Math.min(75, P.hp + dt * 5);
-  if (P.stun > 0) { P.vx = P.vy = 0; if (P.car) { P.car.thr = 0; P.car.st = 0; } aimTick(dt * .25); return; }
+  if (P.stun > 0) { P.vx = P.vy = 0; if (P.car && !P.pass) { P.car.thr = 0; P.car.st = 0; } aimTick(dt * .25); return; }
   const ix = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
-  if (P.car) { const c = P.car; c.thr = -iy; c.st = ix; c.brake = !!keys[' ']; P.x = c.x; P.y = c.y; P.vx = c.vx; P.vy = c.vy; }
+  if (P.car) { const c = P.car; if (!P.pass) { c.thr = -iy; c.st = ix; c.brake = !!keys[' ']; } P.x = c.x; P.y = c.y; P.vx = c.vx; P.vy = c.vy; }
   else {
     const n = hyp(ix, iy) || 1; P.sprint = keys.shift && (ix || iy) && P.stam > .02 && !P.spent; P.stam = clamp(P.stam + (P.sprint ? -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
     const sp = (P.sprint ? 112 : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
@@ -456,9 +477,9 @@ function playerTick(dt) {
   if (fire && P.cool <= 0 && !mini) {
     if (g.melee) { if (!P.car) { P.cool = g.rate; P.swing = 1; snd.play('swing'); const d = st.tools.crowbar ? 45 : g.dmg, hx = P.x + Math.cos(P.a) * 15, hy = P.y + Math.sin(P.a) * 15; for (const p of people) if (!p.dead && hyp(p.x - hx, p.y - hy) < 14) { hurt(p, p.kind === 'guard' && !p.mad ? 999 : d, P.a, 1); snd.play('thud'); break; } for (const r of [8, 16, 22]) { const x = P.x + Math.cos(P.a) * r, y = P.y + Math.sin(P.a) * r; if (tileAt(x, y) === S.GLASS) { breakGlass(idx(x / T | 0, y / T | 0), P.a); break; } } } }
     else if (P.reload > 0) { } else if (!(st.mags[g.id] > 0)) { P.cool = .25; snd.play('click'); reload(); if (!st.ammo[g.id]) hooks.toast('Out of ammo. Press 1 for fists.'); }
-    else { P.cool = g.rate; st.mags[g.id]--; P.flash = .05; for (let k = 0; k < (g.pellets || 1); k++) shoot(P, P.a + (R() - .5) * 2 * g.spread, g, g.dmg, 0); P.w += (R() - .5) * g.kick * .5; cam.shake = Math.max(cam.shake, g.kick * .7); snd.play(g.snd || g.id); part(P.x + Math.cos(P.a) * 9, P.y + Math.sin(P.a) * 9, 1, { v: 70, a: P.a + Math.PI / 2, arc: .7, c: '#c9a04a', r: 1.2, life: .5, k: 1 }); noise(P.x, P.y, 380); if (patrolSees(340)) crime(24); else if (people.some(p => !p.dead && p.kind === 'cop' && p.sees)) crime(4); if (heat > 0 && copEyes()) goDeadly('You opened fire. They’re shooting back.'); const b = inB(); if (b && !b.tower && !b.home) b_hot(b); }
+    else { P.cool = g.rate; st.mags[g.id]--; P.flash = .05; for (let k = 0; k < (g.pellets || 1); k++) shoot(P, P.a + (R() - .5) * 2 * g.spread, g, g.dmg, 0); P.w += (R() - .5) * g.kick * .5; cam.shake = Math.max(cam.shake, g.kick * .7); snd.play(g.snd || g.id); part(P.x + Math.cos(P.a) * 9, P.y + Math.sin(P.a) * 9, 1, { v: 70, a: P.a + Math.PI / 2, arc: .7, c: '#c9a04a', r: 1.2, life: .5, k: 1 }); noise(P.x, P.y, 380); if (patrolSees(340)) crime(24); else if (people.some(p => !p.dead && p.kind === 'cop' && seen(p))) crime(4); if (heat > 0 && copEyes()) goDeadly('You opened fire. They’re shooting back.'); const b = inB(); if (b && !b.tower && !b.home) b_hot(b); }
   }
-  for (const k of pickups) { k.t -= dt; if (k.k !== 'bag' && !P.car && hyp(k.x - P.x, k.y - P.y) < 15) { k.t = -1; if (k.k === 'cash') { st.cash += k.v; hooks.toast('+$' + k.v); snd.play('cash'); } else if (k.k === 'med') { P.hp = Math.min(MAXHP, P.hp + k.v); hooks.toast('Patched up'); snd.play('click'); } else { const q = P.gun !== 'fists' ? P.gun : st.carry[0] || 'pistol'; st.ammo[q] = (st.ammo[q] || 0) + k.v; hooks.toast('+' + k.v + ' ' + gunOf(q).name + ' ammo'); snd.play('click'); } } } pickups = pickups.filter(k => k.t > 0);
+  for (const k of pickups) { k.t -= dt; if (k.k !== 'bag' && !P.car && hyp(k.x - P.x, k.y - P.y) < 15) { k.t = -1; NET.ev('px', k.id); if (k.k === 'cash') { st.cash += k.v; hooks.toast('+$' + k.v); snd.play('cash'); } else if (k.k === 'med') { P.hp = Math.min(MAXHP, P.hp + k.v); hooks.toast('Patched up'); snd.play('click'); } else { const q = P.gun !== 'fists' ? P.gun : st.carry[0] || 'pistol'; st.ammo[q] = (st.ammo[q] || 0) + k.v; hooks.toast('+' + k.v + ' ' + gunOf(q).name + ' ammo'); snd.play('click'); } } } pickups = pickups.filter(k => k.t > 0);
 }
 
 /* ---------- things you can do with E, or smash with F ---------- */
@@ -492,36 +513,40 @@ function actTick(dt) {
     holdT += dt; if (holdT >= act.hold) { holdT = 0; keys.eUsed = 0; finish(act); }
   } else holdT = Math.max(0, holdT - dt * 2); act.p = holdT / act.hold;
 }
-function b_seen(b) { b.hot = 1; for (const p of people) if (p.b === b.id && !p.dead && p.sees) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
+function b_seen(b) { b.hot = 1; for (const p of people) if (p.b === b.id && !p.dead && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 function finish(a) {
   if (a.k === 'fence') { sellBags(); return; } if (a.k === 'stow') { stowBags(a.c); return; }
-  if (a.k === 'bag') { if (st.bags.length < BAGS) { st.bags.push(a.o.bag); a.o.t = -1; if (handsFull() && isLong(G0())) P.gun = 'fists'; snd.play('click'); hooks.changed(); } return; }
+  if (a.k === 'bag') { if (st.bags.length < BAGS) { st.bags.push(a.o.bag); a.o.t = -1; NET.ev('px', a.o.id); if (handsFull() && isLong(G0())) P.gun = 'fists'; snd.play('click'); hooks.changed(); } return; }
   if (a.k === 'chop') { const v = chopVal(), c = P.car; exitCar(true); cars.splice(cars.indexOf(c), 1); st.cash += v; hooks.toast('+$' + v + ' for the car'); snd.play('cash'); hooks.changed(); return; }
 }
 function miniTick(dt) { // safe dial: hit F while the needle is in the red
   const m = mini; if (hyp(m.o.x - P.x, m.o.y - P.y) > 40 || keys.escape) { mini = null; return; }
   m.p += m.d * dt * (.85 + m.hits * .3); if (m.p > 1) { m.p = 1; m.d = -1; } if (m.p < 0) { m.p = 0; m.d = 1; } m.f = Math.max(0, (m.f || 0) - dt * 3);
-  if (m.tap || (keys.e && !keys.eUsed)) { m.tap = 0; keys.eUsed = 1; if (Math.abs(m.p - m.z) < m.w) { m.hits++; m.f = 1; m.good = 1; snd.play('up'); m.z = .15 + R() * .7; if (m.hits >= 3) { mini = null; m.o.open = 1; snd.play('door'); hooks.toast('It’s open. Tap F to clean it out.'); } } else { m.hits = Math.max(0, m.hits - 1); m.f = 1; m.good = 0; snd.play('thud'); noise(P.x, P.y, 130); } }
+  if (m.tap || (keys.e && !keys.eUsed)) { m.tap = 0; keys.eUsed = 1; if (Math.abs(m.p - m.z) < m.w) { m.hits++; m.f = 1; m.good = 1; snd.play('up'); m.z = .15 + R() * .7; if (m.hits >= 3) { mini = null; m.o.open = 1; NET.obj(m.o); snd.play('door'); hooks.toast('It’s open. Tap F to clean it out.'); } } else { m.hits = Math.max(0, m.hits - 1); m.f = 1; m.good = 0; snd.play('thud'); noise(P.x, P.y, 130); } }
 }
 /* ---------- one step of everything ---------- */
 let cTurn = false, fT = 0, cT = 0, sT = 0, huntT = 0;
 function step(dt) {
   time += dt; st.played += dt; st.clock = (st.clock + dt / 45) % 24; lastSeen += dt;
-  if ((fT -= dt) < 0) { fT = .3; if (heat > 0 || people.some(p => p.mad && !p.dead)) footField(); } if ((cT -= dt) < 0 && heat > 0) { cT = .45; if (cTurn = !cTurn) { carField(carF, lk.x, lk.y); return stepRest(dt); } const v = P.car && lastSeen < 6 ? P.car : { vx: 0, vy: 0 }; carField(carG, lk.x + v.vx * 2.6, lk.y + v.vy * 2.6); }
+  if (NET.guest) { NET.guestStep(dt); return; }
+  if ((fT -= dt) < 0) { fT = .3; if (heat > 0 || people.some(p => p.mad && !p.dead)) footField(); } if ((cT -= dt) < 0 && heat > 0) { cT = .45; if (cTurn = !cTurn) { carField(carF, lk.x, lk.y); return stepRest(dt); } const v = mark.car && lastSeen < 6 ? mark.car : { vx: 0, vy: 0 }; carField(carG, lk.x + v.vx * 2.6, lk.y + v.vy * 2.6); }
   stepRest(dt);
 }
-function stepRest(dt) {
-  if (P.car) { const k = P.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
-  if (!P.dead) { playerTick(dt); gateTick(dt); actTick(dt); if (mode !== 'play') return; } buildingsTick(dt); palsTick(); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
-  // heat only drops while nobody can see you
-  if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = P.x; lk.y = lost.y = P.y; } // they saw which way you turned
-  if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
-  if (heat > 0 && lastSeen > (unseen ? 10 : 4.5)) { heat = Math.max(0, heat - dt * ((buildings[bAt(P.x, P.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.toast(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
-  heatTick(dt); if ((copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 2.6) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && spawnTraffic(true)) copT = 5;
-  if (heat === 0 && R() < dt * .5 && cars.filter(c => c.patrol).length < 2) spawnTraffic('patrol'); roadblock(dt); ramTick(dt); sceneryTick(dt); gpsTick(dt);
-  if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol), 0) < 13 && R() < dt * 4) spawnTraffic();
+function fxTick(dt) {
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; } parts = parts.filter(p => p.t < p.life);
   for (const d of decals) d.t = (d.t || 0) + dt; decals = decals.filter(d => d.t < 45);
+}
+function stepRest(dt) {
+  for (const q of duo()) if (q.car) { const k = q.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
+  if (!P.dead) { playerTick(dt); gateTick(dt); if (mode === 'play') actTick(dt); if (mode !== 'play' && !NET.live) return; } if (MATE) NET.mateStep(dt); buildingsTick(dt); palsTick(); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
+  // heat only drops while nobody can see you
+  if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = mark.x; lk.y = lost.y = mark.y; } // they saw which way you turned
+  if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
+  if (heat > 0 && lastSeen > (unseen ? 10 : 4.5)) { heat = Math.max(0, heat - dt * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
+  heatTick(dt); if ((copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 2.6) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
+  for (const q of duo()) { const by = c => !MATE || hyp(c.x - q.x, c.y - q.y) < 1300; if (heat === 0 && R() < dt * .5 && cars.filter(c => c.patrol && by(c)).length < 2) as(q, () => spawnTraffic('patrol')); if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol && by(c)), 0) < 13 && R() < dt * 4) as(q, () => spawnTraffic()); }
+  as(mark, () => { roadblock(dt); ramTick(dt); }); sceneryTick(dt); gpsTick(dt);
+  fxTick(dt);
   if (heat === 0 && (sT += dt) > 12) { sT = 0; save(); }
 }
 

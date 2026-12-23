@@ -29,9 +29,9 @@ function addLoot(it) {
   }
   b.items.push(it); return true;
 }
-function dropBag() { if (P.car || P.dead) return; const b = st.bags.pop(); if (!b) { hooks.toast('You’re not carrying a bag.'); return; } pickups.push({ k: 'bag', bag: b, x: P.x + Math.cos(P.a) * 16, y: P.y + Math.sin(P.a) * 16, t: 900 }); snd.play('thud'); hooks.toast('Dropped a bag.'); hooks.changed(); }
+function dropBag() { if (P.car || P.dead) return; const b = st.bags.pop(); if (!b) { hooks.toast('You’re not carrying a bag.'); return; } dropPick({ k: 'bag', bag: b, x: Math.round(P.x + Math.cos(P.a) * 16), y: Math.round(P.y + Math.sin(P.a) * 16), t: 900 }); snd.play('thud'); hooks.toast('Dropped a bag.'); hooks.changed(); }
 function nearTrunk() { // you have to stand behind the car
-  if (P.car) return null; for (const c of cars) { if (c.boom || c.fire || c.ai || hyp(c.vx, c.vy) > 25) continue; const r = c.L / 2 + 7; if (hyp(c.x - Math.cos(c.a) * r - P.x, c.y - Math.sin(c.a) * r - P.y) < 17) return c; } return null;
+  if (P.car) return null; for (const c of cars) { if (c.boom || c.fire || c.ai || c.mates || hyp(c.vx, c.vy) > 25) continue; const r = c.L / 2 + 7; if (hyp(c.x - Math.cos(c.a) * r - P.x, c.y - Math.sin(c.a) * r - P.y) < 17) return c; } return null;
 }
 function trunkAct() {
   for (const k of pickups) if (k.k === 'bag' && hyp(k.x - P.x, k.y - P.y) < 24) return { k: 'bag', o: k, x: k.x, y: k.y, label: st.bags.length >= BAGS ? 'Your hands are full' : 'Pick up bag, $' + bagWorth(k.bag), hold: st.bags.length >= BAGS ? 0 : .3 };
@@ -40,13 +40,14 @@ function trunkAct() {
   if (st.bags.length || t.length || c.mine) return { k: 'trunk', c, x: c.x, y: c.y, label: st.bags.length ? 'Trunk is full. Open it' : 'Open trunk', hold: 0 };
   return null;
 }
-function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); hooks.changed(); }
+function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } NET.trunk(c); snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); hooks.changed(); }
 
 /* ---------- selling ---------- */
-const nearCars = () => cars.filter(c => !c.boom && (c === P.car || hyp(c.x - P.x, c.y - P.y) < 150) && trunkOf(c).length);
+const nearCars = () => cars.filter(c => !c.boom && !c.mates && (c === P.car || hyp(c.x - P.x, c.y - P.y) < 150) && trunkOf(c).length);
+const hunted = () => heat > 0 && (!MATE || mark === ME || hyp(ME.x - mark.x, ME.y - mark.y) < 1400); // online, cops across town after your friend don't count
 const sellable = () => [...st.bags, ...nearCars().flatMap(trunkOf)];
-const sellAct = () => { const l = sellable(); return { k: 'fence', x: P.x, y: P.y, label: !l.length ? 'Pawn shop. Bring bags here to sell' : heat > 0 ? 'Lose the cops first' : 'Sell ' + plural(l.length, 'bag') + ' for $' + worth(l).toLocaleString('en-US'), hold: heat > 0 || !l.length ? 0 : .8 }; };
-function sellBags() { const l = sellable(), sum = worth(l); if (!l.length) return; st.bags = []; for (const c of nearCars()) trunkOf(c).length = 0; st.cash += sum; snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); }
+const sellAct = () => { const l = sellable(); return { k: 'fence', x: P.x, y: P.y, label: !l.length ? 'Pawn shop. Bring bags here to sell' : hunted() ? 'Lose the cops first' : 'Sell ' + plural(l.length, 'bag') + ' for $' + worth(l).toLocaleString('en-US'), hold: hunted() || !l.length ? 0 : .8 }; };
+function sellBags() { const l = sellable(), sum = worth(l); if (!l.length) return; st.bags = []; for (const c of nearCars()) { trunkOf(c).length = 0; NET.trunk(c); } st.cash += sum; snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); }
 
 /* ---------- older saves ---------- */
 function fixSave(s) {

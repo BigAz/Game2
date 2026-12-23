@@ -37,23 +37,24 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 /* ---------- starting ---------- */
 function begin(s) {
   st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
-  P.car = null; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
+  P.car = null; P.pass = 0; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
 /* ---------- save files ---------- */
-$('play').onclick = () => { snd.start(); openFiles(0); };
-$('fback').onclick = () => setMode('title', 'title');
+let onPick = null; // what happens after a save file is chosen, when going online
+$('play').onclick = () => { snd.start(); onPick = null; openFiles(0); };
+$('fback').onclick = () => { if (onPick) { onPick = null; NET.end(true); openOnline(); } else setMode('title', 'title'); };
 const miniTach = v => { const A = q => Math.PI * (.75 + 1.5 * q), p = (q, r) => (50 + Math.cos(A(q)) * r).toFixed(1) + ' ' + (50 + Math.sin(A(q)) * r).toFixed(1); let h = `<path d="M${p(0, 42)}A42 42 0 1 1 ${p(.7, 42)}" fill="none" stroke="#6b655c" stroke-width="5"/><path d="M${p(.7, 42)}A42 42 0 0 1 ${p(1, 42)}" fill="none" stroke="#e0382a" stroke-width="5"/>`; return `<svg viewBox="0 0 100 92" aria-hidden="true">${h}<path d="M50 50L${p(v, 34)}" stroke="#ff5a48" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="5.5" fill="#d8cfba"/></svg>`; };
 function openFiles(at) {
   $('fpop').hidden = true; $('slots').innerHTML = Array.from({ length: SLOTS }, (_, i) => { const s = readSlot(i); return `<button data-slot="${i}"><b>File ${i + 1}</b>${miniTach(s ? s.hm / (HOMES.length - 1) : 0)}${s ? `<i>${esc(HOMES[s.hm].name)}</i><span>${usd(s.cash)}</span><span>${playedFor(s.played)} played</span>` : '<i>New game</i><span>Empty</span>'}</button>`; }).join('');
   setMode('files', 'files'); $('slots').children[at].focus({ preventScroll: true });
 }
 $('slots').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.slot, s = readSlot(i); if (s) filePop(i, s); else newFile(i); };
-function newFile(i) { SLOT = i; document.body.classList.remove('killed', 'nabbed'); begin(FRESH()); save(); cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
+function newFile(i) { SLOT = i; document.body.classList.remove('killed', 'nabbed'); begin(FRESH()); save(); if (onPick) { const f = onPick; onPick = null; setMode('play'); f(); return; } cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
 let popI = 0;
 function filePop(i, s) { popI = i;
   const ask = (h, a, fa, b, fb) => { $('fph').textContent = h; $('fp1').textContent = a; $('fp1').onclick = fa; $('fp2').textContent = b; $('fp2').onclick = fb; $('fpop').hidden = false; $('fp1').focus(); };
-  ask('File ' + (i + 1), 'Continue', () => { SLOT = i; $('fpop').hidden = true; begin(s); setMode('play'); }, 'Delete file', () =>
+  ask('File ' + (i + 1), 'Continue', () => { SLOT = i; $('fpop').hidden = true; begin(s); setMode('play'); if (onPick) { const f = onPick; onPick = null; f(); } }, 'Delete file', () =>
     ask('Delete file ' + (i + 1) + ' forever?', 'No, keep it', () => openFiles(i), 'Yes, delete it', () => { try { localStorage.removeItem(SLOTKEY(i)); } catch (e) { } snd.play('fail'); openFiles(i); }));
 }
 $('fp3').onclick = () => openFiles(popI);
@@ -107,24 +108,26 @@ $('slist').onclick = e => { const id = e.target.dataset && e.target.dataset.buy;
   else if (a === 'g') { const q = gunOf(b); if (pay(q.price)) { st.mags[b] = q.mag; st.ammo[b] = (st.ammo[b] || 0) + q.ammo; if (gainGun(b) && !(handsFull() && isLong(q))) P.gun = b; } } else if (a === 'a') { const q = gunOf(b); if (pay(q.ammoCost)) st.ammo[b] = (st.ammo[b] || 0) + q.ammo; }
   else if (a === 'gc') { if (canCarry(b)) st.carry.push(b); snd.play('reload'); } else if (a === 'gs') { stowGun(b); snd.play('click'); }
   else if (a === 'bs') { const t = trunkOf(trunkCar); if (t.length < trunkCap(trunkCar)) t.push(...st.bags.splice(+b, 1)); snd.play('door'); } else if (a === 'bt') { if (st.bags.length < BAGS) { st.bags.push(...trunkOf(trunkCar).splice(+b, 1)); if (handsFull() && isLong(G0())) P.gun = 'fists'; } snd.play('door'); }
-  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; heat = 0; hooks.toast('Saved.'); }
+  if (a === 'bs' || a === 'bt') NET.trunk(trunkCar);
+  else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; if (!NET.guest) heat = 0; hooks.toast('Saved.'); }
   save(); drawShop(); hooks.changed(); $('slist').scrollTop = top; const f = $('slist').querySelector('button:not(:disabled)') || $('sclose'); f.focus({ preventScroll: true }); };
 $('sclose').onclick = () => setMode('play');
 
 /* ---------- pause and map ---------- */
-function pause() { save(); $('pfile').textContent = 'File ' + (SLOT + 1) + ', ' + playedFor(st.played) + ' played'; drawBig(); setMode('pause', 'pause'); snd.hush(); }
+function pause() { save(); hooks.net(); $('pfile').textContent = 'File ' + (SLOT + 1) + ', ' + playedFor(st.played) + ' played'; drawBig(); setMode('pause', 'pause'); snd.hush(); }
 $('resume').onclick = () => setMode('play'); $('quit').onclick = () => { save(); toTitle(); };
 $('vol').value = OPT.vol * 100; $('vol').oninput = e => { OPT.vol = e.target.value / 100; applyOpt(); };
 const tog = (id, k) => { const f = () => { $(id).setAttribute('aria-pressed', OPT[k]); $(id).textContent = OPT[k] ? 'On' : 'Off'; }; f(); $(id).onclick = () => { OPT[k] = !OPT[k]; f(); applyOpt(); if (k === 'voice') snd.hush(); }; }; tog('voice', 'voice'); tog('hi', 'hi');
-function drawBig() { gpsT = 0; gpsTick(0); const c = $('bigmap'), s = 2, z = 1.42; c.width = MW * s; c.height = MH * s; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(mapC, 0, 0, MW * s, MH * s); x.drawImage(lockC, 0, 0, MW * s, MH * s); if (gps.pts.length) { x.beginPath(); for (const p of gps.pts) x.lineTo(p.x / T * s, p.y / T * s); x.lineJoin = x.lineCap = 'round'; x.strokeStyle = 'rgba(20,10,24,.8)'; x.lineWidth = 15; x.stroke(); x.strokeStyle = GPSC; x.lineWidth = 8; x.stroke(); } x.save(); x.textAlign = 'center'; x.font = '600 36px "Saira Condensed","Arial Narrow",sans-serif'; x.fillStyle = 'rgba(243,234,212,.6)'; for (const [n, i, q] of DISTRICTS) { const X = (MX + i * PITCH + 3) * s, Y = (MX + q * PITCH + 9) * s, k = HOMES.findIndex(h => h.opens.includes(n)), shut = k > st.hm; x.fillStyle = shut ? 'rgba(243,234,212,.42)' : 'rgba(243,234,212,.75)'; x.fillText(n, X, Y); if (shut && n !== 'The Cut') { x.font = '700 29px "Saira Condensed","Arial Narrow",sans-serif'; x.fillStyle = 'rgba(255,122,104,.75)'; x.fillText(HOMES[k].name + ', ' + usd(HOMES[k].price), X, Y + 34); x.font = '600 36px "Saira Condensed","Arial Narrow",sans-serif'; } } x.restore(); x.font = '700 29px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; for (const m of marks()) { const X = m.x / T * s, Y = m.y / T * s; x.fillStyle = '#0d0c0e'; x.beginPath(); x.arc(X, Y, 9 * z, 0, TAU); x.fill(); x.fillStyle = m.c; x.beginPath(); x.arc(X, Y, 6 * z, 0, TAU); x.fill(); x.lineWidth = 6; x.strokeStyle = 'rgba(10,9,12,.9)'; const ty = m.low ? Y + 42 : Y - 22; x.strokeText(m.l, X, ty); x.fillStyle = '#f3ead4'; x.fillText(m.l, X, ty); } x.save(); x.translate(P.x / T * s, P.y / T * s); x.rotate(P.car ? P.car.a : P.a); x.scale(z, z); x.fillStyle = '#fff'; x.strokeStyle = '#0d0c0e'; x.lineWidth = 2; x.beginPath(); x.moveTo(12, 0); x.lineTo(-8, -7); x.lineTo(-4, 0); x.lineTo(-8, 7); x.closePath(); x.stroke(); x.fill(); x.restore(); }
+function drawBig() { gpsT = 0; gpsTick(0); const c = $('bigmap'), s = 2, z = 1.42; c.width = MW * s; c.height = MH * s; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(mapC, 0, 0, MW * s, MH * s); x.drawImage(lockC, 0, 0, MW * s, MH * s); if (gps.pts.length) { x.beginPath(); for (const p of gps.pts) x.lineTo(p.x / T * s, p.y / T * s); x.lineJoin = x.lineCap = 'round'; x.strokeStyle = 'rgba(20,10,24,.8)'; x.lineWidth = 15; x.stroke(); x.strokeStyle = GPSC; x.lineWidth = 8; x.stroke(); } x.save(); x.textAlign = 'center'; x.font = '600 36px "Saira Condensed","Arial Narrow",sans-serif'; x.fillStyle = 'rgba(243,234,212,.6)'; for (const [n, i, q] of DISTRICTS) { const X = (MX + i * PITCH + 3) * s, Y = (MX + q * PITCH + 9) * s, k = HOMES.findIndex(h => h.opens.includes(n)), shut = k > openTier(); x.fillStyle = shut ? 'rgba(243,234,212,.42)' : 'rgba(243,234,212,.75)'; x.fillText(n, X, Y); if (shut && n !== 'The Cut') { x.font = '700 29px "Saira Condensed","Arial Narrow",sans-serif'; x.fillStyle = 'rgba(255,122,104,.75)'; x.fillText(HOMES[k].name + ', ' + usd(HOMES[k].price), X, Y + 34); x.font = '600 36px "Saira Condensed","Arial Narrow",sans-serif'; } } x.restore(); x.font = '700 29px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; for (const m of marks()) { const X = m.x / T * s, Y = m.y / T * s; x.fillStyle = '#0d0c0e'; x.beginPath(); x.arc(X, Y, 9 * z, 0, TAU); x.fill(); x.fillStyle = m.c; x.beginPath(); x.arc(X, Y, 6 * z, 0, TAU); x.fill(); x.lineWidth = 6; x.strokeStyle = 'rgba(10,9,12,.9)'; const ty = m.low ? Y + 42 : Y - 22; x.strokeText(m.l, X, ty); x.fillStyle = '#f3ead4'; x.fillText(m.l, X, ty); } x.save(); x.translate(P.x / T * s, P.y / T * s); x.rotate(P.car ? P.car.a : P.a); x.scale(z, z); x.fillStyle = '#fff'; x.strokeStyle = '#0d0c0e'; x.lineWidth = 2; x.beginPath(); x.moveTo(12, 0); x.lineTo(-8, -7); x.lineTo(-4, 0); x.lineTo(-8, 7); x.closePath(); x.stroke(); x.fill(); x.restore(); }
 
 /* ---------- input ---------- */
 const KEY = { arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' };
 addEventListener('keydown', e => {
+  if (mode === 'online') { if (e.key === 'Escape') $('nback').click(); return; }
   if (mode === 'title' || mode === 'files') { // arrows move, Enter picks, Esc goes back
     const box = mode === 'title' ? $('title') : $('fpop').hidden ? $('files') : $('fpop'), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (d) { const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent); e.preventDefault(); b[(b.indexOf(document.activeElement) + d + b.length) % b.length].focus(); }
-    if (e.key === 'Escape' && mode === 'files') { if ($('fpop').hidden) setMode('title', 'title'); else openFiles(0); } return;
+    if (e.key === 'Escape' && mode === 'files') { if ($('fpop').hidden) $('fback').click(); else openFiles(0); } return;
   }
   const k = KEY[e.key.toLowerCase()] || e.key.toLowerCase(); if (mode === 'cards' && (k === 'enter' || k === ' ') && !e.repeat) { e.preventDefault(); $('cnext').click(); return; }
   if (mode === 'pause' || mode === 'shop') { if ((k === 'escape' || k === 'm' || k === 'p' || (k === 'e' && mode === 'shop')) && !e.repeat) { e.preventDefault(); setMode('play'); keys.eUsed = 1; } return; } if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -143,17 +146,45 @@ const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car
 
 /* ---------- loop ---------- */
 const BANK = (() => { const j = CITY.findIndex(r => r.includes('B')); return NC(CITY[j].indexOf('B'), j + 1); })(); // the title screen drifts past the bank
-function toTitle() { talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
+function toTitle() { if (NET.live) NET.leave(); else if (NET.role) NET.end(true); onPick = null; talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);
   if (mode === 'play' && quality && !OPT.tuned) { slow = raw > .034 ? slow + raw : Math.max(0, slow - raw * 2); if (slow > 5) { OPT.hi = false; OPT.tuned = 1; $('hi').textContent = 'Off'; applyOpt(); } }
 }
 function tick(raw) {
-  if (P.dead) raw *= .35;
-  if (mode === 'play') { for (let r = raw; r > 0; r -= 1 / 60) step(Math.min(r, 1 / 60)); talkTick(raw); if (mode !== 'play') return; if (heat > 0 !== tick.h) { tick.h = heat > 0; hooks.changed(); } }
-  else if (mode === 'title' || mode === 'files') { time += raw; blink += 0; cam.x = BANK.x + 330 + Math.sin(time * .05) * 420; cam.y = BANK.y + Math.sin(time * .037) * 60; P.x = cam.x; P.y = cam.y; const v = view.w; for (const c of cars) if (c.ai === 'traffic') trafficAI(c, raw); if (cars.length < 16 && R() < .2) spawnTraffic(); cars = cars.filter(c => hyp(c.x - P.x, c.y - P.y) < 1300); }
-  snd.tick(raw, mode === 'play'); frame(raw);
+  if (P.dead && !NET.live) raw *= .35;
+  if (mode === 'play' || (NET.live && !titleish())) { if (mode !== 'play' && !P.dead) P.safe = Math.max(P.safe, .3); // online, the city keeps going while you're in a menu
+    for (let r = raw; r > 0; r -= 1 / 60) step(Math.min(r, 1 / 60)); if (mode === 'play') talkTick(raw); if (mode !== 'play' && !NET.live) return; if (heat > 0 !== tick.h) { tick.h = heat > 0; hooks.changed(); } }
+  else if (titleish()) { time += raw; blink += 0; cam.x = BANK.x + 330 + Math.sin(time * .05) * 420; cam.y = BANK.y + Math.sin(time * .037) * 60; P.x = cam.x; P.y = cam.y; const v = view.w; for (const c of cars) if (c.ai === 'traffic') trafficAI(c, raw); if (cars.length < 16 && R() < .2) spawnTraffic(); cars = cars.filter(c => hyp(c.x - P.x, c.y - P.y) < 1300); }
+  NET.frame(raw); snd.tick(raw, mode === 'play'); if (!document.hidden) frame(raw);
 }
 applyOpt(); toTitle(); document.fonts && document.fonts.load('800 italic 20px "Saira Condensed"').then(() => buildings.forEach(b => b && (b.rc = null))).catch(() => { });
 requestAnimationFrame(loop);
+
+/* ---------- playing online ---------- */
+{
+  const t = hooks.toast, tip = hooks.tip; hooks.toast = s => P !== ME ? NET.tell('to', s) : t(s); hooks.tip = s => P !== ME ? NET.tell('tip', s) : tip(s); hooks.both = (s, s2) => { t(s); NET.tell('to', s2 || s); };
+  $('nname').value = NET.name(); $('nname').oninput = () => { try { localStorage.setItem('redline-name', $('nname').value.trim().slice(0, 12)); } catch (e) { } };
+}
+function openOnline(msg) { $('nmenu').hidden = false; $('ncode').hidden = true; $('nmsg').textContent = msg || ''; setMode('online', 'online'); $('nhost').focus({ preventScroll: true }); }
+$('online_').onclick = () => { snd.start(); openOnline(); };
+$('nhost').onclick = () => { onPick = () => NET.host(); openFiles(0); };
+$('njoin').onclick = () => { $('nmenu').hidden = true; $('ncode').hidden = false; $('nmsg').textContent = ''; $('ncin').value = ''; $('ncin').focus(); };
+$('nback').onclick = () => { if (NET.role) NET.end(true); if ($('nmenu').hidden) openOnline(); else setMode('title', 'title'); };
+$('ncin').oninput = () => { $('ncin').value = $('ncin').value.toUpperCase().replace(/[^A-Z]/g, ''); };
+$('ncode').onsubmit = e => { e.preventDefault(); const c = $('ncin').value; if (c.length < 4) { $('nmsg').textContent = 'The code is 4 letters.'; return; } NET.join(c); };
+hooks.net = () => { // keep every bit of online text up to date
+  const s = NET.state, h = NET.role === 'host', box = $('net');
+  if (mode === 'online') { if (s === 'joining') $('nmsg').textContent = 'Connecting…'; else if (s === 'error') { $('nmsg').textContent = NET.err; $('nmenu').hidden = true; $('ncode').hidden = false; } }
+  if (s === 'pick' && NET.role === 'guest') { onPick = () => NET.enter(); openFiles(0); return; }
+  if (s === 'error' && mode === 'files' && onPick) { onPick = null; openOnline(NET.err); return; }
+  box.hidden = !s || (s === 'live' && mode !== 'play'); box.classList.toggle('small', s === 'live');
+  if (s === 'live') box.textContent = 'Online with ' + MATE.name + ', ' + Math.round(NET.rtt) + ' ms'; else if (s === 'waiting') box.innerHTML = 'Room code <b>' + NET.code + '</b> Waiting for your friend'; else if (s === 'starting') box.textContent = 'Opening a room…'; else if (s === 'error') box.textContent = NET.err;
+  $('ptxt').innerHTML = s === 'live' ? 'Online with <b>' + esc(MATE.name) + '</b>. The city keeps going while you’re in here.' : s === 'waiting' ? 'Room code <b>' + NET.code + '</b>. Your friend picks “Play with a friend”, then “Join a game”.' : s === 'starting' ? 'Opening a room…' : s === 'error' ? esc(NET.err) : 'Play with a friend on another device.';
+  $('pgo').hidden = s !== 'live'; $('pgo').textContent = s === 'live' ? 'Go to ' + MATE.name : ''; $('ponl').textContent = s === 'live' ? 'Leave online game' : s === 'waiting' || s === 'starting' ? 'Close the room' : 'Get a room code';
+};
+$('pgo').onclick = () => { setMode('play'); NET.goTo(); };
+$('ponl').onclick = () => { if (NET.state === 'live') NET.leave(); else if (NET.state === 'waiting' || NET.state === 'starting') NET.end(); else NET.host(); hooks.net(); };
+setInterval(() => { if (NET.state === 'live') hooks.net(); else if (NET.state === 'error' && mode === 'play' && !NET.errT) { NET.errT = setTimeout(() => { NET.errT = 0; if (NET.state === 'error') { NET.state = ''; hooks.net(); } }, 7000); } }, 1000);
+hooks.net();

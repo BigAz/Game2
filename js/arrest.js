@@ -3,8 +3,8 @@
 let force = 0, tazeT = 0, shoutT = 0, calmT = 0; // force: 0 = they want you alive, 1 = they're shooting
 const zaps = [];
 const deadly = () => force || level() >= 4; // at heat 4 they stop asking
-function goDeadly(why) { if (deadly()) { force = 1; return; } force = 1; if (heat > 0) { hooks.toast(why); snd.shout('shots', P.x, P.y); } }
-function shout(p, k, words) { if (shoutT > 0) return; shoutT = 2.6 + R() * 1.6; floatText(p.x, p.y - 12, words, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(k, p.x, p.y); }
+function goDeadly(why) { if (deadly()) { force = 1; return; } force = 1; if (heat > 0) { hooks.both(why); snd.shout('shots', P.x, P.y); } }
+function shout(p, k, words) { if (shoutT > 0) return; shoutT = 2.6 + R() * 1.6; floatText(p.x, p.y - 12, words, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(k, p.x, p.y); NET.ev('sh', p.nid, k, words); }
 
 const winded = (p, dt) => { p.run = ((p.run === undefined ? R() * 4 : p.run) + dt) % 11; return p.run < 7 ? 80 : 58; }; // cops can't sprint forever either: 7 seconds on, 4 off
 function chaseStep(p, s, sp, dt) { // walk there, and step around whatever is in the way instead of pushing against it
@@ -19,7 +19,7 @@ function arrestAI(p, dt, D) {
   shout(p, ...pick([['stop', 'Police! Stop right there!'], ['hands', 'Hands up! Now!'], ['ground', 'Get on the ground!']]));
   if (p.zap > 0) { // lining up the taser. Get out of reach or behind something
     p.a += clamp(angd(p.a, to), -6 * dt, 6 * dt); p.zap -= dt; if (p.zap > 0) return;
-    zaps.push({ p, t: .35 }); snd.play('zap', p.x, p.y); tazeT = 5.5; if (!c && D < 118 && clear && !(P.safe > 0)) { P.stun = 1.3; P.hurt = .6; cam.shake = Math.max(cam.shake, 4); if (!st.tips.taser) { st.tips.taser = 1; hooks.tip('That was a taser. Back off or get behind something when a cop raises one.'); } } return;
+    zaps.push({ p, t: .35, q: P }); NET.ev('za', p.nid, P === ME ? 1 : 0); snd.play('zap', p.x, p.y); tazeT = 5.5; if (!c && D < 118 && clear && !(P.safe > 0)) { P.stun = 1.3; P.hurt = .6; if (P !== ME) NET.tell('st'); else cam.shake = Math.max(cam.shake, 4); if (!st.tips.taser) { st.tips.taser = 1; hooks.tip('That was a taser. Back off or get behind something when a cop raises one.'); } } return;
   }
   if (tazeT <= 0 && !c && !(P.stun > 0) && D < 104 && D > 30 && clear && !people.some(q => q.zap > 0)) { p.zap = .6; return; }
   if (c && v > 60) { // don't stand in front of a moving car
@@ -35,18 +35,22 @@ function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F
   P.held = n; if (!n) { P.cuff = Math.max(0, (P.cuff || 0) - dt * .7); P.strug = Math.max(0, (P.strug || 0) - dt * .4); return; }
   if (!P.cuff && !st.tips.cuff) { st.tips.cuff = 1; hooks.tip('They’re trying to arrest you. Tap F fast to break free. Shoot or hurt a cop and they stop being nice.'); }
   P.cuff = (P.cuff || 0) + dt * (.2 + .07 * Math.min(n, 3)); P.strug = Math.max(0, (P.strug || 0) - dt * .12);
-  if (P.car && P.cuff > .5) { P.car.thr = 0; P.car.brake = 1; exitCar(true); P.stun = .5; hooks.toast('They pulled you out of the car.'); snd.play('door'); }
+  if (P.car && P.cuff > .5) { if (!P.pass) { P.car.thr = 0; P.car.brake = 1; } exitCar(true); P.stun = .5; hooks.toast('They pulled you out of the car.'); snd.play('door'); }
   if (P.cuff >= 1) busted();
 }
 function struggle() { // one tap of F while they have hold of you
   if (P.stun > 0 || !(P.cuff > 0) || P.dead) return; P.strug = (P.strug || 0) + 1 / (8 + 2 * Math.min(4, P.broke || 0)); P.cuff = Math.max(.03, P.cuff - .02); cam.shake = Math.max(cam.shake, 2); snd.play('swing'); if (P.strug < 1) return;
-  P.strug = P.cuff = 0; P.broke = (P.broke || 0) + 1; P.stam = 1; P.spent = 0; P.freeT = time + .8; tazeT = Math.max(tazeT, 2.5); snd.play('thud'); hooks.toast('You broke free. Run.'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 3);
+  P.strug = P.cuff = 0; P.broke = (P.broke || 0) + 1; P.stam = 1; P.spent = 0; P.freeT = time + .8; tazeT = Math.max(tazeT, 2.5); snd.play('thud'); hooks.toast('You broke free. Run.'); shoveCops();
+}
+function shoveCops() {
+  if (NET.guest) NET.tell('bk'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 3);
   for (const p of people) if (p.kind === 'cop' && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = hyp(dx, dy) || 1; if (d < 46) { p.x += dx / d * 14; p.y += dy / d * 14; p.down = 2.8; p.zap = 0; } }
 }
-function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
+function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; P.pass = 0; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
 
 /* ---------- they forget you ---------- */
 function forget() { // nobody remembers your face, your car, or the place you just robbed
+  NET.ev('fg');
   heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
   for (const c of cars) { c.hot = 0; c.spot0 = 0; }
   for (const p of people) { p.call = 0; p.at = null; p.told = 0; p.warn = p.zap = 0; if (p.kind === 'guard') p.mad = p.sus = 0; else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
@@ -69,11 +73,11 @@ function ramGlass(k, c, sp) {
 }
 function ramDoor(d, c, sp) {
   const b = buildings[d.b]; if (d.kind === 'V' || b.home) return false; d.down = 1; d.open = true; d.lock = 0; d.sm = 0; d.s = 1; d.a = Math.atan2(c.vy, c.vx); d.bits = [0, 1, 2, 3].map(() => [(R() - .5) * 26, 8 + R() * 26, R() * TAU]);
-  for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('crash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
+  NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('crash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
 }
 function ramHit(c, sp, k, d) { c.vx *= k; c.vy *= k; hurtCar(c, d + sp * .012); if (c === P.car) cam.shake = Math.max(cam.shake, 7); }
 function ramIn(b) { b.trespass = 1; b_hot(b); noise(P.x, P.y, 260); if (b.safe) return; if (/^(house|trailer)/.test(b.plan)) { if (heat <= 0 || copEyes()) { crime(12); hooks.toast('The whole street heard that. Somebody called the police.'); } } else alarm(b); }
 function ramCase(k, c, sp) { // hit a glass case or a register and it pops open
   if (c !== P.car || sp < 70) return; const o = objects.find(o => !o.got && !o.cracked && !o.tile && idx(o.x / T | 0, o.y / T | 0) === k); if (!o || buildings[o.b].home || buildings[o.b].safe || !LOOT[o.t].smash || LOOT[o.t].crack) return;
-  o.cracked = 1; o.touched = 1; snd.play(o.t === 'C' ? 'glass' : 'cash', o.x, o.y); part(o.x, o.y, 9, { v: 90, c: o.t === 'C' ? '#bfe0e4' : '#b08a5a', r: 1.5, life: .5, k: 1 });
+  o.cracked = 1; o.touched = 1; NET.obj(o); snd.play(o.t === 'C' ? 'glass' : 'cash', o.x, o.y); part(o.x, o.y, 9, { v: 90, c: o.t === 'C' ? '#bfe0e4' : '#b08a5a', r: 1.5, life: .5, k: 1 });
 }
