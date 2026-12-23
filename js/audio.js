@@ -2,7 +2,7 @@
 'use strict';
 const snd = { ctx: null, vol: .7, voice: true };
 {
-  let A, out, nz, eng, eg, ef, sir, sg, rain, rg, mus, alarmT = 0;
+  let A, out, nz, eng, eg, ef, sir, sg, rain, rg, mus, alarmT = 0, birdT = 3;
   const N = (t, f, q, v, d, type = 'lowpass', f2) => { const s = A.createBufferSource(), k = A.createGain(), b = A.createBiquadFilter(); s.buffer = nz; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d); b.Q.value = q; k.gain.setValueAtTime(v, t); k.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b).connect(k).connect(snd.bus); s.start(t, Math.random()); s.stop(t + d + .02); };
   const O = (t, f, f2, v, d, type = 'sine') => { const o = A.createOscillator(), k = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); k.gain.setValueAtTime(v, t); k.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(k).connect(snd.bus); o.start(t); o.stop(t + d + .02); };
   const S = {
@@ -29,7 +29,8 @@ const snd = { ctx: null, vol: .7, voice: true };
   snd.play = (n, x, y) => { if (!A || !S[n] || A.state !== 'running') return; let v = 1; if (x !== undefined) { v = 1 - Math.hypot(x - P.x, y - P.y) / 620; if (v <= .02) return; v *= v; } S[n](A.currentTime, v); };
   snd.setVol = v => { snd.vol = v; if (clip) clip.volume = Math.min(1, v * 1.25); if (out) out.gain.value = v; };
   snd.tick = (dt, on) => {
-    if (!A) return; const t = A.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .09), c = on && P.car; set(rain.gain, on ? .035 * (1 - indoor * .75) * (c ? .6 : 1) : .02); set(rg.gain, on ? .1 : .06); set(eg.gain, c ? .05 + Math.abs(c.thr) * .035 : 0); if (c) { const v = Math.hypot(c.vx, c.vy), gear = v % 95 / 95; set(eng.frequency, 42 + gear * 46 + v * .11); set(ef.frequency, 220 + v * 2.2 + Math.abs(c.thr) * 260); } set(mus.gain, c && !snd.talk ? .3 : c ? .08 : 0);
+    if (!A) return; const t = A.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .09), c = on && P.car; set(rain.gain, on ? mood.wet * .035 * (1 - indoor * .75) * (c ? .6 : 1) : .02); set(rg.gain, on ? .1 : .06); if (on && mood.sun > .5 && indoor < .5 && heat <= 0 && (birdT -= dt) < 0) { birdT = 2.5 + Math.random() * 6; const f0 = 2400 + Math.random() * 1500, n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const o = A.createOscillator(), k = A.createGain(), q = t + i * .13; o.frequency.setValueAtTime(f0, q); o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + Math.random() * .3), q + .05); o.frequency.exponentialRampToValueAtTime(f0 * .9, q + .1); k.gain.setValueAtTime(0, q); k.gain.linearRampToValueAtTime(.014 * mood.sun, q + .015); k.gain.exponentialRampToValueAtTime(.0004, q + .11); o.connect(k).connect(out); o.start(q); o.stop(q + .13); } } // birds, once the rain stops
+    set(eg.gain, c ? .05 + Math.abs(c.thr) * .035 : 0); if (c) { const v = Math.hypot(c.vx, c.vy), gear = v % 95 / 95; set(eng.frequency, 42 + gear * 46 + v * .11); set(ef.frequency, 220 + v * 2.2 + Math.abs(c.thr) * 260); } set(mus.gain, c && !snd.talk ? .3 : c ? .08 : 0);
     let near = 1e9; if (on && heat > 0) for (const q of cars) if (q.cop) near = Math.min(near, Math.hypot(q.x - P.x, q.y - P.y)); set(sg.gain, near < 900 ? .05 * Math.pow(1 - near / 900, 1.4) : 0); sir.frequency.value = 640 + Math.sin(t * 2.4) * 260; if (on && (alarmT -= dt) < 0) { alarmT = .5; for (const b of buildings) if (b && b.alarm > 0) snd.play('alarm', (b.x + b.w / 2) * T, (b.y + b.h / 2) * T); }
   };
   let clip = null; const calls = {};

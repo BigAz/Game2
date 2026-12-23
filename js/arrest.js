@@ -76,7 +76,7 @@ function ramDoor(d, c, sp) {
   NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('crash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
 }
 function ramHit(c, sp, k, d) { c.vx *= k; c.vy *= k; hurtCar(c, d + sp * .012); if (c === P.car) cam.shake = Math.max(cam.shake, 7); }
-function ramIn(b) { b.trespass = 1; b_hot(b); noise(P.x, P.y, 260); if (b.safe) return; if (/^(house|trailer)/.test(b.plan)) { if (heat <= 0 || copEyes()) { crime(12); hooks.toast('The whole street heard that. Somebody called the police.'); } } else alarm(b); }
+function ramIn(b) { b.trespass = 1; b_hot(b); noise(P.x, P.y, 260); if (b.safe) return; if (/^(house|villa|trailer)/.test(b.plan)) { if (heat <= 0 || copEyes()) { crime(12); hooks.toast('The whole street heard that. Somebody called the police.'); } } else alarm(b); }
 function ramCase(k, c, sp) { // hit a glass case or a register and it pops open
   if (c !== P.car || sp < 70) return; const o = objects.find(o => !o.got && !o.cracked && !o.tile && idx(o.x / T | 0, o.y / T | 0) === k); if (!o || buildings[o.b].home || buildings[o.b].safe || !LOOT[o.t].smash || LOOT[o.t].crack) return;
   o.cracked = 1; o.touched = 1; NET.obj(o); snd.play(o.t === 'C' ? 'glass' : 'cash', o.x, o.y); part(o.x, o.y, 9, { v: 90, c: o.t === 'C' ? '#bfe0e4' : '#b08a5a', r: 1.5, life: .5, k: 1 });

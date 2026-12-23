@@ -4,7 +4,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = 
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const R = Math.random, pick = a => a[(R() * a.length) | 0], hyp = Math.hypot;
 
-const FRESH = () => ({ v: 1, map: 3, cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, met: 0, crew: [], paid: {}, bags: [], trunk: [], stash: { cash: 0, bags: [] }, tips: {}, armor: 0, clock: 21.05, played: 0 });
+const FRESH = () => ({ v: 1, map: 3, seed: 1 + (Math.random() * 1e9 | 0), lay: [], cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, met: 0, crew: [], paid: {}, bags: [], trunk: [], stash: { cash: 0, bags: [] }, tips: {}, armor: 0, clock: 21.05, played: 0 });
 let st = FRESH();
 let P = { x: 0, y: 0, a: -Math.PI / 2, ma: 0, w: 0, ad: 100, md: 100, hp: 100, stam: 1, gun: 'fists', cool: 0, reload: 0, flash: 0, walk: 0, car: null, dead: 0, hurt: 0, swing: 0, player: 1, shirt: '#3c4048', hair: '#1d1714', skin: '#8d5a3c' };
 const ME = P; let MATE = null; // ME is you. MATE is your friend, when you play online
@@ -364,7 +364,7 @@ function carsTick(dt) {
 /* ---------- people ---------- */
 const SKIN = ['#8d5a3c', '#c99773', '#e0b48f', '#6b4329', '#a87050'], HAIR = ['#1d1714', '#3b2a1c', '#6d5236', '#8c8478', '#15151a'], SHIRT = ['#5a4b3d', '#3f4e57', '#6b5a52', '#4a5140', '#6a3f39', '#77716a', '#373a4a'];
 function mkP(kind, x, y, o) { const p = Object.assign({ nid: NET.id(), cs: cur, kind, x, y, a: R() * TAU, hp: 40, walk: 0, t: 0, st: 'idle', skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), cool: 1, vis: 0 }, o); people.push(p); return p; }
-const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, hood: R() < .3, umb: R() < .28 && pick(['#2b2d31', '#5a2826', '#2f4a55']) });
+const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, shirt: shirtAt(x, y), hood: R() < .34 * (1 - sunAt(x, y)), umb: R() < .34 * (1 - 1.6 * sunAt(x, y)) && pick(['#2b2d31', '#5a2826', '#2f4a55']) });
 // regular cops only ever carry pistols. SWAT shows up at heat 5, about one in three, and they bring rifles
 const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0; return mkP('cop', x, y, { hp: swat ? 110 : 60, shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
 function activate(b) {

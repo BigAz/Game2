@@ -31,6 +31,10 @@ Online play uses [PeerJS](https://peerjs.com) (MIT license, in `js/peerjs-LICENS
 | Hill house | $90,000 | Founders Hill, Eastbank |
 | Inner city condo | $250,000 | Downtown |
 
+The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
+
+Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
+
 There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black market on the docks with heist supplies. The heists themselves aren't in yet.
 
 ## Controls
@@ -67,4 +71,4 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, prices and the radio lines are all in `js/data.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, prices and the radio lines are all in `js/data.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

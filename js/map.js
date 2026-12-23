@@ -5,7 +5,7 @@ const MW = 674, MH = 554;          // map size in tiles
 const MX = 14, PITCH = 40, NBX = 16, NBY = 13;
 
 // ground kinds
-const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16 };
+const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16, OAK: 17, WHITE: 18, SLATE: 19 };
 // what stands on a tile
 const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TREE: 7, VAULT: 8, FENCE: 9, ROCK: 10, GATE: 11 }; // GATE = the barriers around parts of the city you haven't unlocked
 
@@ -24,364 +24,9 @@ let seed = 77;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const rpick = a => a[(rnd() * a.length) | 0];
 
-/* ---------- floor plans ----------
- # wall   W window   D door   L locked door   K keycard door   V vault door   H hangar gate
- . floor  (space) outside
- c counter s shelf b bed t table o sofa k kitchen d desk p plant m-crate
- R register C glass case S safe l laptop T tv j dresser m crate X the big score Y shop / stash spot
- v your safe (only in homes)
- N clerk G guard g heavy guard B boss with keycard h resident   z laser across   Z laser up-down */
-const PLANS = {
-  houseA: [
-    '###WWW##WWW##',
-    '#bb...#kkk.k#',
-    '#bb.h.#.....#',
-    'W.....D..tt.W',
-    'Wj....D..tt.W',
-    '#.....#.....#',
-    '####DD##DD###',
-    '#...........#',
-    'W.oo.....l..W',
-    'W.oo..T.....W',
-    '#...........#',
-    '###WW#LL#WW##'],
-  houseB: [
-    '####WW###WW##',
-    '#k.k..#..bb.#',
-    '#k....#.hbb.#',
-    'W..tt.#.....W',
-    'W..tt.D.....W',
-    '#.....D....j#',
-    '#.....#######',
-    '#.....#..S..#',
-    'W.....D.....#',
-    'W.T...D..l..W',
-    '#...oo#.....#',
-    '##LL####WW###'],
-  houseC: [
-    '##WWW###WWW##',
-    '#..T....oo..#',
-    '#.......oo..#',
-    'W.tt........W',
-    'W.tt....h...W',
-    '#...........#',
-    '###DD####DD##',
-    '#bb...#.....#',
-    '#bb...#k....W',
-    'W....j#k.tt.W',
-    '#..l..#k....#',
-    '##WW####LL###'],
-  mart: [
-    '####################',
-    '#m.m#.S..#.ssssss..#',
-    '#...#....#.........#',
-    '#...D....#.ssssss..#',
-    '#...D.X..#.........#',
-    '#m.m#....L.ssssss..W',
-    '#####....L.........W',
-    '#..N.....#.ssssss..W',
-    '#.cccRcRc#.........#',
-    '#..................W',
-    'W..................W',
-    'W..ss..ss..ss..ss..W',
-    '#..................#',
-    '##WWWW###DD###WWWW##'],
-  shop: [
-    '####WW########',
-    '#s.sm#...N...#',
-    '#....D.......#',
-    '#m...D.cccRc.W',
-    '######.......W',
-    '#............#',
-    'W..tt...tt...W',
-    'W..tt...tt...W',
-    '#............#',
-    '#WWW##DD##WWW#'],
-  ammo: [
-    '################',
-    '#ss.ss.ss.ss.ss#',
-    '#......N.......#',
-    '#.ccccccccccc..#',
-    '#......Y.......W',
-    'W..............W',
-    'W..CC..CC..CC..W',
-    '#..............#',
-    '#WWWW##DD##WWWW#'],
-  hardware: [
-    '################',
-    '#..N...#m.m.m.m#',
-    '#.cccc.#.......#',
-    '#..Y...D.......#',
-    'W......D.......W',
-    'W..............W',
-    'W.ssss..ssss.s.W',
-    '#..............#',
-    '#WWWW##DD##WWWW#'],
-  garage: [
-    '####WW########',
-    '#bb...v.s..s.#',
-    '#bb..........#',
-    '#........t...W',
-    'W........t...W',
-    '#....Y.......#',
-    '#............#',
-    '#o.........ss#',
-    '#o..k........#',
-    '#####DDDD#####'],
-  hometrailer: [
-    '##WW###WW#####',
-    '#bb..#.....k.#',
-    '#bb..D...Y.k.W',
-    '#....D.......W',
-    '#....#.....o.#',
-    '#v...#.t...o.#',
-    '##WW####DD####'],
-  apartment: [
-    '###WWW####WWW#####',
-    '#bb...v#..kkkk...#',
-    '#bb....#.........#',
-    '#......D...tt....W',
-    'W......D...tt....W',
-    '#......#.........#',
-    '########....Y....#',
-    '#.oo.............#',
-    'W.oo...t.........W',
-    'W..........oo....W',
-    '#..........oo....#',
-    '###WWW###DD##WWW##'],
-  rowhouse: [
-    '####WWW#####WWWW######',
-    '#bbb...v#..kkkkkk....#',
-    '#bbb....#............#',
-    '#.......D....ttt.....W',
-    'W.......D....ttt.....W',
-    '#..p....#............#',
-    '#####DD##............#',
-    '#....................#',
-    'W.ooo........Y.......W',
-    'W.ooo....t...........W',
-    '#....................#',
-    '#.p................p.#',
-    '####WWWW##DD##WWWW####'],
-  hillhouse: [
-    '####WWWW######WWWWW#######',
-    '#bbb.....v#..kkkkkkkk....#',
-    '#bbb......#..............#',
-    '#.........D....tttt......W',
-    'W.........D....tttt......W',
-    '#..p......#..............#',
-    '######DD###..............#',
-    '#........................#',
-    'W..oooo........Y.........W',
-    'W..........tt............W',
-    'W..oooo....tt.......p....W',
-    '#........................#',
-    '#.p....................p.#',
-    '####WWWWW###DDDD##WWWW####'],
-  condo: [
-    '####WWWWWW######WWWWWWWW####',
-    '#bbbb.....v#...kkkkkkkkk...#',
-    '#bbbb......#...............#',
-    '#..........D...............W',
-    'W..........D.....ttttt.....W',
-    'W..p....p..#.....ttttt.....W',
-    '#..........#...............#',
-    '#####DD#####...............#',
-    '#..........................#',
-    'W..ooooo..........Y........W',
-    'W.............tt...........W',
-    'W..ooooo......tt......p....W',
-    '#..........................#',
-    '#.p......................p.#',
-    '####WWWWWW##DDDD##WWWWWW####'],
-  pawnshop: [
-    '######WW##########',
-    '#ss.ss.ss.ss.ss..#',
-    '#................#',
-    '#.......N........W',
-    '#..cccccccccccc..W',
-    '#.......Y........W',
-    '#................#',
-    'W..ss..ss..ss..s.W',
-    'W..ss..ss..ss..s.W',
-    '#................#',
-    '##WWW###DD###WWW##'],
-  warehouse: [
-    '############################',
-    '#mm..ss..mm..ss....#d.l..S.#',
-    '#ss..mm..ss..mm....#.......#',
-    '#..................D.......#',
-    '#..........G.......D...G...#',
-    '#mm..ss..mm..ss....#.......#',
-    '#ss..mm..ss..mm....#########',
-    '#..........................#',
-    '#..........................#',
-    '#..ss..ss..mm..mm..ss..ss..#',
-    '#..ss..ss..ss..ss..ss..ss..#',
-    '#..............G...........#',
-    '#..........................#',
-    '###WW###LL####LLLL###WW#####'],
-  office: [
-    '####WWWW####WWWW####WWWW####',
-    '#d.l.d.#..tttt..#.l.d..d...#',
-    '#......#..tttt..#..........#',
-    'W......D........D....d.l...W',
-    'W.l.d..D........D..........W',
-    '#......####DD####..d.d..S..#',
-    '###DD###........#####DD#####',
-    '#..........G...............#',
-    'W..p......................pW',
-    'W....d.d.d......d.d.d......W',
-    'W....l.d.d......d.l.d......W',
-    '#..........................#',
-    '#..oo.........R........oo..#',
-    'W.........cccccccc.........W',
-    'W..p.....................p.W',
-    '#..........................#',
-    '###WWWWWW####LL####WWWWWW###'],
-  mansion: [
-    '####WWW#####WWWW#####WWW####',
-    '#bbb...j#..........#j...bb.#',
-    '#bbb....#..tttttt..#....bb.#',
-    'W.......#..tttttt..#.......W',
-    'W...h...D..........D..l....W',
-    '#.......D....G.....D.......#',
-    '#...j...#..........#...S...#',
-    '#####DD#####....#######DD###',
-    '#..........................#',
-    'W....p........G.......p....W',
-    'W..........................W',
-    '#####..####LL######..#######',
-    '#...........#kkkkk.........#',
-    'W..oo....G..#..........tt..W',
-    'W..oo.......#....tt....tt..W',
-    '#......T....D....tt........#',
-    'W...........D..............W',
-    '#..C.....C..#....G.........#',
-    '######LL######L###WWWW######'],
-  jewelry: [
-    '########################',
-    '#S..S#.....l..#..m..m..#',
-    '#....#..d.....#........#',
-    '#....V........D....G...#',
-    '#.X..V..G.....D........#',
-    '#....#........#........#',
-    '#S..S####LL#######DD####',
-    '#......zzzzzzz.........#',
-    '#..N...................#',
-    '#.ccRccccccccccRcccccc.#',
-    'W......................W',
-    'W..CCCC...CCCC...CCCC..W',
-    'W..CCCC...CCCC...CCCC..W',
-    'W..........G...........W',
-    '#..CCCC........p.CCCC..#',
-    '#......................#',
-    '##WWWWWW###DD###WWWWWW##'],
-  bank: [
-    '############################',
-    '#S.S.S.S#.........#d.l.d.l.#',
-    '#.......#...g.....#........#',
-    '#.......#.........D........#',
-    '#..XX...V.........D...G....#',
-    '#..XX...V..zzzzzzz#........#',
-    '#.......#.........#d.d.d.S.#',
-    '#S.S.S.S#....G....####LL####',
-    '#########.........L........#',
-    '#.......#.........L...m..m.#',
-    '#..d.l..D.........#........#',
-    '#.......D....zzzzz##########',
-    '######LL###.......#........#',
-    '#.........####LL###.....d..#',
-    '#...N......N......D...N....#',
-    '#.................D........#',
-    '#ccRcccRcccRcccRcc####LL####',
-    'W..........................W',
-    'W..p....................p..W',
-    '#......G...........G.......#',
-    'W....cc....cc....cc....cc..W',
-    'W..........................W',
-    '#..p....................p..#',
-    '####WWWWW###DDDD###WWWWW####'],
-  museum: [
-    '############################',
-    '#...........#..#...........#',
-    '#..P..P..P..#..#..P..P..P..#',
-    '#...........#..#...........#',
-    'W.....G.....D..D.....G.....W',
-    'W...........D..D...........W',
-    '#..P..P..P..#..#..P..P..P..#',
-    '#...........#..#...........#',
-    '#####DD######DD######DD#####',
-    '#..........................#',
-    '#zzzzzzzz..........zzzzzzzz#',
-    '#.........G.....g..........#',
-    '#####..######DD######..#####',
-    '#.......#..........#.......#',
-    'W..P....#...zzzz...#....P..W',
-    'W.......#..........#.......W',
-    'W..P....#...XX.....#....P..W',
-    'W.......#...XX.....#.......W',
-    '#..P....#..........#....P..#',
-    '#.......####LLLL####.......#',
-    '#.......G..........G.......#',
-    '#..p....................p..#',
-    '#..........................#',
-    '####WWWWWWW##LL##WWWWWWW####'],
-  trailer: [
-    '##WW###WW#####',
-    '#bb..#.....k.#',
-    '#bb..D...t.k.W',
-    '#..j.D.T.....W',
-    '#....#.....l.#',
-    '#....#.h.....#',
-    '##WW####DD####'],
-  motel: [
-    '##############################',
-    '#m.S.#bb..T#bb..T#bb..T#bb..T#',
-    '#....#bb...#bb...#bb...#bb...#',
-    '#....D.....#.....#.....#.....#',
-    '#.N..D.....#...h.#.....#..h..#',
-    '#cRcc#j....#j....#j....#j....#',
-    '#....#.....#.....#.....#.....#',
-    '#....#.....#.....#.....#.....#',
-    '#WDD##WLL###WLL###WLL###WLL###'],
-  club: [
-    '##########################',
-    '#S.m#.....#ss.ss.ss.ss...#',
-    '#...#.....#.....N........#',
-    '#.d.L..G..#.ccRcccccRcc..#',
-    '#.l.L.....D..............#',
-    '#...#.....D..............#',
-    '######DD###......oo..oo..#',
-    '#......................t.#',
-    '#.oo....q...q........oo..#',
-    '#.tt......q....q.........#',
-    '#.oo.................oo..#',
-    '#........q...q.........t.#',
-    '#.oo.................oo..#',
-    '#.tt.....................#',
-    '#.oo..........G..........#',
-    '#........................#',
-    '##WWWW#####DDDD#####WWWW##'],
-  liquor: [
-    '####################',
-    '#m.m.m#..l..#..T...#',
-    '#.....#.....#......#',
-    '#.....#..XX.L......#',
-    '#.....D.....L..tt..#',
-    '#m....D.....#..tt..#',
-    '#m..S.#######......#',
-    '#######....G.......W',
-    '#.N................W',
-    '#.cRcccccc...ss.ss.#',
-    'W............ss.ss.W',
-    'W..ss..ss....ss.ss.W',
-    'W..ss..ss..........W',
-    '#..................#',
-    '###WWWW###DD##WWW###'],
-};
-
-const FLOORS = { houseA: G.WOOD, houseB: G.WOOD, houseC: G.WOOD, mart: G.TILE, shop: G.TILE, ammo: G.CONC, hardware: G.CONC, garage: G.CONC, hometrailer: G.WOOD, apartment: G.WOOD, rowhouse: G.WOOD, hillhouse: G.WOOD, condo: G.MARBLE, pawnshop: G.WOOD, warehouse: G.CONC, office: G.BLUE, mansion: G.RED, jewelry: G.MARBLE, bank: G.MARBLE, museum: G.MARBLE, liquor: G.WOOD, trailer: G.WOOD, motel: G.BLUE, club: G.CONC };
+const FLOORS = { // [run-down areas, nice areas]
+  house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
+  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE] };
 
 // what each lootable thing is worth, multiplied by the building's tier
 // smash = taps of F to break it open, grabs = taps to empty it, pull = taps to rip it loose
@@ -400,12 +45,16 @@ const LOOT = {
   atm: { name: 'ATM', smash: 10, grabs: 6, val: 520, w: 2 },
 };
 
-function stamp(plan, ox, oy, o) {
-  let rows = PLANS[plan];
-  if (o.flip) rows = rows.slice().reverse();
-  const h = rows.length, w = rows[0].length, id = buildings.length;
-  const b = { id, plan, flip: !!o.flip, x: ox, y: oy, w, h, name: o.name || '', roof: o.roof || '#7a4a44', sign: o.sign, job: o.job, tier: o.tier || 1, open: !!o.open, home: o.home, spawns: [], live: false, alarm: 0, resetAt: 0, shop: o.shop, hf: o.hf, safe: o.safe };
-  buildings.push(b);
+let BT = 0; // how nice the block being built is: 0 is The Flats, 5 is Downtown
+function stamp(plan, ox, oy, o) { // claim the ground. The rooms come later, in layOut
+  const h = PLANS[plan][0].length, w = PLANS[plan][0][0].length, id = buildings.length;
+  const b = { id, plan, flip: !!o.flip, x: ox, y: oy, w, h, name: o.name || '', roof: o.roof || '#7a4a44', sign: o.sign, job: o.job, tier: o.tier || 1, area: BT, open: !!o.open, home: o.home, spawns: [], live: false, alarm: 0, resetAt: 0, shop: o.shop, hf: o.hf, safe: o.safe };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = idx(ox + x, oy + y); bmap[i] = id; ground[i] = FLOORS[plan][BT > 2 ? 1 : 0]; }
+  buildings.push(b); return b;
+}
+function fillPlan(b, v, mirror) { // put one of the floor plans into a building
+  let rows = PLANS[b.plan][v]; if (mirror) rows = rows.map(r => [...r].reverse().join('')); if (b.flip) rows = rows.slice().reverse();
+  const h = b.h, w = b.w, id = b.id, ox = b.x, oy = b.y; b.lay = v; b.spawns = []; b.spot = b.box = b.score = b.dance = undefined;
   const at = (x, y) => (rows[y] || '')[x] || ' ';
   const seen = new Set(), key = (x, y) => x + ',' + y;
   const group = (x, y) => { // connected run of the same character
@@ -416,7 +65,7 @@ function stamp(plan, ox, oy, o) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = at(x, y); if (c === ' ') continue;
     const tx = ox + x, ty = oy + y, i = idx(tx, ty);
-    ground[i] = FLOORS[plan]; bmap[i] = id; solid[i] = S.NONE; furn[i] = 0;
+    solid[i] = S.NONE; furn[i] = 0;
     const cx = (tx + .5) * T, cy = (ty + .5) * T;
     if (c === '#') solid[i] = S.WALL;
     else if (c === 'W') { solid[i] = S.GLASS; if (!seen.has(key(x, y))) { const g = group(x, y).map(([a, d]) => idx(ox + a, oy + d)); const rec = { tiles: g, b: id }; g.forEach(k => glassAt.set(k, rec)); } }
@@ -442,6 +91,7 @@ function stamp(plan, ox, oy, o) {
       }
       solid[i] = S.PROP;
     }
+    else if (c === ',' || (c === 'q' && b.plan === 'club')) { const d = b.dance = b.dance || { x: ox + x, y: oy + y, w: 1, h: 1 }; d.w = Math.max(d.w, ox + x + 1 - d.x); if (ox + x < d.x) { d.w += d.x - ox - x; d.x = ox + x; } d.h = Math.max(d.h, oy + y + 1 - d.y); if (c === 'q') b.spawns.push({ k: c, x: cx, y: cy, dead: false }); }
     else if (c === 'v') { solid[i] = S.PROP; b.box = { x: cx, y: cy }; }
     else if (c === 'Y') b.spot = { x: cx, y: cy };
     else if ('NGgBhq'.includes(c)) b.spawns.push({ k: c, x: cx, y: cy, dead: false });
@@ -450,11 +100,11 @@ function stamp(plan, ox, oy, o) {
       lasers.push({ b: id, x0: (ox + Math.min(...xs)) * T, x1: (ox + Math.max(...xs) + 1) * T, y: cy, ph: rnd() * 3 });
     }
   }
-  return b;
+  if (b.dance) { b.dance.x *= T; b.dance.y *= T; }
 }
 function solidBlock(x, y, w, h, roof, name, o) {
   const id = buildings.length;
-  buildings.push({ id, plan: 'tower', x, y, w, h, name: name || '', roof, spawns: [], tier: 1, live: false, alarm: 0, tower: true, ...o });
+  buildings.push({ id, plan: 'tower', x, y, w, h, name: name || '', roof, spawns: [], tier: 1, area: BT, live: false, alarm: 0, tower: true, ...o });
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); solid[k] = S.WALL; bmap[k] = id; ground[k] = G.CONC; }
 }
 const fillG = (x, y, w, h, g) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (inMap(i, j)) ground[idx(i, j)] = g; };
@@ -483,8 +133,8 @@ const DISTRICTS = [['Northside Yards', 1.5, 1.35], ['The Flats', 4, 7.15], ['Sou
 const BLOCK = {
   H(x, y) { // four houses, each with a yard
     fillG(x, y, 30, 30, G.GRASS);
-    const kinds = ['houseA', 'houseB', 'houseC'];
-    [[1, 2, 1], [16, 2, 1], [1, 16, 0], [16, 16, 0]].forEach(([a, b, f]) => stamp(rpick(kinds), x + a, y + b, { flip: !!f, roof: rpick(ROOFS), tier: 1 }));
+    if (BT > 2) { nice(x, y); return; }
+    [[1, 2, 1], [16, 2, 1], [1, 16, 0], [16, 16, 0]].forEach(([a, b, f]) => stamp('house', x + a, y + b, { flip: !!f, roof: rpick(ROOFS), tier: 1 }));
     fence(x, y + 15, x + 29, y + 15); fence(x + 15, y + 3, x + 15, y + 26);
     fillG(x + 7, y, 2, 2, G.WALK); fillG(x + 22, y, 2, 2, G.WALK); fillG(x + 7, y + 28, 2, 2, G.WALK); fillG(x + 22, y + 28, 2, 2, G.WALK);
     [[0, 0], [14, 0], [29, 0], [0, 29], [14, 29], [29, 29]].forEach(([a, b]) => rnd() < .75 && tree(x + a, y + b));
@@ -519,7 +169,7 @@ const BLOCK = {
   },
   1(x, y) { fillG(x, y, 30, 30, G.SAND); home(1, 'hometrailer', x + 9, y + 15, '#8d8f8a', x + 5, y + 24, .05); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 26, y + 6, x + 26, y + 24); for (const [a, b] of [[3, 4], [22, 5], [12, 7], [23, 26]]) tree(x + a, y + b); props.push({ k: 'barrel', x: (x + 18) * T, y: (y + 25) * T, r: 0, down: 0, a: 0 }); },
   2(x, y) { fillG(x, y, 30, 30, G.LOT); home(2, 'apartment', x + 10, y + 16, '#6b443b', x + 5, y + 24, .12); solidBlock(x + 1, y + 1, 13, 11, '#6d5a4e'); solidBlock(x + 16, y + 1, 13, 11, '#5d5560'); lot(x + 1, y + 13, 8); },
-  3(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 1, y + 15, 7, 15, G.LOT); home(3, 'rowhouse', x + 8, y + 15, '#495c53', x + 4, y + 24, .1); stamp('houseA', x + 1, y + 2, { flip: true, roof: rpick(ROOFS) }); stamp('houseC', x + 16, y + 2, { flip: true, roof: rpick(ROOFS) }); fillG(x + 17, y + 28, 4, 2, G.WALK); for (const a of [9, 13, 24, 28]) tree(x + a, y + 28); },
+  3(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 1, y + 15, 7, 15, G.LOT); home(3, 'rowhouse', x + 8, y + 15, '#495c53', x + 4, y + 24, .1); stamp('house', x + 1, y + 2, { flip: true, roof: rpick(ROOFS) }); stamp('house', x + 16, y + 2, { flip: true, roof: rpick(ROOFS) }); fillG(x + 17, y + 28, 4, 2, G.WALK); for (const a of [9, 13, 24, 28]) tree(x + a, y + 28); },
   4(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x, y + 14, 6, 16, G.LOT); home(4, 'hillhouse', x + 3, y + 4, '#54433f', x + 3, y + 24, .1); fillG(x + 14, y + 18, 4, 12, G.WALK); fillG(x + 20, y + 20, 8, 6, G.WATER); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); for (const a of [8, 11, 19, 23, 27]) tree(x + a, y + 28); },
   5(x, y) { fillG(x, y, 30, 30, G.WALK); solidBlock(x + 1, y + 1, 28, 9, '#4e6570', 'Meridian Heights', { hf: .3 }); home(5, 'condo', x + 1, y + 12, '#3d4a55', x + 26, y + 28.6, .16, 0); tree(x + 2, y + 28); tree(x + 9, y + 28); },
   A(x, y) {
@@ -529,13 +179,16 @@ const BLOCK = {
     lot(x + 1, y + 13, 28); lot(x + 19, y + 24, 10);
   },
   D(x, y) {
-    fillG(x, y, 30, 30, G.WALK);
-    const n = ['Dot’s Diner', 'Stitch Clothing', 'Vinyl Hour', 'Noodle Bar', 'Corner Books', 'Petal Florist', 'Tony’s Slice', 'Fade Barbers', 'Ink & Iron', 'Quick Loans'];
-    [[0, 1, 1], [16, 1, 1], [0, 19, 0], [16, 19, 0]].forEach(([a, b, f]) => stamp('shop', x + a, y + b, { flip: !!f, name: n[(shopN++) % n.length], roof: rpick(['#a34e4a', '#3f7a78', '#c18a3a', '#5c6f97', '#7d5a7a']), open: true }));
-    fillG(x, y + 12, 30, 6, G.LOT); tree(x + 14, y + 12); tree(x + 15, y + 17);
+    fillG(x, y, 30, 30, G.WALK); const roof = () => rpick(['#a34e4a', '#3f7a78', '#c18a3a', '#5c6f97', '#7d5a7a']), big = (b, f) => stamp('store', x + 1, y + b, { flip: f, name: BIGSTORES[(bigN++) % BIGSTORES.length], roof: roof(), open: true });
+    if (BT > 3) { big(1, true); big(17, false); fillG(x, y + 13, 30, 4, G.WALK); for (const a of [3, 8, 14, 20, 25]) tree(x + a, y + 14); return; }
+    const n = BT > 2 ? NICESHOPS : ['Dot’s Diner', 'Quick Loans', 'Vinyl Hour', 'Noodle Bar', 'Dollar Bin', 'Corner Books', 'Tony’s Slice', 'Fade Barbers', 'Ink & Iron', 'Phone Fix', 'Second Spin', 'Lucky Nails'];
+    if (BT === 3) big(17, false);
+    [[0, 1, 1], [16, 1, 1], [0, 19, 0], [16, 19, 0]].slice(0, BT === 3 ? 2 : 4).forEach(([a, b, f]) => stamp('shop', x + a, y + b, { flip: !!f, name: n[(shopN++) % n.length], roof: roof(), open: true }));
+    fillG(x, y + 12, 30, BT === 3 ? 5 : 6, G.LOT); tree(x + 14, y + 12); tree(x + 15, y + 17);
   },
   O(x, y) {
     fillG(x, y, 30, 30, G.WALK);
+    if (BT > 4) { const t = () => ({ hf: .3 + rnd() * .12 }); if (rnd() < .6) { stamp('office', x + 1, y + 12, { name: rpick(['Harlow & Pike', 'Dataworks', 'Pacific Mutual', 'Northstar', 'Vantage']), roof: rpick(['#566a78', '#6d6f7c', '#5b7770']), tier: 2, hf: .2 }); solidBlock(x + 1, y + 1, 28, 10, rpick(GLASSY), '', t()); } else { solidBlock(x + 1, y + 1, 28, 12, rpick(GLASSY), rpick(['Pike Tower', 'Halcyon', 'Union Trust']), t()); solidBlock(x + 1, y + 16, 17, 13, rpick(GLASSY), '', t()); for (const [a, b] of [[21, 18], [26, 18], [21, 26], [26, 26]]) tree(x + a, y + b); } return; }
     if (rnd() < .55) { stamp('office', x + 1, y + 12, { name: rpick(['Harlow & Pike', 'Dataworks', 'Pacific Mutual']), roof: rpick(['#566a78', '#6d6f7c', '#5b7770']), tier: 2 }); solidBlock(x + 1, y + 1, 13, 9, '#67707c'); solidBlock(x + 16, y + 1, 13, 9, '#7b6f6a'); }
     else { solidBlock(x + 1, y + 1, 13, 14, '#67707c'); solidBlock(x + 16, y + 1, 13, 18, '#4e6570'); solidBlock(x + 1, y + 17, 13, 12, '#80685a'); lot(x + 16, y + 21, 13); }
   },
@@ -580,16 +233,17 @@ const BLOCK = {
     fence(x, y + 10, x + 5, y + 10); fence(x + 22, y + 10, x + 29, y + 10); tree(x + 15, y + 20); tree(x, y + 29); tree(x + 29, y + 20); park(x + 9, y + 10.5, 0); park(x + 20, y + 20.4, 0);
     props.push({ k: 'barrel', x: (x + 14.5) * T, y: (y + 10.5) * T, r: 0, down: 0, a: 0 });
   },
-  N(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('motel', x, y + 2, { name: rpick(['Starlite Motel', 'The Palms Motel']), roof: '#7a5548', tier: 1, open: true }); lot(x + 1, y + 14, 28); lot(x + 1, y + 22, 28); tree(x, y + 29); tree(x + 29, y + 29); },
+  N(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('motel', x, y + 2, { name: BT > 3 ? 'Palm Court Hotel' : rpick(['Starlite Motel', 'The Palms Motel']), roof: '#7a5548', tier: 1, open: true }); lot(x + 1, y + 14, 28); lot(x + 1, y + 22, 28); tree(x, y + 29); tree(x + 29, y + 29); },
   F(x, y) { // gas station: don't shoot the pumps
     fillG(x, y, 30, 30, G.LOT); stamp('shop', x + 8, y + 1, { name: 'Gas & Go', roof: '#8c3a30', open: true }); canopies.push({ x: (x + 5) * T, y: (y + 15) * T, w: 20 * T, h: 8 * T });
     for (const a of [9, 15, 21]) for (const b of [17, 21]) props.push({ k: 'pump', x: (x + a) * T, y: (y + b) * T, r: 0, down: 0, a: 0 });
     park(x + 3, y + 4, Math.PI / 2); park(x + 26, y + 4, -Math.PI / 2);
   },
   V(x, y) { // downtown towers
-    fillG(x, y, 30, 30, G.WALK); const c = ['#4a5a68', '#5c6470', '#3f4d58', '#6b6259', '#54606a'], t = () => ({ hf: .28 + rnd() * .16 });
-    if (rnd() < .5) { solidBlock(x + 1, y + 1, 13, 13, rpick(c), '', t()); solidBlock(x + 16, y + 1, 13, 18, rpick(c), '', t()); solidBlock(x + 1, y + 16, 13, 13, rpick(c), '', t()); tree(x + 18, y + 23); tree(x + 22, y + 26); tree(x + 27, y + 22); }
-    else { solidBlock(x + 2, y + 2, 26, 11, rpick(c), rpick(['Pike Tower', 'Halcyon', 'Union Trust']), t()); solidBlock(x + 2, y + 17, 11, 11, rpick(c), '', t()); solidBlock(x + 17, y + 17, 11, 11, rpick(c), '', t()); tree(x + 15, y + 15); tree(x + 15, y + 27); }
+    fillG(x, y, 30, 30, G.WALK); const c = GLASSY, t = () => ({ hf: .32 + rnd() * .13 }), k = rnd();
+    if (k < .34) { solidBlock(x + 2, y + 2, 26, 22, rpick(c), rpick(['Meridian One', 'The Spire', 'Aurora Tower', 'Sky Harbor']), { hf: .42 + rnd() * .06, pad: 1 }); for (const a of [3, 9, 15, 21, 27]) tree(x + a, y + 27); }
+    else if (k < .67) { solidBlock(x + 1, y + 1, 13, 28, rpick(c), '', t()); solidBlock(x + 17, y + 1, 12, 13, rpick(c), '', t()); solidBlock(x + 17, y + 17, 12, 12, rpick(c), '', t()); tree(x + 15, y + 8); tree(x + 15, y + 22); }
+    else { solidBlock(x + 1, y + 1, 28, 13, rpick(c), rpick(['Pike Tower', 'Halcyon', 'Union Trust']), t()); solidBlock(x + 1, y + 17, 13, 12, rpick(c), '', t()); solidBlock(x + 17, y + 17, 12, 12, rpick(c), '', t()); tree(x + 15, y + 15); tree(x + 15, y + 27); }
   },
   Y(x, y, deal) { // docks: a maze of shipping containers, some crates left out
     fillG(x, y, 30, 30, G.LOT); const c = ['#8a3f35', '#3f6470', '#a0702e', '#4d6248', '#5a5f68'];
@@ -627,17 +281,25 @@ const BLOCK = {
     for (let k = 0; k < 7; k++) { const a = 1 + k * 4 + (rnd() * 2 | 0), b = 4 + (rnd() * 4 | 0); if (ground[idx(x + a, y + b)] === G.SAND && !solid[idx(x + a, y + b)]) { tree(x + a, y + b); const t = trees[trees.length - 1]; t.h = 3; t.r = 26; } }
     for (let k = 0; k < 5; k++) props.push({ k: 'umbrella', x: (x + 3 + k * 6 + rnd() * 2) * T, y: (y + 11 + rnd() * 2) * T, r: 0, down: 0, a: 0, c: rpick(['#a33d33', '#3f7a78', '#c18a3a', '#5c6f97']) });
   },
-  n(x, y) { fillG(x, y, 30, 30, G.LOT); const b = stamp('club', x + 2, y + 3, { name: 'Club Velvet', roof: '#3a2440', tier: 3, open: true }); b.dance = { x: (x + 9) * T, y: (y + 10) * T, w: 10, h: 6 }; lot(x + 1, y + 23, 28); },
+  n(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('club', x + 2, y + 3, { name: 'Club Velvet', roof: '#3a2440', tier: 3, open: true }); lot(x + 1, y + 23, 28); },
   L(x, y) { fillG(x, y, 30, 30, G.LOT); solidBlock(x + 5, y + 5, 20, 20, '#3f4240', 'State property'); fence(x, y, x + 29, y); fence(x, y + 29, x + 29, y + 29); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); },
   E(x, y) {
     fillG(x, y, 30, 30, G.LOT);
-    stamp('liquor', x + 5, y + 14, { name: 'Lucky Liquor', roof: '#4d5a3c', tier: 2, open: true });
-    stamp('shop', x + 1, y + 1, { flip: true, name: 'Check Cashing', roof: '#6b5a3a', open: true }); solidBlock(x + 17, y + 1, 12, 9, '#5a4a45');
+    stamp('liquor', x + 5, y + 14, { name: BT > 2 ? 'Vine & Co' : 'Lucky Liquor', roof: '#4d5a3c', tier: 2, open: true });
+    stamp('shop', x + 1, y + 1, { flip: true, name: BT > 2 ? 'Juice Bar' : 'Check Cashing', roof: '#6b5a3a', open: true }); solidBlock(x + 17, y + 1, 12, 9, '#5a4a45');
     lot(x + 1, y + 11, 20);
   },
 };
-let shopN = 0;
-function home(n, plan, x, y, roof, px, py, hf, pa) { const b = stamp(plan, x, y, { name: '', roof, home: n + 1, open: true, shop: 'home', hf: hf || .09 }); world.homes[n] = { b, spot: b.spot, park: { x: px * T, y: py * T, a: pa === undefined ? Math.PI / 2 : pa } }; }
+let shopN = 0, bigN = 0;
+const NICESHOPS = ['Kinfolk Coffee', 'Aster & Co', 'Orbit Audio', 'Nori', 'Field Goods', 'Petal Florist', 'Stitch Clothing', 'Halden Optics'], BIGSTORES = ['Maison Vero', 'Volt Electronics', 'Atelier 9', 'Harbor Market', 'Lumen House', 'Oak & Iron', 'The Edit', 'Greenway Foods'], GLASSY = ['#7fa0b2', '#8aa7a8', '#93a3b8', '#a3aeb0', '#7592ab', '#b0a896'];
+function nice(x, y) { // where the money lives: bigger houses, gardens, pools
+  const v = (b, f) => stamp('villa', x + 1, y + b, { flip: f, roof: rpick(ROOFS), tier: 1 }), pool = (a, b, w, h) => { fillG(x + a - 1, y + b - 1, w + 2, h + 2, G.MARBLE); fillG(x + a, y + b, w, h, G.WATER); }, k = rnd();
+  if (BT === 3 && k < .6) { const f = rnd() < .5; [1, 16].forEach(a => stamp('house', x + a, y + (f ? 2 : 16), { flip: f, roof: rpick(ROOFS), tier: 1 })); v(f ? 16 : 1, !f); fence(x, y + 14 + (f ? 0 : 1), x + 29, y + 14 + (f ? 0 : 1)); }
+  else if (k < .5) { v(1, true); v(16, false); }
+  else { const f = k < .75; v(f ? 1 : 16, f); const b = f ? 18 : 3; pool(5, b + 1, 11, 5); fillG(x + 20, y + b, 6, 7, G.CONC); for (const [a, c] of [[2, 0], [18, -1], [28, 0], [2, 8], [12, 9], [18, 8], [28, 8]]) tree(x + a, y + b + c); fence(x, y + (f ? 15 : 14), x, y + (f ? 29 : 0)); }
+  fillG(x + 14, y + 28, 3, 2, G.WALK); fillG(x + 14, y, 3, 1, G.WALK); for (const [a, b] of [[0, 0], [29, 0], [0, 29], [29, 29]]) tree(x + a, y + b);
+}
+function home(n, plan, x, y, roof, px, py, hf, pa) { const b = stamp(plan, x, y, { name: '', roof, home: n + 1, open: true, shop: 'home', hf: hf || .09 }); world.homes[n] = { b, get spot() { return b.spot; }, park: { x: px * T, y: py * T, a: pa === undefined ? Math.PI / 2 : pa } }; }
 function showCar(type, x, y) { wrecks.push({ x: x * T, y: y * T, a: -Math.PI / 2, type, col: rpick(NICE[type] || PAINT), clean: 1 }); for (let j = -1; j <= 1; j++) solid[idx(x | 0, (y + j) | 0)] = S.PROP; }
 const streetAt = new Map();
 function street(t, x, y) { const i = idx(x | 0, y | 0); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.PROP; const o = { t, x: ((x | 0) + .5) * T, y: ((y | 0) + .5) * T, b: STREET, got: false, tile: i, tier: 1 + tierAt((x - MX) / PITCH | 0, (y - MX) / PITCH | 0) }; objects.push(o); streetAt.set(i, o); }
@@ -649,6 +311,7 @@ const PAINT = ['#6e2a27', '#2e4656', '#54564f', '#7a745f', '#26282b', '#8b8d8a',
 const NICE = { junker: ['#6b4a34', '#5a5a4a', '#4f4038'], muscle: ['#8a2620', '#1d2a44', '#c0692a', '#23252a'], suv: ['#1f2226', '#d8d5cc', '#3f4a3a'], coupe: ['#a32c26', '#dcd9d0', '#27435c'], sport: ['#c22a20', '#d9a520', '#1f5f7a', '#e8e4da'], lux: ['#17181c', '#dedbd2', '#3a2a30'], super: ['#d6b11e', '#c8361f', '#2a7a5c', '#d9dde0'], hyper: ['#d3231b', '#12141a', '#e6e6e6'] };
 buildings.push({ id: 1, plan: 'street', x: -999, y: -999, w: 1, h: 1, name: '', tower: 1, street: 1, tier: 1, spawns: [], roof: '#000', live: false, alarm: 0 }); // stands in for loot that isn't inside anything
 const STREET = 1;
+const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'mail', 'bench'], ['hydrant', 'bin', 'mail', 'bench', 'planter'], ['planter', 'planter', 'bench', 'mail', 'hydrant'], ['planter', 'planter', 'bench', 'planter', 'bin']];
 (function build() {
   ground.fill(G.WATER);
   const cw = NBX * PITCH + 6, ch = NBY * PITCH + 6;
@@ -656,7 +319,7 @@ const STREET = 1;
   fillG(MX - 2, MX - 2, cw + 4, ch + 4, G.WALK);
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) {
     const x = MX + i * PITCH, y = MX + j * PITCH;
-    BLOCK[CITY[j][i]](x + 8, y + 8);
+    BT = tierAt(i, j); BLOCK[CITY[j][i]](x + 8, y + 8);
   }
   for (let i = 0; i <= NBX; i++) fillG(MX + i * PITCH, MX, 6, ch, G.ROAD);
   for (let j = 0; j <= NBY; j++) fillG(MX, MX + j * PITCH, cw, 6, G.ROAD);
@@ -670,7 +333,7 @@ const STREET = 1;
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) if (CITY[j][i] === 'R') { const x = MX + i * PITCH, y = MX + j * PITCH; fillG(x + 6, y + 6, 1, 34, G.WALK); fillG(x + 39, y + 6, 1, 34, G.WALK); fillG(x + 6, y + 6, 34, 1, G.WALK); fillG(x + 6, y + 39, 34, 1, G.WALK); } // riverside paths and bridge walkways
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // street furniture on the kerb
     const x = MX + i * PITCH, y = MX + j * PITCH;
-    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < .62 && CITY[j][i] !== 'R') props.push({ k: rpick(['hydrant', 'bin', 'bin', 'mail', 'bench']), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
+    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < (tierAt(i, j) > 3 ? .85 : .62) && CITY[j][i] !== 'R') props.push({ k: rpick(STREETKIT[tierAt(i, j)]), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
   }
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // small stuff worth breaking open
     const x = MX + i * PITCH, y = MX + j * PITCH, c = CITY[j][i], shops = 'DWAOVZENFJBuv5'.includes(c), t = tierAt(i, j);
@@ -681,8 +344,25 @@ const STREET = 1;
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
 })();
-for (let i = parkSpots.length; i--;) { const p = parkSpots[i], v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; for (const d of doors) if (Math.abs(d.x - p.x) < 52 && Math.abs(d.y - p.y) < 60) bad = true; if (bad) parkSpots.splice(i, 1); } // no cars parked inside walls or in front of doors
-const solid0 = solid.slice();
+const allSpots = parkSpots.slice(), solid0 = solid.slice(), streetN = objects.length;
+/* ---------- which floor plan goes where: decided by the save file, so two people online see the same rooms ---------- */
+function mixN(a, b) { let n = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 77, 0xc2b2ae35); n = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); return (n ^ n >>> 13) >>> 0; }
+const homeLay = n => { const l = PLANS[world.homes[n].b.plan].length, c = st.lay && st.lay[n]; return c >= 0 ? c % l : mixN(st.seed || 1, 900 + n) % l; };
+let layN = 0; // goes up every time the rooms change
+function layOut(seed, homesToo) {
+  doors.length = 0; lasers.length = 0; objects.length = streetN; doorAt.clear(); glassAt.clear(); solid.set(solid0); const n = {}, real = buildings.filter(b => b && !b.tower);
+  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, mixN(seed, b.id + 5000) % 2); } // neighbours never get the same one twice in a row
+  world.homes.forEach((h, k) => fillPlan(h.b, homesToo ? homeLay(k) : 0)); // homes go last, so changing one doesn't renumber the other doors
+  settle(real);
+}
+function changeHome() { // new rooms in a place you own. All homes are redone in order, so doors keep the same numbers on both devices
+  const l = world.homes.map(h => h.b), is = q => !!buildings[q.b].home; for (let i = doors.length; i--;) if (is(doors[i])) doors.splice(i, 1); for (const m of [doorAt, glassAt]) for (const [k, q] of m) if (is(q)) m.delete(k); l.forEach((b, k) => fillPlan(b, homeLay(k))); settle(l);
+}
+function settle(list) {
+  for (const b of list) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const i = idx(b.x + x, b.y + y); solid0[i] = solid[i]; } layN++;
+  parkSpots.length = 0; for (const p of allSpots) { const v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid0[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; for (const d of doors) if (Math.abs(d.x - p.x) < 52 && Math.abs(d.y - p.y) < 60) bad = true; if (!bad) parkSpots.push(p); } // no cars parked inside walls or in front of doors
+}
+layOut(1);
 for (const b of buildings) if (b && !b.street) { const t = tierAt((b.x - MX) / PITCH | 0, (b.y - MX) / PITCH | 0); b.tier = 1 + Math.min(t, WORTH.length - 1); } // richer the further you get
 
 /* ---------- geometry helpers ---------- */

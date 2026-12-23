@@ -36,7 +36,7 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
-  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
+  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
   P.car = null; P.pass = 0; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
@@ -97,7 +97,7 @@ function drawShop() {
     $('stitle').textContent = HOMES[(inB() && inB().home || st.hm + 1) - 1].name; if (!myCar().w && !cars.some(c => c.mine && !c.boom)) spawnHomeCar();
     if (st.stash.cash) note = `Plus ${usd(st.stash.cash)} in your safe. Anything you pay for here can use it.`;
     const h = nextHome(); if (h) { head('Move up'); line(h.name, `${h.text} Opens ${h.opens.filter(q => q !== 'The Cut').join(' and ')}. What’s there: ${h.hits.toLowerCase()}.`, btn('home', usd(h.price), riches() < h.price), { bar: Math.min(1, riches() / h.price) }); for (const q of HOMES.slice(st.hm + 2)) line(q.name, 'Opens ' + q.opens.filter(z => z !== 'The Cut').join(' and ') + '.', done(usd(q.price)), { dim: 1 }); }
-    head('This place'); line('Rest and patch up', 'Full health.', P.hp >= MAXHP ? done('Healthy') : btn('heal', 'Rest')); line('Sleep', 'Skip ahead six hours.', btn('sleep', 'Sleep'));
+    head('This place'); line('Rest and patch up', 'Full health.', P.hp >= MAXHP ? done('Healthy') : btn('heal', 'Rest')); line('Sleep', 'Skip ahead six hours.', btn('sleep', 'Sleep')); const hn = (inB() && inB().home || st.hm + 1) - 1, ln = PLANS[HOMES_PLAN(hn)].length; line('Room layout', `You have layout ${homeLay(hn) + 1} of ${ln}.`, btn('lay:' + hn, 'Change it'));
     head('Your cars'); st.cars.forEach((q, i) => { const k = CARS[q.t]; line(k.name, q.w ? 'Wrecked.' : specs(k), i === st.car && !q.w ? done('Out front') : q.w && fixPrice(q) ? btn('fix:' + i, 'Fix, ' + usd(fixPrice(q)), riches() < fixPrice(q)) : btn('car:' + i, 'Bring out'), { pic: carPic(q.t, q.c) }); });
     head('Your guns'); for (const q of owned) line(q.name, where(q), swap(q)); if (Object.keys(st.gear).length) { head('Heist gear'); for (const t of BLACK) if (st.gear[t.id]) line(t.name, t.text, done('Stored')); }
   }
@@ -105,6 +105,7 @@ function drawShop() {
 }
 $('slist').onclick = e => { const id = e.target.dataset && e.target.dataset.buy; if (!id) return; const [a, b] = id.split(':'), top = $('slist').scrollTop, pay = n => { if (st.cash < n) return false; st.cash -= n; snd.play('cash'); return true; };
   if (id === 'home') { buyHome(); return; } if (a === 'ch' || a === 'cb' || a === 'cd') { crewClick(a, b); save(); drawShop(); hooks.changed(); $('slist').scrollTop = top; return; } if (a === 'c') { buyCar(b, shopK === 'used' ? world.usedOut : world.apexOut); setMode('play'); return; }
+  if (a === 'lay') { newRooms(+b); return; }
   if (a === 'car') useCar(+b); else if (a === 'fix') { const q = st.cars[+b]; if (payHome(fixPrice(q))) { snd.play('cash'); q.w = 0; useCar(+b); } } else if (a === 'b') { if (pay(BLACK.find(t => t.id === b).price)) st.gear[b] = 1; }
   else if (a === 'g') { const q = gunOf(b); if (pay(q.price)) { st.mags[b] = q.mag; st.ammo[b] = (st.ammo[b] || 0) + q.ammo; if (gainGun(b) && !(handsFull() && isLong(q))) P.gun = b; } } else if (a === 'a') { const q = gunOf(b); if (pay(q.ammoCost)) st.ammo[b] = (st.ammo[b] || 0) + q.ammo; }
   else if (a === 'gc') { if (canCarry(b)) st.carry.push(b); snd.play('reload'); } else if (a === 'gs') { stowGun(b); snd.play('click'); }
@@ -113,6 +114,12 @@ $('slist').onclick = e => { const id = e.target.dataset && e.target.dataset.buy;
   else if (a === 't') { if (pay(TOOLS.find(t => t.id === b).price)) st.tools[b] = 1; } else if (id === 'vest') { if (pay(400)) st.armor = 100; } else if (id === 'heal') P.hp = MAXHP; else if (id === 'sleep') { st.clock = (st.clock + 6) % 24; P.hp = MAXHP; if (NET.guest) NET.tell('sl'); else if (MATE) leaveCase(ME); else heat = 0; hooks.toast('Saved.'); }
   save(); drawShop(); hooks.changed(); $('slist').scrollTop = top; const f = $('slist').querySelector('button:not(:disabled)') || $('sclose'); f.focus({ preventScroll: true }); };
 $('sclose').onclick = () => setMode('play');
+
+const HOMES_PLAN = n => world.homes[n].b.plan;
+function newRooms(n) { st.lay = st.lay.slice(); for (let i = 0; i < HOMES.length; i++) if (st.lay[i] === undefined) st.lay[i] = homeLay(i); st.lay[n] = (homeLay(n) + 1) % PLANS[HOMES_PLAN(n)].length; reroom(n); save(); setMode('play'); hooks.toast('New layout.'); }
+function reroom(n) { // swap the rooms and make sure nobody is standing in a wall
+  const b = world.homes[n].b; changeHome(); refreshRooms(); if (bAt(ME.x, ME.y) === b.id && !ME.car) { ME.x = b.spot.x; ME.y = b.spot.y + 6; }
+}
 
 /* ---------- pause and map ---------- */
 function pause() { save(); hooks.net(); $('pfile').textContent = (NET.guest || SLOT === 'online' ? 'Online game, ' : 'File ' + (SLOT + 1) + ', ') + playedFor(st.played) + ' played'; drawBig(); setMode('pause', 'pause'); snd.hush(); }

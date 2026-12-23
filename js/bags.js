@@ -94,6 +94,7 @@ function sellBags() { const l = sellable(), sum = worth(l); if (!l.length) retur
 
 /* ---------- older saves ---------- */
 function fixSave(s) {
+  s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
   if (!s.carry) { s.carry = []; for (const g of GUNS) if (!g.melee && s.guns && s.guns[g.id]) { const l = isLong(g); if (s.carry.filter(q => isLong(gunOf(q)) === l).length < 2) s.carry.push(g.id); } }
   if (s.bag && s.bag.length) { s.bags = [{ items: s.bag.slice(0, BAGMAX) }]; } delete s.bag; s.bags = s.bags || []; s.trunk = s.trunk || []; s.stash = s.stash || { cash: 0, bags: [] }; s.tips = s.tips || {};
   if (s.tools) for (const [k, v] of [['bag2', 500], ['bag3', 2200]]) if (s.tools[k]) { s.cash += v; delete s.tools[k]; } // bag upgrades are gone, so you get the money back

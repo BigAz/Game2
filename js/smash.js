@@ -40,4 +40,5 @@ function smashOnce() { // one press of F
   o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; o.back = time + 240; snd.play('cash'); } hooks.changed(); return true;
 }
 function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; b.who = P; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
-function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1]; return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }
+const PLENTY = { store: .55, villa: .75 }; // big places have a lot more to grab, so each thing is worth a bit less
+function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1] * (PLENTY[b.plan] || 1); return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }
