@@ -11,6 +11,7 @@ const INTRO = [
 // Each job: where it is, what you grab, what it pays, and what gets said.
 const JOBS = [
   {
+    meet: { block: [3, 0], at: [15.5, 27], name: 'Founders Park' }, // where Nines waits: city block, then tiles inside it
     id: 'pawn', title: 'Second Chance', place: 'Second Chance Pawn', grab: 'Tino’s chain', hold: 1.6, pay: 600,
     brief: 'Tino’s mom sold his chain to the pawn shop to pay the lawyer. Go get it back. Clean out the register while you’re in there.',
     tip: 'Aim your gun at the clerk and he’ll put his hands up.',
@@ -18,6 +19,7 @@ const JOBS = [
     radio: 'Somebody hit Second Chance Pawn tonight. Owner says they took one chain and walked past the gold ones. That ain’t greed, folks. That’s personal.',
   },
   {
+    meet: { block: [4, 3], at: [15, 8.5], name: 'the parking lot on Ninth' },
     id: 'mart', title: 'Zippy Mart', place: 'Zippy Mart', grab: 'the lockbox', hold: 2.2, pay: 1100,
     brief: 'My guy at the courthouse wants a thousand to run that number. Zippy Mart keeps a lockbox in the back room. Two registers up front too.',
     tip: 'The back room is locked. Kick the door in, or buy a crowbar at Hank’s to do it fast.',
@@ -25,6 +27,7 @@ const JOBS = [
     radio: 'Zippy Mart’s on the news again. The clerk told police they were very polite about it. Lock your back doors, people. And your front ones.',
   },
   {
+    meet: { block: [6, 4], at: [15.5, 15], name: 'the warehouses' },
     id: 'liquor', title: 'Lucky Liquor', place: 'Lucky Liquor', grab: 'Sal’s ledger', hold: 2.6, pay: 2200,
     brief: 'Sal moves people for the state, off the books. He writes it all in a ledger in his office. He’s got muscle on the floor, so don’t walk in broke. Buy something first.',
     tip: 'Look through the windows first and see where the guard is standing.',

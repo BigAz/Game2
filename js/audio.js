@@ -11,7 +11,7 @@ const snd = { ctx: null, vol: .7, voice: true };
     glass: (t, v) => { N(t, 5200, 3, .4 * v, .25, 'highpass'); for (let i = 0; i < 6; i++) O(t + i * .035 + Math.random() * .03, 2200 + Math.random() * 3400, 1800, .07 * v, .14); }, door: (t, v) => { N(t, 700, 1, .22 * v, .12); O(t, 130, 70, .16 * v, .1); }, click: (t, v) => N(t, 3200, 4, .16 * v, .04, 'bandpass'),
     reload: (t, v) => { N(t, 2400, 4, .25 * v, .05, 'bandpass'); N(t + .35, 1700, 4, .3 * v, .07, 'bandpass'); N(t + .8, 2800, 4, .3 * v, .05, 'bandpass'); }, thud: (t, v) => { N(t, 420, 1, .5 * v, .14); O(t, 110, 42, .5 * v, .14); }, swing: (t, v) => N(t, 900, 1, .1 * v, .14, 'bandpass', 2400),
     crash: (t, v) => { N(t, 1500, .7, .6 * v, .3, 'lowpass', 200); O(t, 90, 38, .5 * v, .2, 'square'); N(t + .05, 3600, 3, .16 * v, .3, 'highpass'); }, boom: (t, v) => { N(t, 1200, .3, 1.2 * v, 1.3, 'lowpass', 50); O(t, 80, 22, 1.1 * v, .8); }, hit: (t, v) => { N(t, 600, 1, .4 * v, .1); O(t, 150, 60, .3 * v, .1); },
-    cash: (t, v) => { O(t, 1180, 1180, .1 * v, .1, 'triangle'); O(t + .07, 1570, 1570, .1 * v, .2, 'triangle'); }, up: (t, v) => { O(t, 150, 150, .16 * v, .14, 'sawtooth'); O(t + .12, 224, 224, .14 * v, .22, 'sawtooth'); }, win: (t, v) => [220, 277, 330, 440].forEach((f, i) => O(t + i * .13, f, f, .16 * v, .5, 'triangle')), gasp: (t, v) => N(t, 1600, 5, .24 * v, .2, 'bandpass', 2600),
+    cash: (t, v) => { O(t, 1180, 1180, .1 * v, .1, 'triangle'); O(t + .07, 1570, 1570, .1 * v, .2, 'triangle'); }, kia: (t, v) => { O(t, 98, 41, .9 * v, 2.6, 'triangle'); O(t, 147, 61, .35 * v, 2.2, 'sawtooth'); N(t, 500, .5, .7 * v, 2, 'lowpass', 60); }, go: (t, v) => [147, 147, 220].forEach((f, i) => O(t + i * .14, f, f, .2 * v, i === 2 ? .7 : .12, 'sawtooth')), fail: (t, v) => [196, 185, 147].forEach((f, i) => O(t + i * .22, f, f * .97, .2 * v, .5, 'triangle')), up: (t, v) => { O(t, 150, 150, .16 * v, .14, 'sawtooth'); O(t + .12, 224, 224, .14 * v, .22, 'sawtooth'); }, win: (t, v) => [220, 277, 330, 440].forEach((f, i) => O(t + i * .13, f, f, .16 * v, .5, 'triangle')), gasp: (t, v) => N(t, 1600, 5, .24 * v, .2, 'bandpass', 2600),
     horn: (t, v) => { O(t, 370, 368, .09 * v, .35, 'square'); O(t, 440, 438, .09 * v, .35, 'square'); }, msg: (t, v) => { O(t, 660, 660, .07 * v, .09, 'square'); O(t + .13, 660, 660, .07 * v, .09, 'square'); }, alarm: (t, v) => O(t, 1040, 780, .1 * v, .3, 'square'), static: (t, v) => N(t, 2600, .8, .12 * v, .28, 'bandpass'),
   };
   snd.start = () => {
@@ -23,11 +23,18 @@ const snd = { ctx: null, vol: .7, voice: true };
     setInterval(() => { if (A.state !== 'running') return; if (next < A.currentTime) next = A.currentTime; while (next < A.currentTime + .25) { const i = st0 % 16, bar = (st0 / 16 | 0) % 4; if (mus.gain.value > .01) { if (bass[i]) nt(bass[i] * (bar === 3 ? .89 : 1) * 2, next, .4, .5, 'triangle'); if (i === 0 || i === 7) nt(62, next, .2, .9, 'sine'); if (i === 4 || i === 12) hat(next, 1500, .5, .16); if (i % 2 === 0) hat(next, 7000, .12, .04); if (i === 2 || i === 10) for (const f of ch[bar % 2]) nt(f, next, .7, .09, 'triangle'); } st0++; next += .17; } }, 80);
   };
   snd.play = (n, x, y) => { if (!A || !S[n] || A.state !== 'running') return; let v = 1; if (x !== undefined) { v = 1 - Math.hypot(x - P.x, y - P.y) / 620; if (v <= .02) return; v *= v; } S[n](A.currentTime, v); };
-  snd.setVol = v => { snd.vol = v; if (out) out.gain.value = v; };
+  snd.setVol = v => { snd.vol = v; if (clip) clip.volume = Math.min(1, v * 1.25); if (out) out.gain.value = v; };
   snd.tick = (dt, on) => {
     if (!A) return; const t = A.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .09), c = on && P.car; set(rain.gain, on ? .035 * (1 - indoor * .75) * (c ? .6 : 1) : .02); set(rg.gain, on ? .1 : .06); set(eg.gain, c ? .05 + Math.abs(c.thr) * .035 : 0); if (c) { const v = Math.hypot(c.vx, c.vy), gear = v % 95 / 95; set(eng.frequency, 42 + gear * 46 + v * .11); set(ef.frequency, 220 + v * 2.2 + Math.abs(c.thr) * 260); } set(mus.gain, c && !snd.talk ? .3 : c ? .08 : 0);
     let near = 1e9; if (on && heat > 0) for (const q of cars) if (q.cop) near = Math.min(near, Math.hypot(q.x - P.x, q.y - P.y)); set(sg.gain, near < 900 ? .05 * Math.pow(1 - near / 900, 1.4) : 0); sir.frequency.value = 640 + Math.sin(t * 2.4) * 260; if (on && (alarmT -= dt) < 0) { alarmT = .5; for (const b of buildings) if (b && b.alarm > 0) snd.play('alarm', (b.x + b.w / 2) * T, (b.y + b.h / 2) * T); }
   };
-  snd.say = s => { try { if (!snd.voice || !window.speechSynthesis) return false; const u = new SpeechSynthesisUtterance(s), vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); u.voice = vs.find(v => /male|david|guy|daniel|fred|george|james/i.test(v.name) && !/female/i.test(v.name)) || vs[0] || null; u.pitch = .55; u.rate = .92; u.volume = Math.min(1, snd.vol * 1.2); speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };
-  snd.hush = () => { try { speechSynthesis.cancel(); } catch (e) { } };
+  let clip = null;
+  snd.dur = s => VOICE[s] ? VOICE[s][1] : 0;
+  snd.say = s => {
+    snd.hush(); if (!snd.voice) return false;
+    if (VOICE[s]) { clip = new Audio('voice/' + VOICE[s][0]); clip.volume = Math.min(1, snd.vol * 1.25); const q = clip.play(); if (q) q.catch(() => { }); return true; }
+    return snd.robot(s);
+  };
+  snd.robot = s => { try { if (!snd.voice || !window.speechSynthesis) return false; const u = new SpeechSynthesisUtterance(s), vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); u.voice = vs.find(v => /natural|google us/i.test(v.name)) || vs.find(v => /male|david|guy|daniel|fred|george|james/i.test(v.name) && !/female/i.test(v.name)) || vs[0] || null; u.pitch = .85; u.rate = .96; u.volume = Math.min(1, snd.vol * 1.2); speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };
+  snd.hush = () => { if (clip) { clip.pause(); clip = null; } try { speechSynthesis.cancel(); } catch (e) { } };
 }

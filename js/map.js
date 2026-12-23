@@ -10,6 +10,7 @@ const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD
 const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TREE: 7, VAULT: 8, FENCE: 9, ROCK: 10 };
 
 const ground = new Uint8Array(MW * MH), solid = new Uint8Array(MW * MH), furn = new Uint8Array(MW * MH), bmap = new Uint8Array(MW * MH);
+const treeAt = new Map(), props = []; // props: hydrants, bins, mailboxes, benches
 const doorAt = new Map(), glassAt = new Map();
 const buildings = [null], objects = [], doors = [], lasers = [], trees = [], lamps = [], parkSpots = [];
 const idx = (x, y) => y * MW + x;
@@ -337,18 +338,18 @@ function solidBlock(x, y, w, h, roof, name) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); solid[k] = S.WALL; bmap[k] = id; ground[k] = G.CONC; }
 }
 const fillG = (x, y, w, h, g) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (inMap(i, j)) ground[idx(i, j)] = g; };
-function tree(x, y) { const i = idx(x, y); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.TREE; trees.push({ x: (x + .5) * T, y: (y + .5) * T, r: 24 + rnd() * 14, h: (rnd() * 3) | 0 }); }
+function tree(x, y) { const i = idx(x, y); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.TREE; const t = { x: (x + .5) * T, y: (y + .5) * T, r: 24 + rnd() * 14, h: (rnd() * 3) | 0, i, hp: 220, down: 0, a: 0 }; trees.push(t); treeAt.set(i, t); }
 function fence(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = idx(x, y); if (!solid[i] && !bmap[i]) solid[i] = S.FENCE; } }
 const park = (x, y, a) => parkSpots.push({ x: x * T, y: y * T, a });
 
 const ROOFS = ['#6b443b', '#4e5a61', '#665a44', '#495c53', '#705a50', '#564d62'];
 const CITY = [ // one letter per block
   'QHMPHUH',
-  'HZHJOPB',
-  'SWAOOPO',
-  'HEHOGXI',
+  'HOHJBPZ',
+  'SPAOOWO',
+  'HDHOGXI',
   'HPHDOII',
-  'HHODILI'];
+  'HHOEILI'];
 const BLOCK = {
   H(x, y) { // four houses, each with a yard
     fillG(x, y, 30, 30, G.GRASS);
@@ -450,6 +451,11 @@ const world = { lots: [] };
     const x = MX + i * PITCH, y = MX + j * PITCH;
     if (i < NBX) lamps.push({ x: (x + 15) * T, y: (y + 6.6) * T }, { x: (x + 31) * T, y: (y - .6) * T });
     if (j < NBY) lamps.push({ x: (x + 6.6) * T, y: (y + 15) * T }, { x: (x - .6) * T, y: (y + 31) * T });
+  }
+  for (const l of lamps) l.k = 'lamp';
+  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // street furniture on the kerb
+    const x = MX + i * PITCH, y = MX + j * PITCH;
+    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < .62) props.push({ k: rpick(['hydrant', 'bin', 'bin', 'mail', 'bench']), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
   }
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
