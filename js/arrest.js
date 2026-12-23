@@ -6,6 +6,11 @@ const deadly = () => force || level() >= 4; // at heat 4 they stop asking
 function goDeadly(why) { if (deadly()) { force = 1; return; } force = 1; if (heat > 0) { hooks.toast(why); snd.shout('shots', P.x, P.y); } }
 function shout(p, k, words) { if (shoutT > 0) return; shoutT = 2.6 + R() * 1.6; floatText(p.x, p.y - 12, words, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(k, p.x, p.y); }
 
+const winded = (p, dt) => { p.run = ((p.run === undefined ? R() * 4 : p.run) + dt) % 11; return p.run < 7 ? 80 : 58; }; // cops can't sprint forever either: 7 seconds on, 4 off
+function chaseStep(p, s, sp, dt) { // walk there, and step around whatever is in the way instead of pushing against it
+  p.ck = (p.ck || 0) + dt; if (p.ck > .35) { if (p.qx !== undefined && hyp(p.x - p.qx, p.y - p.qy) < sp * .1) { p.dodge = .5 + R() * .5; p.side = -(p.side || 1); } p.qx = p.x; p.qy = p.y; p.ck = 0; }
+  if (p.dodge > 0) { p.dodge -= dt; const a = Math.atan2(s.y - p.y, s.x - p.x) + p.side * 1.35; move(p, p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 20, sp, dt); } else move(p, s.x, s.y, sp, dt);
+}
 /* ---------- a cop on foot who wants you in cuffs ---------- */
 function arrestAI(p, dt, D) {
   const c = P.car, v = c ? hyp(c.vx, c.vy) : 0, to = Math.atan2(P.y - p.y, P.x - p.x), clear = los(p.x, p.y, P.x, P.y, blocksWalk);
@@ -22,7 +27,7 @@ function arrestAI(p, dt, D) {
     p.a += clamp(angd(p.a, to), -4 * dt, 4 * dt); return;
   }
   if (D < (c ? 27 : 14)) { p.a += clamp(angd(p.a, to), -8 * dt, 8 * dt); return; }
-  const s = clear || D < 24 ? P : footStep(p) || P; move(p, s.x, s.y, 80, dt);
+  const s = clear || D < 24 ? P : footStep(p) || P; chaseStep(p, s, winded(p, dt), dt);
 }
 function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F fills yours
   tazeT -= dt; shoutT -= dt; P.stun = Math.max(0, (P.stun || 0) - dt); for (const z of zaps) z.t -= dt; while (zaps.length && zaps[0].t <= 0) zaps.shift();
@@ -35,8 +40,8 @@ function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F
 }
 function struggle() { // one tap of F while they have hold of you
   if (P.stun > 0 || !(P.cuff > 0) || P.dead) return; P.strug = (P.strug || 0) + 1 / (8 + 2 * Math.min(4, P.broke || 0)); P.cuff = Math.max(.03, P.cuff - .02); cam.shake = Math.max(cam.shake, 2); snd.play('swing'); if (P.strug < 1) return;
-  P.strug = P.cuff = 0; P.broke = (P.broke || 0) + 1; P.stam = 1; P.spent = 0; P.freeT = time + .8; tazeT = Math.max(tazeT, 2.5); snd.play('thud'); hooks.toast('You broke free. Run.'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 6);
-  for (const p of people) if (p.kind === 'cop' && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = hyp(dx, dy) || 1; if (d < 46) { p.x += dx / d * 14; p.y += dy / d * 14; p.down = 2.2; p.zap = 0; } }
+  P.strug = P.cuff = 0; P.broke = (P.broke || 0) + 1; P.stam = 1; P.spent = 0; P.freeT = time + .8; tazeT = Math.max(tazeT, 2.5); snd.play('thud'); hooks.toast('You broke free. Run.'); heatGoal = Math.min(100, Math.max(heat, heatGoal) + 3);
+  for (const p of people) if (p.kind === 'cop' && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = hyp(dx, dy) || 1; if (d < 46) { p.x += dx / d * 14; p.y += dy / d * 14; p.down = 2.8; p.zap = 0; } }
 }
 function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null; P.car = null; const bail = Math.round(st.cash * .05); st.cash -= bail; st.lostBags = st.bags.length; st.bags = []; snd.play('cuffs'); snd.shout('cuffs', P.x, P.y); hooks.dead(bail); }
 

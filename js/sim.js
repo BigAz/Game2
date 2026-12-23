@@ -105,7 +105,7 @@ function heatTick(dt) {
   if (unseen) { // they're at the scene, looking around
     if (respond > 0 || onWay > 0) { lastSeen = 5; onWay = Math.max(0, onWay - dt); if (cars.some(c => c.cop && !c.patrol && (c.out || hyp(c.x - lost.x, c.y - lost.y) < 170))) { respond = onWay = 0; } }
   } else {
-    if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .45)); // the longer they chase you, the more they send
+    if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .35)); // the longer they chase you, the more they send
     if (lastSeen < 6 && heat < heatGoal) heat = Math.min(heatGoal, heat + dt * .8); if (lastSeen >= 6) heatGoal = heat;
   }
   const l = level(); if (l > lastLevel && lastLevel) { hooks.changed(); snd.play('up'); hooks.toast('Heat level ' + l + '. More police coming.'); if (R() < .5) hooks.radio(pick(RADIO_HOT)); } lastLevel = l;
@@ -294,21 +294,27 @@ function roadblock(dt) { // at high heat they shut the road ahead of you
 }
 function copCarAI(c, dt) {
   if (c.block) { c.thr = 0; c.st = 0; c.brake = 1; const D = hyp(P.x - c.x, P.y - c.y); if (spots(c, D, 330) && los(c.x, c.y, P.x, P.y)) see(); if (level() === 0 ? D > viewR() + 100 : D > viewR() + 260) c.gone = 1; return; }
-  const D = hyp(P.x - c.x, P.y - c.y), v = hyp(c.vx, c.vy), clear = spots(c, D, 330) && los(c.x, c.y, P.x, P.y, s => blocksWalk(s));
-  if (clear || (!unseen && lastSeen < 4 && D < 370 && P.car && los(c.x, c.y, P.x, P.y))) see();
+  const D = hyp(P.x - c.x, P.y - c.y), v = hyp(c.vx, c.vy), clear = spots(c, D, 300) && los(c.x, c.y, P.x, P.y, s => blocksWalk(s));
+  if (c.crew && (clear || (!unseen && lastSeen < 2.5 && D < 320 && P.car && los(c.x, c.y, P.x, P.y)))) see(); // an empty cop car can't see you
   if (level() === 0) { if (c.crew && !people.some(p => p.car0 === c && !p.dead && !p.gone) && backOnPatrol(c)) return; c.thr = 0; c.brake = v > 20; if (v < 10 && D > viewR() + 100) c.gone = 1; return; }
   const slow = !P.car || hyp(P.car.vx, P.car.vy) < 45, near = hyp(lk.x - c.x, lk.y - c.y);
   const cell = carF[(c.y / T / 2 | 0) * CW + (c.x / T / 2 | 0)], there = unseen && (hyp(lost.x - c.x, lost.y - c.y) < 150 || (cell >= 0 && cell < 4 && hyp(lost.x - c.x, lost.y - c.y) < 420));
   if (c.crew && (unseen ? there : slow && near < 175 && lastSeen < 6)) { c.out = 1; c.thr = v > 25 ? -1 : 0; c.brake = 1; c.st = 0; if (v < 45) { let n = Math.min(c.crew, COPFOOT[level()] - onFoot()); for (; n > 0; n--) { const s = c.crew-- > 1 ? 1 : -1; mkCop(c.x - Math.sin(c.a) * s * 20, c.y + Math.cos(c.a) * s * 20, c); } } return; }
   if (!c.crew) { c.thr = 0; c.brake = 1; c.st = 0; if (D > viewR() + 120 && !people.some(p => p.car0 === c && !p.dead)) c.gone = 1; // nobody left to drive it
     const mine = people.filter(p => p.car0 === c && !p.dead); if (!slow && !unseen && mine.length && D > 260) { mine.forEach(p => p.gone = 1); c.crew = mine.length; } return; }
+  if (c.miss > 0) { // took the corner too fast: skids past it before turning back
+    c.miss -= dt; const q = angd(c.a, Math.round(c.a / (Math.PI / 2)) * Math.PI / 2); c.st = clamp(q * 2.4, -1, 1); c.brake = c.miss > c.missN - .5; c.thr = v < 120 ? .6 : 0; return;
+  }
+  const cut = P.car && !unseen && D < 330 && hyp(P.car.vx, P.car.vy) > 70 && Math.abs(angd(c.a, Math.atan2(P.car.vy, P.car.vx))) > .5; // you're turning off
+  if (cut && !c.cutY && time > (c.missT || 0)) { c.missT = time + 2.5; if (R() < MISSED[level()] + (P.car.max < 200 ? .15 : .04)) { c.miss = c.missN = MISS + (P.car.max < 250 ? .9 : 0); if (D < 500) snd.play('skid', c.x, c.y); } } c.cutY = cut;
   const g = clear && P.car ? tail(c, D) : clear ? P : carStep(c, c.role && near > 260 ? carG : carF), da = angd(c.a, Math.atan2(g.y - c.y, g.x - c.x));
-  c.brake = 0; const rush = unseen && c.crew && respond > 0; c.max = rush ? 430 : CARS.police.max + level() * 14; c.acc = rush ? 480 : CARS.police.acc; // racing to the scene, timed to arrive when the clock runs out
+  c.brake = 0; const rush = unseen && c.crew && respond > 0; c.max = rush ? 430 : (CARS.police.max + level() * 14) * (clear || unseen ? 1 : lastSeen > 1.4 ? .68 : .92); c.acc = rush ? 480 : CARS.police.acc; // racing to the scene, timed to arrive when the clock runs out
   if (c.rev > 0) { c.rev -= dt; c.thr = -1; c.st = -Math.sign(da); } else { c.st = clamp(da * 2.4, -1, 1); c.thr = Math.abs(da) > 1 ? .45 : 1; if (rush && cell >= 0) { const want = clamp((cell * 32 - 150) / Math.max(.35, respond), 90, 410); c.thr = v < want ? c.thr : 0; c.brake = v > want * 1.35; }
     else if (g.want !== undefined) { if (v > g.want + 12) { c.thr = v > g.want + 40 ? -1 : 0; } else if (v > g.want - 8) c.thr = .3; } else if (P.car && !unseen && D < GAP[level()] * .8 && v > hyp(P.car.vx, P.car.vy)) c.thr = -.6; // same rule around corners
     c.stuck = v < 18 && !(g.want < 30) ? (c.stuck || 0) + dt : 0; if (c.stuck > .9) { c.rev = .8; c.stuck = 0; } }
   if (deadly() && clear && D < 230) { c.cool = (c.cool || 1) - dt; if (c.cool < 0) { c.cool = .55 + R() * .5; const a = Math.atan2(P.y - c.y, P.x - c.x) + (R() - .5) * .22; shoot({ x: c.x, y: c.y, car: c }, a, 0, 7, 1); snd.play('pistol', c.x, c.y); } }
 }
+const MISS = 1.7, MISSED = [0, .32, .3, .28, .24, .2]; // seconds a cop car loses by missing your turn, and how often that happens at each heat level
 const GAP = [0, 94, 88, 84, 80, 78]; // how far back police cars hang at each heat level, middle of car to middle of car (a car is 45 long)
 let rammer = null, ramT = 6; // at heat 3 and up, one car at a time may try a bump, then it backs off
 function ramTick(dt) {
@@ -343,7 +349,8 @@ function carsTick(dt) {
 const SKIN = ['#8d5a3c', '#c99773', '#e0b48f', '#6b4329', '#a87050'], HAIR = ['#1d1714', '#3b2a1c', '#6d5236', '#8c8478', '#15151a'], SHIRT = ['#5a4b3d', '#3f4e57', '#6b5a52', '#4a5140', '#6a3f39', '#77716a', '#373a4a'];
 function mkP(kind, x, y, o) { const p = Object.assign({ kind, x, y, a: R() * TAU, hp: 40, walk: 0, t: 0, st: 'idle', skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), cool: 1, vis: 0 }, o); people.push(p); return p; }
 const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, hood: R() < .3, umb: R() < .28 && pick(['#2b2d31', '#5a2826', '#2f4a55']) });
-const mkCop = (x, y, c) => mkP('cop', x, y, { hp: level() >= 4 ? 110 : 60, shirt: level() >= 4 ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat: level() >= 4, gun: level() >= 4 ? 'rifle' : 'pistol', cool: .7 });
+// regular cops only ever carry pistols. SWAT shows up at heat 5, about one in three, and they bring rifles
+const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0; return mkP('cop', x, y, { hp: swat ? 110 : 60, shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
 function activate(b) {
   b.live = true;
   for (const s of b.spawns) { if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (s.k === 'N') mkP('clerk', s.x, s.y, o); else if (s.k === 'h') mkP('res', s.x, s.y, o); else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, s.k === 'G' ? { hp: 65, gun: 'pistol', shirt: '#2b2b30', cap: '#1a1a1d' } : { hp: 130, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' })); }
@@ -411,7 +418,7 @@ function guardAI(p, dt, D, b) {
 function copAI(p, dt, D) {
   p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (level() === 0) { if (backToCar(p, dt)) return; move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
   if (p.side === undefined) { p.side = copN++ % 2 ? 1 : -1; p.hold = copN % 3 === 0; }
-  if (p.sees && !P.dead && spots(p, D, 520)) {
+  if (p.sees && !P.dead && spots(p, D, P.car ? 420 : 300)) {
     see(); if (D < 265 && !deadly()) { arrestAI(p, dt, D); return; } p.zap = 0; if (D < 265) {
       fireAt(p, D, dt); const to = Math.atan2(P.y - p.y, P.x - p.x), aimed = P.gun !== 'fists' && !P.car && Math.abs(angd(P.a, to + Math.PI)) < .22;
       const go = (a, v) => { const x = p.x + Math.cos(a) * 12, y = p.y + Math.sin(a) * 12; if (blocksWalk(tileAt(x, y))) { p.side = -p.side; return; } p.x += Math.cos(a) * v * dt; p.y += Math.sin(a) * v * dt; p.walk += v * dt; };
@@ -423,7 +430,7 @@ function copAI(p, dt, D) {
   }
   const f = foot[((p.y / T | 0) - fy) * FW + (p.x / T | 0) - fx]; // some of them watch the door instead of walking in one by one
   if (p.hold && bAt(P.x, P.y) && !bAt(p.x, p.y) && f > 0 && f < 13 && lastSeen < 16) { p.a += clamp(angd(p.a, Math.atan2(lk.y - p.y, lk.x - p.x)), -4 * dt, 4 * dt); return; }
-  const s = footStep(p); if (s) move(p, s.x, s.y, 88, dt);
+  const s = footStep(p); if (s) chaseStep(p, s, unseen ? 88 : winded(p, dt), dt);
 }
 
 /* ---------- the player ---------- */
@@ -507,10 +514,10 @@ function stepRest(dt) {
   if (P.car) { const k = P.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
   if (!P.dead) { playerTick(dt); gateTick(dt); actTick(dt); if (mode !== 'play') return; } buildingsTick(dt); palsTick(); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
   // heat only drops while nobody can see you
-  if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.8) { lk.x = lost.x = P.x; lk.y = lost.y = P.y; } // they saw which way you turned
+  if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = P.x; lk.y = lost.y = P.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
-  if (heat > 0 && lastSeen > (unseen ? 13 : 6)) { heat = Math.max(0, heat - dt * ((buildings[bAt(P.x, P.y)] || {}).home ? 8 : 3.8)); if (heat === 0) { hooks.toast(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
-  heatTick(dt); if ((copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 2.6) && chasing() < COPCARS[level()] && lastSeen < 9 && spawnTraffic(true)) copT = 5;
+  if (heat > 0 && lastSeen > (unseen ? 10 : 4.5)) { heat = Math.max(0, heat - dt * ((buildings[bAt(P.x, P.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.toast(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
+  heatTick(dt); if ((copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 2.6) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && spawnTraffic(true)) copT = 5;
   if (heat === 0 && R() < dt * .5 && cars.filter(c => c.patrol).length < 2) spawnTraffic('patrol'); roadblock(dt); ramTick(dt); sceneryTick(dt); gpsTick(dt);
   if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol), 0) < 13 && R() < dt * 4) spawnTraffic();
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; } parts = parts.filter(p => p.t < p.life);
