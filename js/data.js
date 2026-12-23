@@ -23,23 +23,24 @@ const HOMES = [
 ];
 const WORTH = [1, 3, 4.5, 9, 18, 32]; // how much richer loot gets with each home
 
-// Cars. max = top speed, acc = pickup, turn = steering, trunk = bags it holds, val = what the chop shop pays for a stolen one
+// Cars. max = top speed (rolling drag takes a bit off it), acc = pickup, turn = steering, trunk = bags it holds, val = what the chop shop pays for a stolen one
 const CARS = {
-  junker: { name: 'Rust Bucket', L: 44, W: 20, acc: 140, max: 190, turn: 2.5, hp: 75, trunk: 3, val: 60, price: 0, text: 'It starts. Usually.' },
-  hatch: { name: 'Pico', L: 38, W: 19, acc: 190, max: 235, turn: 3, hp: 90, trunk: 2, val: 220, price: 1200, text: 'Small and easy to park.' },
-  sedan: { name: 'Calder', L: 44, W: 20, acc: 200, max: 255, turn: 2.8, hp: 110, trunk: 3, val: 320, price: 2600, text: 'Nobody looks at it twice.' },
-  wagon: { name: 'Estate', L: 48, W: 20, acc: 185, max: 240, turn: 2.6, hp: 120, trunk: 5, val: 380, price: 3400, text: 'Long, dull, big trunk.' },
-  pickup: { name: 'Mule', L: 48, W: 21, acc: 195, max: 238, turn: 2.6, hp: 160, trunk: 4, val: 400, price: 4200, text: 'Takes a beating.' },
-  van: { name: 'Boxer van', L: 49, W: 23, acc: 155, max: 210, turn: 2.3, hp: 180, trunk: 6, val: 450, price: 5600, text: 'The most room for bags.' },
-  muscle: { name: 'Brawler', L: 47, W: 21, acc: 300, max: 320, turn: 2.5, hp: 130, trunk: 2, val: 1100, price: 14000, text: 'Fast in a line. Slides in the rain.' },
-  suv: { name: 'Ranger XL', L: 48, W: 23, acc: 220, max: 270, turn: 2.5, hp: 220, trunk: 5, val: 1300, price: 19000, text: 'Heavy, tough, roomy.' },
-  coupe: { name: 'Vela', L: 43, W: 20, acc: 275, max: 312, turn: 3, hp: 105, trunk: 2, val: 1800, price: 27000, text: 'Quick and clean.' },
-  sport: { name: 'Stiletto', L: 43, W: 20, acc: 325, max: 360, turn: 3.15, hp: 95, trunk: 1, val: 2800, price: 48000, text: 'Outruns most police.' },
-  lux: { name: 'Regent', L: 50, W: 21, acc: 265, max: 312, turn: 2.7, hp: 155, trunk: 4, val: 3200, price: 62000, text: 'Smooth, solid, real trunk.' },
-  super: { name: 'Comet GT', L: 45, W: 21, acc: 390, max: 415, turn: 3.3, hp: 100, trunk: 1, val: 7500, price: 180000, text: 'Gone before they turn their heads.' },
-  hyper: { name: 'Redline R1', L: 46, W: 22, acc: 460, max: 470, turn: 3.45, hp: 110, trunk: 1, val: 15000, price: 420000, text: 'The one with your name on it.' },
+  junker: { name: 'Rust Bucket', L: 44, W: 20, acc: 85, max: 175, turn: 2.5, hp: 75, trunk: 3, val: 60, price: 0, text: 'It starts. Usually.' },
+  hatch: { name: 'Pico', L: 38, W: 19, acc: 150, max: 210, turn: 3, hp: 90, trunk: 2, val: 220, price: 1200, text: 'Small and easy to park.' },
+  sedan: { name: 'Calder', L: 44, W: 20, acc: 165, max: 240, turn: 2.8, hp: 110, trunk: 3, val: 320, price: 2600, text: 'Nobody looks at it twice.' },
+  wagon: { name: 'Estate', L: 48, W: 20, acc: 135, max: 205, turn: 2.6, hp: 120, trunk: 5, val: 380, price: 3400, text: 'Long, dull, big trunk.' },
+  pickup: { name: 'Mule', L: 48, W: 21, acc: 140, max: 212, turn: 2.6, hp: 160, trunk: 4, val: 400, price: 4200, text: 'Takes a beating.' },
+  van: { name: 'Boxer van', L: 49, W: 23, acc: 110, max: 190, turn: 2.3, hp: 180, trunk: 6, val: 450, price: 5600, text: 'The most room for bags.' },
+  muscle: { name: 'Brawler', L: 47, W: 21, acc: 310, max: 345, turn: 2.5, hp: 130, trunk: 2, val: 1100, price: 14000, text: 'Fast in a line. Slides in the rain.' },
+  suv: { name: 'Ranger XL', L: 48, W: 23, acc: 190, max: 275, turn: 2.5, hp: 220, trunk: 5, val: 1300, price: 19000, text: 'Heavy, tough, roomy.' },
+  coupe: { name: 'Vela', L: 43, W: 20, acc: 290, max: 360, turn: 3, hp: 105, trunk: 2, val: 1800, price: 27000, text: 'Quick and clean.' },
+  sport: { name: 'Stiletto', L: 43, W: 20, acc: 370, max: 410, turn: 3.15, hp: 95, trunk: 1, val: 2800, price: 48000, text: 'Outruns most police.' },
+  lux: { name: 'Regent', L: 50, W: 21, acc: 250, max: 335, turn: 2.7, hp: 155, trunk: 4, val: 3200, price: 62000, text: 'Smooth, solid, real trunk.' },
+  super: { name: 'Comet GT', L: 45, W: 21, acc: 450, max: 500, turn: 3.3, hp: 100, trunk: 1, val: 7500, price: 180000, text: 'Gone before they turn their heads.' },
+  hyper: { name: 'Redline R1', L: 46, W: 22, acc: 540, max: 580, turn: 3.45, hp: 110, trunk: 1, val: 15000, price: 420000, text: 'The one with your name on it.' },
   police: { name: 'Police car', L: 45, W: 20, acc: 225, max: 262, turn: 2.9, hp: 130, trunk: 2, val: 0, price: 0 },
 };
+const topSpeed = k => 1 / (1 / k.max + .15 / k.acc); // what it really reaches on the road
 const USED_LOT = ['hatch', 'sedan', 'wagon', 'pickup', 'van', 'muscle'], APEX = ['suv', 'coupe', 'sport', 'lux', 'super', 'hyper'];
 const TRAFFIC = [ // what people drive in each part of town, poorest first
   ['junker', 'junker', 'junker', 'hatch', 'hatch', 'sedan', 'pickup'],

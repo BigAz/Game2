@@ -36,7 +36,7 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 /* ---------- starting ---------- */
 function begin(s) {
   st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
-  P.car = null; P.dead = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
+  P.car = null; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; hooks.changed();
 }
 /* ---------- save files ---------- */
@@ -48,7 +48,7 @@ function openFiles(at) {
   setMode('files', 'files'); $('slots').children[at].focus({ preventScroll: true });
 }
 $('slots').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.slot, s = readSlot(i); if (s) filePop(i, s); else newFile(i); };
-function newFile(i) { SLOT = i; document.body.classList.remove('killed'); begin(FRESH()); save(); cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
+function newFile(i) { SLOT = i; document.body.classList.remove('killed', 'nabbed'); begin(FRESH()); save(); cards(INTRO, () => { setMode('play'); hooks.tip('Your car’s out front. Break into trailers, smash parking meters, rob a register. Then sell it all at the pawn shop.'); hooks.tip('The street’s blocked off past The Flats. A better home opens more of the city.'); }); }
 let popI = 0;
 function filePop(i, s) { popI = i;
   const ask = (h, a, fa, b, fb) => { $('fph').textContent = h; $('fp1').textContent = a; $('fp1').onclick = fa; $('fp2').textContent = b; $('fp2').onclick = fb; $('fpop').hidden = false; $('fp1').focus(); };
@@ -59,11 +59,13 @@ $('fp3').onclick = () => openFiles(popI);
 let bannerT = 0, endAt = 0;
 const talkReset = () => { msgs.length = 0; msgT = 0; $('msg').hidden = true; radioOn = 0; rq.length = 0; $('radio').hidden = true; snd.talk = 0; snd.hush(); toastT = 0; $('toast').classList.remove('on'); };
 hooks.dead = lost => {
-  document.body.classList.add('killed'); $('banner').classList.remove('on'); talkReset(); const why = P.why || 'You got shot.', n = st.lostBags;
-  setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dtext').textContent = why + ' ' + (n ? 'You lost the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' : 'You lost nothing') + (lost ? (n ? ' and' : ' but') + ' paid ' + usd(lost) + ' to the hospital.' : '.'); $('dtip').textContent = pick(['Shoot from doorways. They can’t hit what they can’t see.', 'Get out of sight and they lose you.', 'Heavier guns swing slower. Line up before you step out.', 'Look through a window before you kick a door.', 'A vest from Loud & Clear soaks up over half of each hit.', 'Bags in your trunk are safe, even if you’re not.']); endAt = performance.now(); setMode('dead', 'dead'); }, 2200);
+  const bust = P.bust; document.body.classList.add(bust ? 'nabbed' : 'killed'); $('banner').classList.remove('on'); talkReset(); const why = bust ? 'The police got you.' : P.why || 'You got shot.', n = st.lostBags;
+  setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dead').classList.toggle('bust', !!bust); $('dead').querySelector('h2').textContent = bust ? 'BUSTED' : 'KIA'; $('again').textContent = bust ? 'Post bail' : 'Get back up';
+    $('dtext').textContent = bust ? why + (n ? ' They took the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' + (lost ? ', and bail cost ' + usd(lost) : '') + '.' : lost ? ' Bail cost ' + usd(lost) + '.' : '') : why + ' ' + (n ? 'You lost the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' : 'You lost nothing') + (lost ? (n ? ' and' : ' but') + ' paid ' + usd(lost) + ' to the hospital.' : '.');
+    $('dtip').textContent = pick(bust ? ['Tap F fast when a cop grabs you. One cop is easy to shake, three aren’t.', 'When a cop raises a taser, back off or get behind a wall.', 'Keep the car moving. They can’t pull you out of a moving car.', 'Break their line of sight and they forget you.'] : ['Cops only shoot if you do, or once your heat hits 4.', 'Get out of sight and they lose you.', 'Heavier guns swing slower. Line up before you step out.', 'Look through a window before you kick a door.', 'A vest from Loud & Clear soaks up over half of each hit.', 'Bags in your trunk are safe, even if you’re not.']); endAt = performance.now(); setMode('dead', 'dead'); }, bust ? 1700 : 2200);
 };
 $('again').onclick = () => { if (performance.now() - endAt < 700) return; // ignore keys you were still mashing
-  document.body.classList.remove('killed'); respawn(); hooks.changed(); setMode('play'); };
+  document.body.classList.remove('killed', 'nabbed'); respawn(); hooks.changed(); setMode('play'); };
 
 /* ---------- shops ---------- */
 hooks.shop = k => { shopK = k; drawShop(); setMode('shop', 'shop'); }; let shopK = '';
@@ -73,7 +75,7 @@ function drawShop() {
   const rows = [], btn = (id, label, off) => `<button data-buy="${id}" ${off ? 'disabled' : ''}>${label}</button>`, poor = n => st.cash < n;
   const line = (name, text, right, o = {}) => rows.push(`<li${o.dim ? ' class="dim"' : ''}>${o.pic ? `<img src="${o.pic}" alt="">` : ''}<div class="lt"><b>${esc(name)}</b>${text ? `<span>${esc(text)}</span>` : ''}${o.bar === undefined ? '' : `<i class="fill"><i style="width:${Math.round(o.bar * 100)}%"></i></i>`}</div><div class="rb">${right}</div></li>`), done = t => `<em>${esc(t)}</em>`, head = t => rows.push(`<li class="hd">${esc(t)}</li>`);
   const swap = q => st.carry.includes(q.id) ? btn('gs:' + q.id, 'Stow') : btn('gc:' + q.id, 'Carry', !canCarry(q.id)), where = q => st.carry.includes(q.id) ? 'On you.' : canCarry(q.id) ? 'In storage.' : `In storage. You’re already carrying two ${isLong(q) ? 'long guns' : 'handguns'}.`;
-  const owned = GUNS.filter(q => !q.melee && st.guns[q.id]), specs = k => `Tops out at ${Math.round(k.max * .45 / 5) * 5} mph. Trunk holds ${plural(k.trunk, 'bag')}.`; let note = '';
+  const owned = GUNS.filter(q => !q.melee && st.guns[q.id]), specs = k => `Tops out at ${Math.round(topSpeed(k) * .42 / 5) * 5} mph. Trunk holds ${plural(k.trunk, 'bag')}.`; let note = '';
   if (shopK === 'guns') {
     $('stitle').textContent = 'Loud & Clear Guns'; note = 'You carry two handguns and two long guns. The rest wait at home, here, or in your trunk.';
     for (const q of GUNS) if (!q.melee) { const feel = q.turn >= 4 ? 'Swings fast.' : q.turn > 3 ? 'Swings at a decent speed.' : q.turn > 2 ? 'Heavy. Slow to swing.' : 'Very heavy. Aim early.'; if (st.guns[q.id]) line(q.name, `${where(q)} ${(st.ammo[q.id] || 0) + (st.mags[q.id] || 0)} rounds.`, swap(q) + btn('a:' + q.id, `+${q.ammo} for ${usd(q.ammoCost)}`, poor(q.ammoCost))); else line(q.name, `${feel} ${isLong(q) ? 'Long gun.' : 'Handgun.'}${q.car ? ' Works from a car.' : ''}${q.far ? ' Reaches a lot further.' : ''}`, btn('g:' + q.id, usd(q.price), poor(q.price))); }
@@ -124,6 +126,7 @@ addEventListener('keydown', e => {
   if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (e.repeat || P.dead) return;
   if (k === ' ' && !P.car) { mouse.down = mouse.hit = true; } if (k === 'escape' && mini) { mini = null; keys.escape = false; return; } if (k === 'escape' || k === 'p' || k === 'm') { keys[k] = false; pause(); return; } if (k === 'r') reload(); if (k === 't') { gpsPick = (gpsPick + 1) % GPSTO().length; gpsT = 0; const o = GPSTO()[gpsPick]; hooks.toast(o ? 'GPS: ' + o.l : 'GPS off'); }
   if (k >= '1' && k <= '5') { const q = carried()[k - 1]; if (q) setGun(q.id); } if (k === 'g') dropBag(); if (k === 'q') cycle(1);
+  if (k === 'f' && (P.cuff > 0 || time < P.freeT)) { struggle(); return; } // ignore the extra taps right after you break free
   if (k === 'f' && mini) { mini.tap = 1; return; }
   if (k === 'f' && !P.car && act && act.mash) { smashTap(); return; }
   if (k === 'f') { if (P.car) exitCar(); else { let b = null, bd = 44; for (const c of cars) { const d = hyp(c.x - P.x, c.y - P.y) - 8; if (!c.boom && d < bd && los(P.x, P.y, c.x, c.y, blocksWalk)) { bd = d; b = c; } } if (b) enterCar(b); else hooks.toast('No car close enough.'); } hooks.changed(); }
@@ -134,7 +137,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('b
 const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car) && !(handsFull() && isLong(q))), i = o.findIndex(q => q.id === P.gun); setGun(o[(i + d + o.length) % o.length].id); }; let wheelT = 0; addEventListener('wheel', e => { if (mode === 'play' && time - wheelT > .12 && Math.abs(e.deltaY) > 3) { wheelT = time; cycle(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
 
 /* ---------- loop ---------- */
-function toTitle() { talkReset(); document.body.classList.remove('killed'); P.dead = 0; P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.x = NC(6, 4).x + 330; P.y = NC(6, 4).y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
+function toTitle() { talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.x = NC(6, 4).x + 330; P.y = NC(6, 4).y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);

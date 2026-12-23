@@ -24,7 +24,7 @@ There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black m
 | WASD | Walk or drive |
 | Mouse | Aim (the gun swings after it) |
 | Click or Space | Shoot or hit |
-| Tap F | Smash things open, then keep tapping to grab the loot |
+| Tap F | Smash things open, grab the loot, or break free from a cop |
 | F at a car | Get in or out |
 | E | Use, buy, sell, stow bags |
 | Shift | Run |
@@ -37,6 +37,11 @@ There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black m
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them at the pawn shop. If you go down holding a bag, it's gone.
+
+## Police
+Cops try to arrest you first: they yell, tase and grab you. Tap F to break free. They only shoot if you shoot, hurt a cop, keep a gun pointed at one, or reach heat 4. Lose them, go down or get busted, and they forget you, your car and the place you robbed.
+
+You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
 Homes, cars, guns, the black market, prices and the radio lines are all in `js/data.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
