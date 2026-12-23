@@ -24,7 +24,7 @@ function palAI(p, dt, D) { // stand around, look at whoever is talking
 }
 function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 34 ? payAct(p) || { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
 hooks.gerald = () => {
-  if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { if (st.job && st.job.s === 'plan' && !st.job.told) { talkReset(); cards(JOB_PLAN, () => { setJob({ told: 1 }); setMode('play'); hooks.shop('crew'); }); return; } hooks.shop('crew'); return; }
+  if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { if (st.job && st.job.s === 'plan' && !st.job.told) { talkReset(); useSite(); planTalk(); return; } hooks.shop('crew'); return; }
   talkReset(); cards(GERALD_MEET, () => { st.met = 1; gpsPick = 0; gpsT = 0; save(); hooks.changed(); setMode('play'); hooks.shop('crew'); });
 };
 function crewClick(what, id) { // hire, bring along, or leave at home

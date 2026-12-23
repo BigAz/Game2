@@ -8,7 +8,7 @@ const hitsFor = (L, k) => meleeNow().id === 'sledge' ? k === 'door' ? 1 : Math.m
 
 function smashInfo(a) { // what the next tap does, and how far along you are
   if (a.k === 'door') return { phase: 'smash', n: hitsFor(null, 'door'), done: a.o.sm || 0, label: meleeNow().id === 'sledge' ? 'Knock it down' : st.tools.crowbar ? 'Pry it open' : 'Kick it in' };
-  const o = a.o, L = a.L, h = hitsFor(L); if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
+  const o = a.o, L = a.L, h = hitsFor(L); if (L.pick && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Pick the lock' }; if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
   if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'Smash it open' };
   if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + L.name };
   return { phase: 'grab', n: L.grabs, done: o.gr || 0, label: 'Grab it all' };
@@ -22,7 +22,7 @@ function smashOnce() { // one press of F
     if (o.sm >= i.n) { o.sm = 0; o.lock = 0; snd.play('crash'); doorIn(o); } NET.ev('do', o.id, o.lock, o.sm);
     return true;
   }
-  const b = a.b; if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) crime(10); if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
+  const b = a.b; if (a.L.pick && !o.open) { pickSafe(o, b); return true; } if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) crime(10); if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
   if (i.phase === 'crack') { b.hot = 1; b.who = P; if (NET.guest) NET.tell('bs', b.id); mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
   o.shake = time + .14;
   if (i.phase === 'smash') {

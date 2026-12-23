@@ -5,7 +5,7 @@ const DENOUT = 1200; // how long a gang stays gone after you drop its boss
 const BOSSES = [{ hp: 235, gun: 'fang', shirt: '#6d1f1a', cap: '#d8d2c2', skin: '#c99773' }, { hp: 360, gun: 'harpoon', shirt: '#1f5f68', cap: '#e8e4d8', skin: '#8d5a3c' }, { hp: 480, gun: 'pin', shirt: '#4d2f6b', cap: '#1b1622', skin: '#e0b48f' }];
 const DENKIT = [{ G: ['bat', 'std', 'bat'], g: 'std' }, { G: ['std', 'bat'], g: 'shield' }, { G: ['rush', 'bat', 'std'], g: 'shield' }];
 const denOf = g => (st.dens && st.dens[g]) || {}, gangOut = g => denOf(g).out > st.played, setDen = (g, o) => { st.dens = { ...(st.dens || {}), [g]: { ...denOf(g), ...o } }; }, bossHp = g => BOSSES[g].hp * (1 + .2 * Math.min(4, denOf(g).n || 0));
-const denYard = (x, y) => world.dens.some(b => x > (b.x - 4) * T && x < (b.x + 26) * T && y > (b.y - 7) * T && y < (b.y + 24) * T);
+const denYard = (x, y) => [...world.dens, ...world.mobs].some(b => x > (b.x - 4) * T && x < (b.x + 26) * T && y > (b.y - 7) * T && y < (b.y + 24) * T);
 const denMad = p => p.kind === 'gang' && p.mad && !p.dead;
 
 /* ---------- who's inside ---------- */

@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 21; // both players need the same version of the game
+const BUILD = 22; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -208,7 +208,7 @@ part = function (x, y, n, o) { if (NET.live) { if (NET.rx) return; if (n >= 5 &&
 decal = function (d) { if (NET.live) { if (NET.rx) return; if (d.k !== 'skid' && nearMate(d.x, d.y, 1000)) NET.fx('d', short(d)); } DECAL(d); };
 snd.play = (n, x, y) => { if (NET.live) { if (P !== ME && x === undefined) { NET.fx('s', n); return; } if (NET.rx) return; const X = x === undefined ? LOUD.has(n) ? ME.x : undefined : x, Y = x === undefined ? ME.y : y; if (X !== undefined && nearMate(X, Y, 620)) NET.fx('s', n, Math.round(X), Math.round(Y)); } SFX(n, x, y); };
 crime = function (n, at) { if (NET.guest) NET.tell('cr', n, [Math.round((at || ME).x), Math.round((at || ME).y)]); else $crime(n, at); };
-alarm = function (b, why) { if (NET.guest) { if (!b || b.alarm > 0) return; b.alarm = 40; NET.tell('al', b.id, why || 0); } else $alarm(b, why); };
+alarm = function (b, why) { if (b && b.mob && live(b) && jobRun().cut) return; if (NET.guest) { if (!b || b.alarm > 0) return; b.alarm = 40; NET.tell('al', b.id, why || 0); } else $alarm(b, why); };
 noise = function (x, y, r) { if (NET.guest) NET.tell('nz', Math.round(x), Math.round(y), r); else $noise(x, y, r); };
 scare = function (p) { if (!NET.guest) $scare(p); }; see = function () { if (!NET.guest) $see(); }; guardSee = function () { if (!NET.guest) $guardSee(); };
 goDeadly = function (why) { if (!NET.guest) $deadly(why); else if (!force) { force = 1; NET.tell('gd', why); } };

@@ -21,15 +21,19 @@ Three save files, plus one online game you share with a friend, all kept in your
 
 Online play uses [PeerJS](https://peerjs.com) (MIT license, in `js/peerjs-LICENSE.txt`). If you change the game, raise `BUILD` in `js/net.js` so old and new versions don't mix.
 
-## Moving up
-| Home | Price | Opens |
-|---|---|---|
-| Crummy garage | free | The Flats |
-| Trailer in the Yards | $3,500 | Northside Yards |
-| Southgate apartment | $12,000 | Southgate |
-| Lower East rowhouse | $35,000 | Lower East, Sundown Beach |
-| Hill house | $90,000 | Founders Hill, Eastbank |
-| Inner city condo | $250,000 | Downtown |
+## Chapters
+The game is split into chapters, and buying a home starts the next one.
+
+| Chapter | Home | Price | Opens | Heist |
+|---|---|---|---|---|
+| 1. Fresh out | Crummy garage | free | The Flats | |
+| 2. Dirty laundry | Trailer in the Yards | $3,500 | Northside Yards | Squeaky Clean Laundromat |
+| 3. All that glitters | Southgate apartment | $12,000 | Southgate | Sterling & Sons |
+| 4. Across the river | Lower East rowhouse | $35,000 | Lower East, Sundown Beach | |
+| 5. The good life | Hill house | $90,000 | Founders Hill, Eastbank | |
+| 6. The inner city | Inner city condo | $250,000 | Downtown | |
+
+You can keep doing the heists from earlier chapters. Each place needs 15 minutes to restock.
 
 The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
 
@@ -83,8 +87,17 @@ Going down costs half the cash you're carrying, so use it. Every home has a safe
 ## Gerald and the crew
 Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
 
-## The jewelry store
-Gerald's first job opens up when you live in Southgate.
+## The laundromat (chapter 2)
+Squeaky Clean is a front for Tidewater's money. It's a one-person job, so there's no crew and nobody takes a cut.
+
+1. **Case it.** Spot the two cameras and the guard inside, then go around back for the phone box, the back door, and the safe through the window.
+2. **Get lock picks.** The black market on the docks sells them for $900. They also open any locked door without a sound: hold E instead of kicking it.
+3. **Go in the back after closing.** They can't call the cops, so if a camera or guard catches you they call their own guys, who show up in waves. Cut the phone line first and nobody comes.
+4. **Pick the safe.** Move the mouse up and down (or use W and S) to lift the pin until the split lines up with the line, then click. There are five pins. Miss and the last one drops, and it makes noise.
+5. **Get paid.** The dryers are full of cash too. Bring it all to Gerald.
+
+## The jewelry store (chapter 3)
+Gerald's bigger job opens up when you live in Southgate, and this one you can bring a crew to.
 
 1. **Case it.** Walk into Sterling & Sons with your gun away. Hold the mouse on each of the three cameras, the alarm box, a guard and the back door until the ring fills. Don't do it too long with somebody watching.
 2. **Plan it.** Go back to Gerald and pick quiet (after closing, through the back) or loud (through the front, against the clock).
@@ -115,4 +128,4 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heist is in `js/heist.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

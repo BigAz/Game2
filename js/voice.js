@@ -241,5 +241,65 @@ const VOICE = {
  "The Nine Pins hideout got hit tonight. Every last one of them went down. That’s a strike, folks. I’ll see myself out.": [
   "lou-48.mp3",
   7.89
+ ],
+ "Chapter one. Fresh out.": [
+  "nar-5.mp3",
+  1.62
+ ],
+ "Chapter two. Dirty laundry.": [
+  "nar-6.mp3",
+  1.82
+ ],
+ "Chapter three. All that glitters.": [
+  "nar-7.mp3",
+  1.96
+ ],
+ "Chapter four. Across the river.": [
+  "nar-8.mp3",
+  2.0
+ ],
+ "Chapter five. The good life.": [
+  "nar-9.mp3",
+  1.78
+ ],
+ "Chapter six. The inner city.": [
+  "nar-10.mp3",
+  1.78
+ ],
+ "Squeaky Clean Laundromat. Nine washers, zero customers, eleven million in profit. Good for them.": [
+  "lou-49.mp3",
+  7.29
+ ],
+ "Somebody robbed the Squeaky Clean Laundromat tonight. The owner says there was no money in there. Then he asked if anybody’s seen his money.": [
+  "lou-50.mp3",
+  8.98
+ ],
+ "Police stopped by Squeaky Clean to ask about the break-in. The owner said, what break-in. So that’s that solved.": [
+  "lou-51.mp3",
+  7.44
+ ],
+ "There’s a laundromat up here in the Yards. Squeaky Clean. Nine washers, no customers, and the owner drives a car worth more than the building.": [
+  "ger-9.mp3",
+  8.47
+ ],
+ "It’s a front. Tidewater runs their dirty money through it, and it all sits in one safe in the back.": [
+  "ger-10.mp3",
+  5.97
+ ],
+ "This one’s small, so you go in alone. More people means more noise. Look around first. Two cameras, the guard out front, and then go around back. Find the phone box, the back door, and look in the window at that safe.": [
+  "ger-11.mp3",
+  11.99
+ ],
+ "That’s an old pin lock. You can’t drill it, the whole street would hear. You pick it.": [
+  "ger-12.mp3",
+  4.49
+ ],
+ "The black market down at the docks sells lock picks. Get a set, then go in the back after closing. They can’t call the cops, so they’ll call their own guys. Cut that phone line first if you can.": [
+  "ger-13.mp3",
+  10.94
+ ],
+ "Look at that. Clean money, finally. And you didn’t have to split it with anybody. Lay low a while. When you’re ready for something bigger, get yourself a place in Southgate.": [
+  "ger-14.mp3",
+  8.89
  ]
 };

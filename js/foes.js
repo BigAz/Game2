@@ -7,7 +7,7 @@ const ROLES = {
   std: { hp: 65, gun: 'pistol' }, bat: { hp: 75, gun: 'bat' }, shield: { hp: 95, gun: 'pistol', shirt: '#23303a', cap: '#11161b' }, sharp: { hp: 55, gun: 'rifle', shirt: '#2f2a3a', cap: '#17141d' }, rush: { hp: 85, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' } };
 function guardKit(b, s) { // who works here: the richer the place, the better the security
   const n = b.spawns.filter(q => q.k === 'G').indexOf(s), t = b.tier, role = s.k !== 'G' ? 'rush' : t <= 2 ? 'std' : t === 3 ? ['std', 'bat', 'std', 'shield'][n & 3] : ['shield', 'std', 'sharp', 'rush'][(n + b.id) & 3], k = ROLES[role];
-  return { role, hp: k.hp + (t - 1) * 5 + (s.k !== 'G' ? 45 : 0), gun: k.gun, shirt: k.shirt || '#2b2b30', cap: k.cap || '#1a1a1d' };
+  return { role, hp: k.hp + (b.mob ? -8 : (t - 1) * 5) + (s.k !== 'G' ? 45 : 0), gun: k.gun, shirt: b.mob ? '#37474a' : k.shirt || '#2b2b30', cap: b.mob ? GANGS[1].c : k.cap || '#1a1a1d' };
 }
 const blocked = (p, d, a, x) => p.role === 'shield' && !p.dead && !(p.down > 0) && !(x && (x.p || x.b)) && Math.abs(angd(p.a, a + Math.PI)) < 1.05; // hit on the shield side
 function hitPlayer(d, why) { if (P === ME) hurtP(d, why); else NET.tell('ow', d, why); }
@@ -36,9 +36,9 @@ function gangsTick() { // members are only there while somebody is near
 }
 function riled(p, all) { if (p.kind !== 'gang' || !(p.h || p.den)) return; for (const q of people) if (!q.dead && (p.den ? q.den === p.den && (q === p || (hyp(q.x - p.x, q.y - p.y) < 230 && los(q.x, q.y, p.x, p.y))) : p.h && q.h === p.h)) { q.mad = 1; q.madT = time + 14; q.cool = Math.max(q.cool, .25 + R() * .5); } if (all) { floatText(p.x, p.y - 12, all, GANGS[p.den ? p.den - 1 : world.hangs[p.h - 1].g].l); floats[floats.length - 1].slow = 1; } }
 function gangAI(p, dt, D) {
-  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (p.dash > 0) { bossDash(p, dt); return; } const den = p.den && buildings[p.b], h = den || world.hangs[p.h - 1]; if (!h) { move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
+  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (p.dash > 0) { bossDash(p, dt); return; } const den = p.den && buildings[p.b], h = den || world.hangs[p.h - 1]; if (!h && !(p.mob && p.mad)) { move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
   if (p.mad) { if (p.sees && D < 340 && !P.dead) { p.madT = time + 9; guardSee(); if (p.role === 'boss') bossFight(p, D, dt); else foeFight(p, D, dt); return; } p.wind = p.aim = 0; if (time > p.madT || D > 620) { p.mad = 0; p.warnT = p.sus = 0; return; } if (p.role === 'boss' && bAt(P.x, P.y) !== p.b) { if (hyp(p.x - p.hx, p.y - p.hy) > 14 && los(p.x, p.y, p.hx, p.hy, blocksWalk)) move(p, p.hx, p.hy, 60, dt); return; } const s = footStep(p); if (s) move(p, s.x, s.y, 84, dt); return; }
-  if (den) { denCalm(p, dt, D, den); return; }
+  if (!h) return; if (den) { denCalm(p, dt, D, den); return; }
   const poked = h.stash && !h.stash.got && (h.stash.touched || h.stash.sm || h.stash.cracked); if (poked && !h.stash.wasMad) { h.stash.wasMad = 1; riled(p, 'Hey! That’s ours!'); return; } if (!poked && h.stash && !h.stash.got) h.stash.wasMad = 0;
   if (threat(p)) { riled(p, 'He’s got a gun!'); return; } loiter(p, dt, D, h.x, h.y);
 }

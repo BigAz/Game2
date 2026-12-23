@@ -21,6 +21,15 @@ const HOMES = [
   { name: 'Hill house', price: 90000, opens: ['Founders Hill', 'Eastbank'], text: 'A driveway, a view, and neighbors with alarms.', hits: 'The manor, the museum, the nightclub' },
   { name: 'Inner city condo', price: 250000, opens: ['Downtown'], text: 'Top floor, right in the middle of it all.', hits: 'Jewelers, big offices, the bank' },
 ];
+// Every home starts a new chapter. say = what the narrator reads out
+const CHAPTERS = [
+  { t: 'Fresh out', say: 'Chapter one. Fresh out.' },
+  { t: 'Dirty laundry', say: 'Chapter two. Dirty laundry.' },
+  { t: 'All that glitters', say: 'Chapter three. All that glitters.' },
+  { t: 'Across the river', say: 'Chapter four. Across the river.' },
+  { t: 'The good life', say: 'Chapter five. The good life.' },
+  { t: 'The inner city', say: 'Chapter six. The inner city.' },
+];
 const WORTH = [1, 3, 4.5, 9, 18, 32]; // how much richer loot gets with each home
 
 // Cars. max = top speed (rolling drag takes a bit off it), acc = pickup, turn = steering, trunk = bags it holds, val = what the chop shop pays for a stolen one
@@ -126,6 +135,7 @@ const TOOLS = [
 ];
 // Heist supplies. You can buy them now; the heists that use them come later.
 const BLACK = [
+  { id: 'picks', name: 'Lock picks', price: 900, text: 'For the safe at the laundromat. Opens locked doors too, without a sound.' },
   { id: 'crew', name: 'Masks and radios', price: 9000, text: 'So nobody knows your face or hears your plan.' },
   { id: 'cutter', name: 'Glass cutter', price: 14000, text: 'Opens a case without a sound.' },
   { id: 'nvg', name: 'Night vision', price: 22000, text: 'For when the lights go out.' },
@@ -162,6 +172,16 @@ const JOB_INTRO = [
   ['Gerald', 'First you case it. Walk in like a customer, gun put away. Find every camera, the alarm box, the guard, and the back door, and remember where they are.'],
   ['Gerald', 'Don’t stare too long with somebody watching. When you’ve seen it all, come back and we’ll talk about how.'],
 ];
+const WASH_INTRO = [
+  ['Gerald', 'There’s a laundromat up here in the Yards. Squeaky Clean. Nine washers, no customers, and the owner drives a car worth more than the building.'],
+  ['Gerald', 'It’s a front. Tidewater runs their dirty money through it, and it all sits in one safe in the back.'],
+  ['Gerald', 'This one’s small, so you go in alone. More people means more noise. Look around first. Two cameras, the guard out front, and then go around back. Find the phone box, the back door, and look in the window at that safe.'],
+];
+const WASH_PLAN = [
+  ['Gerald', 'That’s an old pin lock. You can’t drill it, the whole street would hear. You pick it.'],
+  ['Gerald', 'The black market down at the docks sells lock picks. Get a set, then go in the back after closing. They can’t call the cops, so they’ll call their own guys. Cut that phone line first if you can.'],
+];
+const WASH_DONE = [['Gerald', 'Look at that. Clean money, finally. And you didn’t have to split it with anybody. Lay low a while. When you’re ready for something bigger, get yourself a place in Southgate.']];
 const JOB_PLAN = [['Gerald', 'Good eyes. So, two ways to do this. Quiet, through the back, after closing. Or loud, through the front, and fast.']];
 const JOB_DONE = [['Gerald', 'That’s how it’s done. Clean job, split fair. Lay low for a while. There’s bigger places than Sterling’s.']];
 
@@ -196,6 +216,7 @@ const RADIO = [ // he goes through all of these before he repeats one
   'A realtor called in. She says the gang hideout next door is bringing down the neighborhood. Ma’am. Have you seen the neighborhood?',
   'Tonight’s sponsor is Nine Pins Bowling. The shoes are free. Don’t ask what’s in the lockers.',
   'The Dogtooth boys wrote in to say they are not a gang. They’re a club, for people who own too many bats.',
+  'Squeaky Clean Laundromat. Nine washers, zero customers, eleven million in profit. Good for them.',
 ];
 const RADIO_RAIN = [
   'Weather for The Flats: wet. Weather for Founders Hill: seventy-four, and smug.',
@@ -219,6 +240,7 @@ const RADIO_NEWS = { // things he heard you did
   kia: ['Somebody had a rough night in the emergency room. Drink some water. Buy a vest. Not necessarily in that order.'],
   home: ['Word is somebody moved up in the world. Good for you. Don’t forget us little people. Or our phone number.'],
   gang: ['A fight broke out on gang turf tonight. Police asked for witnesses. Everybody was, quote, tying their shoes.'],
+  laundry: ['Somebody robbed the Squeaky Clean Laundromat tonight. The owner says there was no money in there. Then he asked if anybody’s seen his money.', 'Police stopped by Squeaky Clean to ask about the break-in. The owner said, what break-in. So that’s that solved.'],
   den0: ['Somebody cleaned out the Dogtooth hideout tonight. Word is they’re looking for a new place. And a dentist.'],
   den1: ['It’s low tide for Tidewater, folks. Somebody emptied their whole hideout. I’ve been waiting years to say that.'],
   den2: ['The Nine Pins hideout got hit tonight. Every last one of them went down. That’s a strike, folks. I’ll see myself out.'],

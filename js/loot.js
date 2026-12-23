@@ -2,15 +2,16 @@
 'use strict';
 const KINDOF = {}; for (const [k, l] of Object.entries({
   jewel: ['watch', 'gold ring', 'necklace', 'bracelet', 'gold bar', 'jewelry', 'diamond tray', 'loose diamonds', 'pearls', 'gold chain', 'wallet'], tech: ['laptop', 'TV', 'boxed phone', 'tablet', 'game console', 'camera', 'headphones', 'server drive'],
-  art: ['artwork', 'old coin', 'silver clock', 'vase', 'statue', 'crown'], hot: ['sealed package', 'taped-up box', 'smuggled cigars', 'bootleg bottles', 'forged papers', 'sealed box'], cash: ['stack of bills', 'bearer bonds', 'safe bundle'] })) for (const n of l) KINDOF[n] = k;
+  art: ['artwork', 'old coin', 'silver clock', 'vase', 'statue', 'crown'], hot: ['sealed package', 'taped-up box', 'smuggled cigars', 'bootleg bottles', 'forged papers', 'sealed box'], cash: ['damp cash', 'banded cash', 'stack of bills', 'bearer bonds', 'safe bundle'] })) for (const n of l) KINDOF[n] = k;
 const kindOf = i => i.k || KINDOF[i.n] || 'jewel';
-const ANYLOOT = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'watch'], m: ['boxed phone', 'game console', 'taped-up box'], X: ['stack of bills', 'gold bar'], atm: ['stack of bills'], stash: ['sealed package', 'taped-up box', 'smuggled cigars', 'forged papers'] };
+const ANYLOOT = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'watch'], m: ['boxed phone', 'game console', 'taped-up box'], X: ['stack of bills', 'gold bar'], E: ['damp cash'], U: ['banded cash'], atm: ['stack of bills'], stash: ['sealed package', 'taped-up box', 'smuggled cigars', 'forged papers'] };
 const PLACELOOT = { // some places have their own taste
   trailer: { j: ['gold chain', 'sealed package', 'watch'] }, house: { S: ['stack of bills', 'gold ring', 'old coin'] }, motel: { j: ['sealed package', 'watch', 'forged papers'], S: ['stack of bills', 'sealed package'] },
   warehouse: { m: ['game console', 'sealed package', 'smuggled cigars', 'tablet'], S: ['stack of bills', 'forged papers'] }, street: { m: ['game console', 'sealed package', 'smuggled cigars'] }, liquor: { m: ['smuggled cigars', 'bootleg bottles'], X: ['sealed package', 'stack of bills'] }, club: { m: ['bootleg bottles', 'sealed package'], S: ['stack of bills', 'sealed package'] },
   mansion: { S: ['gold bar', 'silver clock', 'necklace'], C: ['old coin', 'watch', 'statue'], j: ['pearls', 'bracelet'] }, villa: { S: ['gold bar', 'watch', 'stack of bills'], C: ['old coin', 'vase'], j: ['pearls', 'bracelet', 'watch'] }, office: { S: ['bearer bonds', 'stack of bills'], m: ['server drive', 'tablet'] },
   store: { C: ['watch', 'camera', 'headphones', 'bracelet'], m: ['game console', 'boxed phone', 'tablet'], S: ['stack of bills'] }, shop: { m: ['boxed phone', 'headphones', 'taped-up box'] }, mart: { m: ['boxed phone', 'smuggled cigars'], X: ['stack of bills'] }, hardware: { m: ['camera', 'taped-up box'] },
   hideout: { m: ['sealed package', 'smuggled cigars', 'taped-up box', 'forged papers', 'bootleg bottles'], X: ['stack of bills', 'gold bar'], S: ['stack of bills', 'gold ring', 'watch'] },
+  laundry: { E: ['damp cash'], U: ['banded cash'], m: ['sealed package', 'forged papers', 'smuggled cigars'] },
   museum: { X: ['crown', 'statue'] }, bank: { X: ['gold bar'], S: ['stack of bills', 'bearer bonds'] }, jewelry: { C: ['gold ring', 'necklace', 'watch', 'loose diamonds'], X: ['diamond tray'], S: ['loose diamonds', 'gold bar'], m: ['watch', 'bracelet'] },
 };
 const pieceFor = (o, b) => pick((PLACELOOT[b.plan] || {})[o.t] || ANYLOOT[o.t]);

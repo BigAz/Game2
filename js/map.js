@@ -26,7 +26,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
 
 const FLOORS = { // [run-down areas, nice areas]
   house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
-  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], hideout: [G.CONC, G.CONC] };
+  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC] };
 
 // what each lootable thing is worth, multiplied by the building's tier
 // smash = taps of F to break it open, grabs = taps to empty it, pull = taps to rip it loose
@@ -43,6 +43,9 @@ const LOOT = {
   meter: { name: 'parking meter', smash: 4, grabs: 2, cash: [10, 26], pocket: 1 }, // pocket = loose change, no bag needed
   stash: { name: 'gang stash', smash: 3, grabs: 6, val: 460, w: 2 },
   A: { name: 'gun locker', smash: 4, grabs: 3, guns: 1, w: 0 }, // ammo and a vest, only in gang hideouts
+  Q: { name: 'washer', smash: 3, grabs: 2, cash: [8, 20], pocket: 1 },
+  E: { name: 'dryer', smash: 1, grabs: 3, val: 110, w: 1 },
+  U: { name: 'safe', pick: 1, grabs: 6, val: 800, w: 2 }, // needs lock picks, see locks.js
   M: { name: 'cash table', smash: 0, grabs: 5, cash: [90, 150], pocket: 1 },
   vend: { name: 'vending machine', smash: 4, grabs: 3, cash: [35, 80], pocket: 1 },
   atm: { name: 'ATM', smash: 10, grabs: 6, val: 520, w: 2 },
@@ -82,14 +85,14 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
       }
     }
     else if ('csbtokdp'.includes(c)) { solid[i] = S.PROP; furn[i] = c.charCodeAt(0); }
-    else if (LOOT[c] && c !== 'X') {
+    else if (LOOT[c] && c !== 'X' && c !== 'U') {
       solid[i] = S.PROP; furn[i] = 0;
       objects.push({ t: c, x: cx, y: cy, b: id, got: false, prog: 0 });
     }
-    else if (c === 'X') {
+    else if (c === 'X' || c === 'U') {
       if (!seen.has(key(x, y))) {
         const g = group(x, y), mx = g.reduce((s, q) => s + q[0], 0) / g.length, my = g.reduce((s, q) => s + q[1], 0) / g.length;
-        const ob = { t: 'X', x: (ox + mx + .5) * T, y: (oy + my + .5) * T, b: id, got: false, prog: 0 };
+        const ob = { t: c, x: (ox + mx + .5) * T, y: (oy + my + .5) * T, b: id, got: false, prog: 0 };
         objects.push(ob); b.score = ob;
       }
       solid[i] = S.PROP;
@@ -116,8 +119,8 @@ function fence(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0;
 const park = (x, y, a) => parkSpots.push({ x: x * T, y: y * T, a });
 
 const ROOFS = ['#6b443b', '#4e5a61', '#665a44', '#495c53', '#705a50', '#564d62'];
-const CITY = [ // one letter per block, see BLOCK below for what each letter builds. 1 to 5 are the homes you can buy, 6 to 8 the gang hideouts
-  'QwYmyIRMPH4HlHUH',
+const CITY = [ // one letter per block, see BLOCK below for what each letter builds. 1 to 5 are the homes you can buy, 6 to 8 the gang hideouts, 9 the laundromat
+  'QwYmy9RMPH4HlHUH',
   'wKyX7wRHHMHPHHMa',
   'T1CwKyRPHHfHHPHH',
   'TTDEFTRVOVVDOaHN',
@@ -175,6 +178,10 @@ const BLOCK = {
   3(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 1, y + 15, 7, 15, G.LOT); home(3, 'rowhouse', x + 8, y + 15, '#495c53', x + 4, y + 24, .1); stamp('house', x + 1, y + 2, { flip: true, roof: rpick(ROOFS) }); stamp('house', x + 16, y + 2, { flip: true, roof: rpick(ROOFS) }); fillG(x + 17, y + 28, 4, 2, G.WALK); for (const a of [9, 13, 24, 28]) tree(x + a, y + 28); },
   4(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x, y + 14, 6, 16, G.LOT); home(4, 'hillhouse', x + 3, y + 4, '#54433f', x + 3, y + 24, .1); fillG(x + 14, y + 18, 4, 12, G.WALK); fillG(x + 20, y + 20, 8, 6, G.WATER); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); for (const a of [8, 11, 19, 23, 27]) tree(x + a, y + 28); },
   5(x, y) { fillG(x, y, 30, 30, G.WALK); solidBlock(x + 1, y + 1, 28, 9, '#4e6570', 'Meridian Heights', { hf: .3 }); home(5, 'condo', x + 1, y + 12, '#3d4a55', x + 26, y + 28.6, .16, 0); tree(x + 2, y + 28); tree(x + 9, y + 28); },
+  9(x, y) { // the laundromat, with an alley round the back
+    fillG(x, y, 30, 30, G.LOT); fillG(x, y + 24, 30, 6, G.WALK); const b = stamp('laundry', x + 5, y + 7, { name: 'Squeaky Clean Laundromat', roof: '#4f6f7a', tier: 2, open: true }); b.mob = 1; world.mobs.push(b);
+    fence(x, y, x + 10, y); fence(x + 19, y, x + 29, y); fence(x, y, x, y + 20); for (const [a, c] of [[2, 3], [26.5, 2.5], [27.6, 5]]) props.push({ k: 'trash', x: (x + a) * T, y: (y + c) * T, r: 0, down: 0, a: 0 }); park(x + 27.5, y + 14, -Math.PI / 2); tree(x + 1, y + 28); tree(x + 28, y + 28);
+  },
   6(x, y) { den(0, x, y); }, 7(x, y) { den(1, x, y); }, 8(x, y) { den(2, x, y); },
   A(x, y) {
     fillG(x, y, 30, 30, G.LOT);
@@ -315,7 +322,7 @@ const streetAt = new Map();
 function street(t, x, y) { const i = idx(x | 0, y | 0); if (solid[i] || bmap[i] || ground[i] === G.ROAD) return; solid[i] = S.PROP; const o = { t, x: ((x | 0) + .5) * T, y: ((y | 0) + .5) * T, b: STREET, got: false, tile: i, tier: 1 + tierAt((x - MX) / PITCH | 0, (y - MX) / PITCH | 0) }; objects.push(o); streetAt.set(i, o); }
 function lot(x, y, w) { for (let i = 0; i + 2 < w; i += 3) if (rnd() < .5) park(x + i + 1.5, y + 2, rnd() < .5 ? Math.PI / 2 : -Math.PI / 2); world.lots.push([x, y, w]); }
 
-const world = { lots: [], boats: [], homes: [], buyers: [], hangs: [], dens: [] };
+const world = { lots: [], boats: [], homes: [], buyers: [], hangs: [], dens: [], mobs: [] };
 const tierAt = (i, j) => { const d = districtAt(i, j), n = HOMES.findIndex(h => h.opens.includes(d)); return n < 0 ? HOMES.length : n; }; // which home opens this block
 const PAINT = ['#6e2a27', '#2e4656', '#54564f', '#7a745f', '#26282b', '#8b8d8a', '#3a4b3a', '#7d5a2e', '#4a3a55'];
 const NICE = { junker: ['#6b4a34', '#5a5a4a', '#4f4038'], muscle: ['#8a2620', '#1d2a44', '#c0692a', '#23252a'], suv: ['#1f2226', '#d8d5cc', '#3f4a3a'], coupe: ['#a32c26', '#dcd9d0', '#27435c'], sport: ['#c22a20', '#d9a520', '#1f5f7a', '#e8e4da'], lux: ['#17181c', '#dedbd2', '#3a2a30'], super: ['#d6b11e', '#c8361f', '#2a7a5c', '#d9dde0'], hyper: ['#d3231b', '#12141a', '#e6e6e6'] };
