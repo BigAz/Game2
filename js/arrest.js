@@ -27,7 +27,7 @@ function arrestAI(p, dt, D) {
     p.a += clamp(angd(p.a, to), -4 * dt, 4 * dt); return;
   }
   if (D < (c ? 27 : 14)) { p.a += clamp(angd(p.a, to), -8 * dt, 8 * dt); return; }
-  const s = clear || D < 24 ? P : footStep(p) || P; chaseStep(p, s, winded(p, dt), dt);
+  const s = clear ? surround(p, D) : D < 24 ? P : footStep(p) || P; chaseStep(p, s, winded(p, dt), dt);
 }
 function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F fills yours
   tazeT -= dt; shoutT -= dt; P.stun = Math.max(0, (P.stun || 0) - dt); for (const z of zaps) z.t -= dt; while (zaps.length && zaps[0].t <= 0) zaps.shift();
@@ -61,9 +61,7 @@ function backToCar(p, dt) { // chase is over: walk back to the car and go
   if (hyp(p.x - c.x, p.y - c.y) < 30) { p.gone = 1; c.crew = (c.crew || 0) + 1; return true; } move(p, c.x, c.y, 58, dt); return true;
 }
 function backOnPatrol(c) { // chase is over: drive off like any other patrol car
-  const o = onRoad(c.x, c.y); if (hyp(o.x - c.x, o.y - c.y) > 92) return false; const [a, b] = o.n; if (a[0] === b[0] && a[1] === b[1]) return false;
-  const na = NC(...a), nb = NC(...b), fwd = (nb.x - na.x) * Math.cos(c.a) + (nb.y - na.y) * Math.sin(c.a) > 0, [f, t] = fwd ? [a, b] : [b, a], d = DIRS.findIndex(q => q[0] === t[0] - f[0] && q[1] === t[1] - f[1]);
-  if (d < 0 || !segOpen(f[0], f[1], d)) return false; Object.assign(c, { ai: 'traffic', patrol: 1, out: 0, crew: 0, i: t[0], j: t[1], d, stage: 0, sp: 95, f: hyp(c.vx, c.vy), brake: 0, thr: 0, wait: 0, wp: laneP(t[0], t[1], d, -52) }); return true;
+  if (!onRoad(c.x, c.y, 100) || !takeLane(c)) return false; Object.assign(c, { ai: 'traffic', patrol: 1, out: 0, crew: 0, sp: 95, f: hyp(c.vx, c.vy), brake: 0, thr: 0, wait: 0 }); return true;
 }
 
 /* ---------- driving through windows and doors ---------- */

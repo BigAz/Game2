@@ -1,8 +1,8 @@
 // REDLINE - the world: tiles, buildings, rooms, windows, doors.
 'use strict';
 const T = 16;                      // tile size in world pixels
-const MW = 674, MH = 554;          // map size in tiles
-const MX = 14, PITCH = 40, NBX = 16, NBY = 13;
+const NBX = 16, NBY = 13, MX = 14, PITCH = 52; // blocks across and down, the edge, and how far apart they are. A block is 30 tiles, the rest is street
+const BO = 3 + (PITCH - 30) / 2, MW = MX * 2 + NBX * PITCH + 6, MH = MX * 2 + NBY * PITCH + 6; // where a block starts, and the map size in tiles
 
 // ground kinds
 const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16, OAK: 17, WHITE: 18, SLATE: 19 };
@@ -288,7 +288,7 @@ const BLOCK = {
   h(x, y) { fillG(x, y, 30, 30, G.WALK); solidBlock(x + 2, y + 2, 26, 17, '#8f9694', 'Mercy Hospital', { hf: .18 }); fillG(x + 4, y + 21, 22, 6, G.LOT); lot(x + 5, y + 21, 20); },
   a(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 3, y + 3, 24, 10, G.CONC); fillG(x + 3, y + 16, 24, 10, G.CONC); courts.push([x + 3, y + 3], [x + 3, y + 16]); fence(x + 2, y + 2, x + 27, y + 2); for (let i = 0; i < 5; i++) tree(x + 3 + i * 6, y + 28); },
   b(x, y) { // beach
-    fillG(x, y, 30, 30, G.SAND); fillG(x, y, 30, 3, G.WOOD); for (let i = -2; i < 32; i++) { const e = 19 + Math.round(Math.sin((x + i) * .21) * 1.6 + Math.sin((x + i) * .07) * 1.4); fillG(x + i, y + e, 1, 30 - e, G.WATER); } // the shore, one long wavy line
+    fillG(x - 12, y, 54, 30, G.SAND); fillG(x - 12, y, 54, 3, G.WOOD); for (let i = -12; i < 42; i++) { const e = 19 + Math.round(Math.sin((x + i) * .21) * 1.6 + Math.sin((x + i) * .07) * 1.4); fillG(x + i, y + e, 1, 30 - e, G.WATER); } // the shore, one long wavy line
     for (let k = 0; k < 7; k++) { const a = 1 + k * 4 + (rnd() * 2 | 0), b = 4 + (rnd() * 4 | 0); if (ground[idx(x + a, y + b)] === G.SAND && !solid[idx(x + a, y + b)]) { tree(x + a, y + b); const t = trees[trees.length - 1]; t.h = 3; t.r = 26; } }
     for (let k = 0; k < 5; k++) props.push({ k: 'umbrella', x: (x + 3 + k * 6 + rnd() * 2) * T, y: (y + 11 + rnd() * 2) * T, r: 0, down: 0, a: 0, c: rpick(['#a33d33', '#3f7a78', '#c18a3a', '#5c6f97']) });
   },
@@ -331,38 +331,29 @@ const STREET = 1;
 const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'mail', 'bench'], ['hydrant', 'bin', 'mail', 'bench', 'planter'], ['planter', 'planter', 'bench', 'mail', 'hydrant'], ['planter', 'planter', 'bench', 'planter', 'bin']];
 (function build() {
   ground.fill(G.WATER);
-  const cw = NBX * PITCH + 6, ch = NBY * PITCH + 6;
-  fillG(MX - 6, MX - 6, cw + 12, ch + 12, G.SAND);
-  fillG(MX - 2, MX - 2, cw + 4, ch + 4, G.WALK);
-  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) {
-    const x = MX + i * PITCH, y = MX + j * PITCH;
-    BT = tierAt(i, j); BLOCK[CITY[j][i]](x + 8, y + 8);
+  planRoads();
+  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { BT = tierAt(i, j); BLOCK[CITY[j][i]](MX + i * PITCH + BO, MX + j * PITCH + BO); }
+  layRoads(); clearRoadside();
+  // street lamps, and the things that stand along the kerb
+  const side = (e, t) => Math.max(...e.blocks.map(([a, b]) => tierAt(a, b)));
+  for (const e of edges) {
+    if (e.gone) continue; if (e.cut) { for (const f of [.3, .7]) { const p = roadP(e, 1, e.len * f, 30); lamps.push({ x: p.x, y: p.y }); } for (const f of [.42, .58]) if (rnd() < .7) { const p = roadP(e, rnd() < .5 ? 1 : -1, e.len * f, 32); props.push({ k: 'bench', x: p.x, y: p.y, r: 0, rot: Math.atan2(p.ty, p.tx), down: 0, a: 0 }); } continue; }
+    const span = e.len - e.ra - e.rb, n = Math.max(1, Math.round(span / 235)), t = side(e), water = e.d === 0 && e.i === 6; for (let k = 0; k < n; k++) { const p = kerbSpot(e, k % 2 ? -1 : 1, 0, 0), s = k % 2 ? -1 : 1, q = kerbSpot(e, s, e.ra + span * (k + .5) / n, KERB + 9); lamps.push({ x: q.x, y: q.y }); }
+    if (!water) for (const s of [1, -1]) for (let u = e.ra + 40; u < e.len - e.rb - 20; u += 150) if (rnd() < (t > 3 ? .8 : .6)) { const q = kerbSpot(e, s, u + rnd() * 60, KERB + 11); if (!lamps.some(l => Math.abs(l.x - q.x) < 22 && Math.abs(l.y - q.y) < 22)) props.push({ k: rpick(STREETKIT[t]), x: q.x, y: q.y, r: 0, rot: q.a, down: 0, a: 0 }); }
   }
-  for (let i = 0; i <= NBX; i++) fillG(MX + i * PITCH, MX, 6, ch, G.ROAD);
-  for (let j = 0; j <= NBY; j++) fillG(MX, MX + j * PITCH, cw, 6, G.ROAD);
-  // street lamps and kerb parking
-  for (let j = 0; j <= NBY; j++) for (let i = 0; i <= NBX; i++) {
-    const x = MX + i * PITCH, y = MX + j * PITCH;
-    if (i < NBX) lamps.push({ x: (x + 15) * T, y: (y + 6.6) * T }, { x: (x + 31) * T, y: (y - .6) * T });
-    if (j < NBY) lamps.push({ x: (x + 6.6) * T, y: (y + 15) * T }, { x: (x - .6) * T, y: (y + 31) * T });
-  }
+  for (const n of nodes) if (n.ring) { const t = tierAt(Math.min(n.i, NBX - 1), n.j); tree(n.x / T | 0, n.y / T | 0); for (const [a, b] of t > 2 ? [[-1.7, 0], [1.7, 0], [0, -1.7], [0, 1.7]] : [[-1.8, -1.2], [1.6, 1.5]]) props.push({ k: t > 2 ? 'planter' : 'trash', x: n.x + a * T, y: n.y + b * T, r: 0, down: 0, a: 0 }); }
   for (const l of lamps) l.k = 'lamp';
-  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) if (CITY[j][i] === 'R') { const x = MX + i * PITCH, y = MX + j * PITCH; fillG(x + 6, y + 6, 1, 34, G.WALK); fillG(x + 39, y + 6, 1, 34, G.WALK); fillG(x + 6, y + 6, 34, 1, G.WALK); fillG(x + 6, y + 39, 34, 1, G.WALK); } // riverside paths and bridge walkways
-  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // street furniture on the kerb
-    const x = MX + i * PITCH, y = MX + j * PITCH;
-    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < (tierAt(i, j) > 3 ? .85 : .62) && CITY[j][i] !== 'R') props.push({ k: rpick(STREETKIT[tierAt(i, j)]), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
-  }
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // small stuff worth breaking open
-    const x = MX + i * PITCH, y = MX + j * PITCH, c = CITY[j][i], shops = 'DWAOVZENFJBuv5'.includes(c), t = tierAt(i, j);
-    if (shops) for (const [a, b] of [[14, 38], [18, 38], [26, 38], [33, 38], [13, 7], [20, 7], [34, 7]]) if (rnd() < .6) street('meter', x + a, y + b);
-    if (shops && rnd() < .8) street('vend', x + 24, y + 38); if (shops && rnd() < .5) street('vend', x + 25, y + 7); if (c === 'b') { street('vend', x + 12, y + 9); street('vend', x + 30, y + 9); }
-    if (c === 'J') continue; if (t >= 2 && shops) { street('atm', x + 29, y + 38); if (rnd() < .5) street('atm', x + 17, y + 7); }
+    const c = CITY[j][i], shops = 'DWAOVZENFJBuv5'.includes(c), t = tierAt(i, j), put = (k, where, u) => { const p = frontage(i, j, where, u, 73); if (p) street(k, p.x / T, p.y / T); };
+    if (shops) for (const [w, u] of [['bottom', 6], ['bottom', 10], ['bottom', 18], ['bottom', 25], ['top', 5], ['top', 12], ['top', 26]]) if (rnd() < .6) put('meter', w, u);
+    if (shops && rnd() < .8) put('vend', 'bottom', 15); if (shops && rnd() < .5) put('vend', 'top', 17); if (c === 'b') for (const a of [4, 22]) street('vend', MX + i * PITCH + BO + a, MX + j * PITCH + BO + 1);
+    if (c === 'J') continue; if (t >= 2 && shops) { put('atm', 'bottom', 21); if (rnd() < .5) put('atm', 'top', 9); }
   }
   // buyers and gangs stand on open ground, close enough to the street to drive up to
   const used = new Set(), openAt = (x, y) => { const i = idx(x, y), q = ground[i]; return !solid[i] && !bmap[i] && q !== G.WATER && q !== G.ROAD; }, all = (x, y, w, h) => { for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) if (!openAt(a, b)) return false; return true; };
   const find = (area, on, w, h, lo, hi) => { // an empty rectangle in the right kind of block, with a clear way to the sidewalk
     for (const c of on) for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) {
-      if (CITY[j][i] !== c || tierAt(i, j) !== area || used.has(j * NBX + i)) continue; const X = MX + i * PITCH + 8, Y = MX + j * PITCH + 8; let best = null, bs = 99;
+      if (CITY[j][i] !== c || tierAt(i, j) !== area || used.has(j * NBX + i)) continue; const X = MX + i * PITCH + BO, Y = MX + j * PITCH + BO; let best = null, bs = 99;
       for (let b = 0; b <= 30 - h; b++) for (let a = 0; a <= 30 - w; a++) { const d = 30 - b - h, s = Math.min(b, d) + Math.abs(a + w / 2 - 15) * .02; if (s >= bs || Math.min(b, d) < lo || Math.min(b, d) > hi || !(b <= d ? all(X + a, Y, w, b + h) : all(X + a, Y + b, w, h + d))) continue; bs = s; best = { x: (X + a + w / 2) * T, y: (Y + b + h / 2) * T }; }
       if (best) { used.add(j * NBX + i); return best; }
     } return null;
@@ -370,6 +361,10 @@ const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bi
   world.buyers = BUYERS.map(b => ({ ...b, ...(b.on ? find(b.area, b.on, 7, 4, 0, 6) : world.fence) })).filter(b => b.x);
   [['TedDP', 3], ['KyCYw', 3], ['TCfPD', 3]].forEach(([on, n], g) => { for (let k = 0; k < n; k++) { const h = find(g, on, 6, 5, 2, 12); if (!h) continue; h.g = g; world.hangs.push(h); street('stash', h.x / T, h.y / T); h.stash = objects[objects.length - 1]; props.push({ k: 'barrel', x: h.x + 34, y: h.y - 20, r: 0, down: 0, a: 0 }, { k: 'trash', x: h.x - 36, y: h.y + 14, r: 0, down: 0, a: 0 }); } });
   for (let i = parkSpots.length; i--;) if ([...world.buyers, ...world.hangs].some(q => Math.abs(q.x - parkSpots[i].x) < 78 && Math.abs(q.y - parkSpots[i].y) < 62)) parkSpots.splice(i, 1);
+  { // trees and bushes in the space between the sidewalk and the buildings
+    const keep = [...world.homes.map(h => h.park), world.usedOut, world.apexOut, world.chop, world.black, world.used, ...world.buyers, ...world.hangs].filter(Boolean), clear = (x, y) => !keep.some(q => Math.abs(q.x - x) < 96 && Math.abs(q.y - y) < 420 || Math.abs(q.y - y) < 60 && Math.abs(q.x - x) < 200);
+    for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = idx(x, y); if (under[k] !== 255 || solid[k] || bmap[k] || blockTile(x, y) >= 0) continue; const g = ground[k], e = edges[owner[k]], p = e && e.cut ? .055 : g === G.GRASS ? .034 : g === G.WALK ? .02 : g === G.SAND || g === G.LOT ? .008 : 0; if (rnd() < p && clear(x * T, y * T)) { let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (treeAt.has(k + a + b * MW) || Math.abs(a) < 2 && Math.abs(b) < 2 && ground[k + a + b * MW] === G.ROAD) { near = true; break; } if (!near) tree(x, y); } }
+  }
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
 })();
@@ -391,7 +386,9 @@ function layOut(seed, homesToo) {
 function changeHome() { // new rooms in a place you own. All homes are redone in order, so doors keep the same numbers on both devices
   const l = world.homes.map(h => h.b), is = q => !!buildings[q.b].home; for (let i = doors.length; i--;) if (is(doors[i])) doors.splice(i, 1); for (const m of [doorAt, glassAt]) for (const [k, q] of m) if (is(q)) m.delete(k); l.forEach((b, k) => fillPlan(b, homeLay(k))); settle(l);
 }
+const wallish = s => s === S.WALL || s === S.GLASS || s === S.DOOR || s === S.VAULT;
 function settle(list) {
+  for (const d of doors) { const k = d.tiles[0]; d.hz = d.w !== d.h ? d.w > d.h : wallish(solid[k - 1]) && wallish(solid[k + 1]); } // which way the wall runs, for doors one tile wide too
   for (const b of list) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const i = idx(b.x + x, b.y + y); solid0[i] = solid[i]; } layN++;
   parkSpots.length = 0; for (const p of allSpots) { const v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid0[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; for (const d of doors) if (Math.abs(d.x - p.x) < 52 && Math.abs(d.y - p.y) < 60) bad = true; if (!bad) parkSpots.push(p); } // no cars parked inside walls or in front of doors
 }

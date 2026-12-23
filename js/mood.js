@@ -5,7 +5,7 @@ const LUX = [0, .15, .36, .62, .86, 1];         // how nice each area is, from T
 const SUNNY = [0, .14, .38, .68, .93, 1];       // how much sun it gets
 const TALL = [.75, .95, 1.15, 1.4, 1.55, 1.7];  // how much taller buildings get
 const blend = (tbl, x, y) => { // smooth from block to block, so walking there feels like leaving the bad part of town
-  const u = clamp((x - MX - 23) / PITCH, 0, NBX - 1), v = clamp((y - MX - 23) / PITCH, 0, NBY - 1), i = u | 0, j = v | 0, I = Math.min(NBX - 1, i + 1), J = Math.min(NBY - 1, j + 1), s = q => q * q * (3 - 2 * q), a = s(u - i), b = s(v - j), f = (p, q) => tbl[Math.min(5, blockTier[q * NBX + p])];
+  const u = clamp((x - MX - BO - 15) / PITCH, 0, NBX - 1), v = clamp((y - MX - BO - 15) / PITCH, 0, NBY - 1), i = u | 0, j = v | 0, I = Math.min(NBX - 1, i + 1), J = Math.min(NBY - 1, j + 1), s = q => q * q * (3 - 2 * q), a = s(u - i), b = s(v - j), f = (p, q) => tbl[Math.min(5, blockTier[q * NBX + p])];
   return lerp(lerp(f(i, j), f(I, j), a), lerp(f(i, J), f(I, J), a), b);
 };
 const luxT = (x, y) => blend(LUX, x, y), sunAt = (x, y) => clamp(blend(SUNNY, x / T, y / T) + st.hm * .035, 0, 1); // every home you buy also lets a little more sun into the whole city

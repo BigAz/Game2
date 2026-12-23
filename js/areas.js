@@ -3,18 +3,15 @@
 const blockTier = new Uint8Array(NBX * NBY); for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) blockTier[j * NBX + i] = tierAt(i, j);
 const openTier = () => st.hm; // online you both live in the same place
 const blockOpen = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY && blockTier[j * NBX + i] <= openTier();
-function segOpen(i, j, d) { // is the street from this junction in this direction drivable? It is if either side of it is open
-  const [dx, dy] = DIRS[d]; if (!okN(i, j) || !okN(i + dx, j + dy)) return false;
-  if (dx) { const a = dx > 0 ? i : i - 1; return blockOpen(a, j - 1) || blockOpen(a, j); } const b = dy > 0 ? j : j - 1; return blockOpen(i - 1, b) || blockOpen(i, b);
-}
-const allow = new Uint8Array(MW * MH); let gates = [];
+const tileTier = k => { const b = blockTile(k % MW, k / MW | 0), e = owner[k] >= 0 && edges[owner[k]]; return b >= 0 ? blockTier[b] : e ? Math.min(...e.blocks.map(([i, j]) => blockTier[j * NBX + i])) : 99; }; // which home opens this spot. A street is open if either side of it is
+const allow = new Uint8Array(MW * MH); let gates = []; const gateWas = new Map(); // what stood where a barrier is now
 function applyGates() { // put barriers around everything that isn't open yet
-  for (const k of gates) if (solid[k] === S.GATE) solid[k] = 0; gates = [];
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const cx = clamp(x - MX, 0, NBX * PITCH + 5), cy = clamp(y - MX, 0, NBY * PITCH + 5), i = cx / PITCH | 0, j = cy / PITCH | 0, u = cx % PITCH < 6, v = cy % PITCH < 6;
-    allow[idx(x, y)] = u && v ? +(segOpen(i, j, 0) || segOpen(i, j, 1) || segOpen(i, j, 2) || segOpen(i, j, 3)) : u ? +segOpen(i, j, 1) : v ? +segOpen(i, j, 0) : +blockOpen(i, j);
+  for (const k of gates) if (solid[k] === S.GATE) solid[k] = gateWas.get(k) || 0; gates = []; gateWas.clear();
+  const eo = edges.map(e => +(e.blocks.length > 0 && edgeOpen({ ...e, gone: 0 }))), no = nodes.map(n => n.arms.some(p => eo[p.e.id]));
+  for (let k = 0, y = 0; y < MH; y++) for (let x = 0; x < MW; x++, k++) {
+    const b = blockTile(x, y); if (b >= 0) { allow[k] = +(blockTier[b] <= openTier()); continue; } const o = owner[k]; allow[k] = o < 0 ? 0 : eo[o]; if (o >= 0 && !eo[o]) { const e = edges[o]; for (const n of [e.a, e.b]) if (no[n] && hyp(nodes[n].x - x * T - 8, nodes[n].y - y * T - 8) < (nodes[n].ring ? RING + 44 : 118)) allow[k] = 1; }
   }
-  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = idx(x, y); if (allow[k] || solid[k]) continue; for (let q = 0; q < 9; q++) if (allow[k + (q % 3 - 1) + ((q / 3 | 0) - 1) * MW]) { solid[k] = S.GATE; gates.push(k); break; } }
+  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = idx(x, y); if (allow[k] || solid[k] && solid[k] !== S.TREE && solid[k] !== S.FENCE) continue; for (let q = 0; q < 9; q++) if (allow[k + (q % 3 - 1) + ((q / 3 | 0) - 1) * MW]) { if (solid[k]) gateWas.set(k, solid[k]); solid[k] = S.GATE; gates.push(k); break; } }
   const c = lockC.getContext('2d'), d = c.createImageData(MW, MH); for (let k = 0; k < MW * MH; k++) if (!allow[k]) { d.data[k * 4] = 10; d.data[k * 4 + 1] = 9; d.data[k * 4 + 2] = 14; d.data[k * 4 + 3] = 188; } c.putImageData(d, 0, 0);
   chunks.clear();
 }
@@ -26,8 +23,8 @@ let gateT = 0;
 function gateTick(dt) { // bump into a barrier and it tells you what opens it
   if ((gateT -= dt) > 0) return; gateT = .25; const r = P.car ? 3 : 1, a = P.x / T | 0, b = P.y / T | 0;
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (solid[idx(a + x, b + y)] === S.GATE) {
-    let n = 99; for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [9, 0], [-9, 0], [0, 9], [0, -9]]) { const u = a + x + i, v = b + y + j; if (inMap(u, v) && !allow[idx(u, v)]) n = Math.min(n, blockTier[clamp((v - MX - 3) / PITCH | 0, 0, NBY - 1) * NBX + clamp((u - MX - 3) / PITCH | 0, 0, NBX - 1)]); }
-    if (n > openTier() && HOMES[n]) { hooks.toast('Closed. The ' + HOMES[n].name + ' opens this area.'); gateT = 6; } return;
+    let n = 99; for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [9, 0], [-9, 0], [0, 9], [0, -9]]) { const u = a + x + i, v = b + y + j; if (inMap(u, v) && !allow[idx(u, v)]) n = Math.min(n, tileTier(idx(u, v))); }
+    if (n > openTier() && n < 99 && HOMES[n]) { hooks.toast('Closed. The ' + HOMES[n].name + ' opens this area.'); gateT = 6; } return;
   }
 }
 

@@ -38,6 +38,8 @@ You can keep doing the heists from earlier chapters. Each place needs 15 minutes
 
 The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
 
+The streets curve and bend, with roundabouts, T-junctions and a few roads that wind through parks. Traffic follows them and slows down for the turns.
+
 Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
 
 There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapons, and a black market on the docks.
@@ -126,7 +128,9 @@ Richer places hire better guards: shields that stop bullets from the front, shar
 ## Police
 Cops try to arrest you first: they yell, tase and grab you. Tap F to break free. They only shoot if you shoot, hurt a cop, keep a gun pointed at one, or reach heat 4. Lose them, go down or get busted, and they forget you, your car and the place you robbed.
 
+They drive along the streets, brake for corners, and send a second car around to cut you off. On foot they take different sides and watch the exits of a building. If you get out of sight they split up and search the way you were heading, so turn off after they lose sight of you.
+
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

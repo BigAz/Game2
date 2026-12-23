@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 23; // both players need the same version of the game
+const BUILD = 24; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -77,7 +77,7 @@ const NET = {
     return { br, fe, tr: D(trees, p => p.down), pr: D(props, p => p.down), la: D(lamps, p => p.down || p.out), d: doors.filter(d => d.lock !== d.lock0 || d.down).map(d => [d.id, d.lock, d.down ? 1 : 0, +(d.a || 0).toFixed(2), d.bits || 0]), pk: pickups, ob: objects.map((o, i) => o.got || o.cracked || o.sm || o.gr || o.open ? [i, +!!o.got, +!!o.cracked, o.sm || 0, +!!o.open, o.gr || 0, o.val || 0, o.tile && solid[o.tile] !== S.PROP ? 1 : 0] : 0).filter(Boolean), ct: cars.filter(c => c.trunk && c.trunk.length).map(c => [c.nid, c.trunk]) };
   },
   arrive(c) {
-    this.rx = true; for (const k of c.br) solid[k] = S.BROKEN; for (const k of c.fe) solid[k] = 0; const F = (l, q) => { for (const [i, a, down, out] of q) { const p = l[i]; if (down) { p.down = time || .01; p.a = a; p.fall = 1; if (l === trees) solid[p.i] = 0; } if (out) p.out = 1; } }; F(trees, c.tr); F(props, c.pr); F(lamps, c.la);
+    this.rx = true; for (const k of c.br) solid[k] = S.BROKEN; for (const k of c.fe) solid[k] = 0; const F = (l, q) => { for (const [i, a, down, out] of q) { const p = l[i]; if (down) { p.down = time || .01; p.a = a; p.fall = 1; if (l === trees && solid[p.i] === S.TREE) solid[p.i] = 0; } if (out) p.out = 1; } }; F(trees, c.tr); F(props, c.pr); F(lamps, c.la);
     for (const [id, lock, down, a, bits] of c.d) { const d = doors[id]; d.lock = lock; if (down) { d.down = 1; d.open = true; d.s = 1; d.a = a; d.bits = bits; for (const k of d.tiles) solid[k] = S.OPEN; } } for (const o of c.ob) this.onEv(['ob', ...o]); pickups.push(...c.pk); this.trunks = new Map(c.ct); chunks.clear(); this.rx = false;
   },
   leave() { if (this.live) this.put(this.sure, { bye: 1 }); this.gone('left'); },
