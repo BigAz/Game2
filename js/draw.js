@@ -87,14 +87,27 @@ function bake(cx, cy) {
   });
   each((i, j, k, px, py) => {
     const s = solid0[k]; if (s === S.WALL) { const b = buildings[bmap[k]]; x.fillStyle = b && b.tower ? shade(roofCol(b), .8) : at16(INWALL, b ? luxB(b) : 0); x.fillRect(px, py, T + .3, T + .3); x.fillStyle = 'rgba(30,24,20,.5)'; const n = (a, b2) => at(solid0, i + a, j + b2) === S.WALL; if (!n(0, 1)) x.fillRect(px, py + T - 3, T, 3); if (!n(1, 0)) x.fillRect(px + T - 1.6, py, 1.6, T); x.fillStyle = 'rgba(255,248,230,.2)'; if (!n(0, -1)) x.fillRect(px, py, T, 1.4); if (!n(-1, 0)) x.fillRect(px, py, 1.4, T); }
-    if (solid[k] === S.GATE) { const hz = (at(solid, i - 1, j) === S.GATE ? 1 : 0) + (at(solid, i + 1, j) === S.GATE ? 1 : 0) >= (at(solid, i, j - 1) === S.GATE ? 1 : 0) + (at(solid, i, j + 1) === S.GATE ? 1 : 0), rd = ground[k] === G.ROAD; x.save(); x.translate(px + 8, py + 8); if (!hz) x.rotate(Math.PI / 2); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(-8, 0, 16.4, 6);
-      if (rd) { x.fillStyle = '#d9d2c0'; x.fillRect(-8, -3.6, 16.4, 6.4); x.fillStyle = '#c8501e'; for (let n = -2; n < 2; n++) { x.beginPath(); x.moveTo(n * 5.5, 2.8); x.lineTo(n * 5.5 + 3, 2.8); x.lineTo(n * 5.5 + 5.4, -3.6); x.lineTo(n * 5.5 + 2.4, -3.6); x.fill(); } if ((i + j) % 3 === 0) { x.fillStyle = '#ffb347'; x.beginPath(); x.arc(0, -.5, 2.2, 0, TAU); x.fill(); } }
-      else { x.fillStyle = '#7d7f7a'; x.fillRect(-8, -2.4, 16.4, 4.6); x.fillStyle = '#a8a99f'; x.fillRect(-8, -2.4, 16.4, 1.5); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(6.6, -2.4, 1.2, 4.6); } x.restore(); }
-    if (solid[k] === S.FENCE && lx(i, j) > .7) { x.fillStyle = 'rgba(20,40,20,.35)'; x.fillRect(px + 2, py + 4, T, T - 1); x.fillStyle = '#4f7f3c'; x.fillRect(px - .3, py + 1, T + .6, T - 2); for (let n = 0; n < 5; n++) { x.fillStyle = n % 2 ? '#6b9d4e' : '#5c8f45'; x.beginPath(); x.arc(px + h2(i, j, n) * 16, py + 2 + h2(i, j, n + 7) * 12, 3.6, 0, TAU); x.fill(); } } // hedges instead of chain link
-    else if (solid[k] === S.FENCE) { x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 2; const hz = at(solid, i - 1, j) === S.FENCE || at(solid, i + 1, j) === S.FENCE, line = (o, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); if (hz) { x.moveTo(px, py + 8 + o); x.lineTo(px + T, py + 8 + o); } else { x.moveTo(px + 8 + o, py); x.lineTo(px + 8 + o, py + T); } x.stroke(); }; line(3, 'rgba(0,0,0,.35)', 2); line(0, '#8d8f8c', 1.3); x.fillStyle = '#a4a5a0'; if ((i + j) % 2 === 0) { x.beginPath(); x.arc(px + 8, py + 8, 1.9, 0, TAU); x.fill(); } }
+    if (solid[k] === S.FENCE && lx(i, j) > .7) { x.fillStyle = 'rgba(20,40,20,.35)'; x.fillRect(px + 2, py + 4, T, T - 1); x.fillStyle = '#4f7f3c'; x.fillRect(px - .3, py + 1, T + .6, at(solid, i, j + 1) === S.FENCE ? T + 2 : T - 2); for (let n = 0; n < 5; n++) { x.fillStyle = n % 2 ? '#6b9d4e' : '#5c8f45'; x.beginPath(); x.arc(px + h2(i, j, n) * 16, py + 2 + h2(i, j, n + 7) * 12, 3.6, 0, TAU); x.fill(); } } // hedges instead of chain link
+    else if (solid[k] === S.FENCE) chainLink(x, i, j, px + 8, py + 8, at);
   });
+  drawBlocks(x, blockades.get(cx * 1000 + cy) || []);
   x.globalCompositeOperation = 'overlay'; x.globalAlpha = .36 - chunkLux * .24; x.drawImage(grit, cx * CS * T, cy * CS * T); x.globalAlpha = .21 - chunkLux * .13; x.drawImage(grit, 0, 0, 40, 40, cx * CS * T, cy * CS * T, 256, 256);
   return c;
+}
+function chainLink(x, i, j, X, Y, at) { // from the middle of the tile out to every side it carries on to, so corners and joins meet
+  const D = [[1, 0], [0, 1], [-1, 0], [0, -1]], to = ([a, b]) => at(solid, i + a, j + b) === S.FENCE || at(solid, i + a, j + b) === S.GATE, l = D.filter(to), n = l.length, wall = ([a, b]) => at(solid0, i + a, j + b) === S.WALL; if (n < 2) { const w = D.find(d => wall(d) && (!n || d[0] === -l[0][0] && d[1] === -l[0][1])) || !n && D.find(wall); if (w) l.push(w); } if (!l.length) l.push(D[0], D[2]);
+  const line = (ox, oy, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const [a, b] of l) { x.moveTo(X + ox, Y + oy); x.lineTo(X + ox + a * 8, Y + oy + b * 8); } x.stroke(); x.lineCap = 'butt'; }, bend = l.length !== 2 || l[0][0] !== -l[1][0] || l[0][1] !== -l[1][1];
+  line(2.4, 3, 'rgba(0,0,0,.34)', 2.2); line(0, 0, '#5f615f', 2.3); line(0, 0, '#a2a4a0', 1.1); if (!bend && (i + j) % 2) return; const r = bend ? 2.7 : 1.9; x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(X + 1.4, Y + 1.8, r, 0, TAU); x.fill(); x.fillStyle = '#8f918d'; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); x.fillStyle = '#c3c5bf'; x.beginPath(); x.arc(X - r * .25, Y - r * .3, r * .55, 0, TAU); x.fill();
+}
+function drawBlocks(x, l) { // concrete blocks end to end, and striped ones across the road
+  const box = (b, w, h, c) => { x.fillStyle = c; rr(x, -w / 2, -h / 2, w, h, Math.min(1.6, h / 2)); x.fill(); };
+  for (const b of l) { x.save(); x.translate(b.x + 2.4, b.y + 3.4); x.rotate(b.a); box(b, Math.max(9, b.l + .4), 8.4, 'rgba(0,0,0,.36)'); x.restore(); }
+  for (const b of [...l].sort((a, c) => (a.l ? 0 : 1) - (c.l ? 0 : 1))) {
+    x.save(); x.translate(b.x, b.y); x.rotate(b.a); if (!b.l) { box(b, 10, 10, '#6c6e69'); box(b, 7, 7, '#9b9c94'); box(b, 3.4, 3.4, '#bcbdb4'); x.restore(); continue; } const w = Math.max(6, b.l - .9);
+    if (b.r) { rr(x, -w / 2, -3.9, w, 7.8, 1.2); x.save(); x.clip(); x.fillStyle = '#ddd6c4'; x.fillRect(-w / 2, -4, w, 8); x.fillStyle = '#c8501e'; for (let u = -w / 2 - 6; u < w / 2; u += 8) { x.beginPath(); x.moveTo(u, 4); x.lineTo(u + 4, 4); x.lineTo(u + 8, -4); x.lineTo(u + 4, -4); x.fill(); } x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(-w / 2, -4, w, 1.3); x.fillStyle = 'rgba(0,0,0,.24)'; x.fillRect(-w / 2, 2.6, w, 1.4); x.restore(); x.fillStyle = '#7a4a12'; x.beginPath(); x.arc(0, 0, 2.9, 0, TAU); x.fill(); x.fillStyle = '#ffb347'; x.beginPath(); x.arc(0, 0, 2.1, 0, TAU); x.fill(); }
+    else { box(b, w, 7.8, '#686a65'); box(b, w - 1, 4.8, '#92938b'); box(b, w - 1.8, 1.9, '#b7b8af'); const r = h2(b.x | 0, b.y | 0); x.fillStyle = 'rgba(30,28,24,.3)'; x.beginPath(); x.ellipse((r - .5) * w * .7, (r > .5 ? 1 : -1) * 2, 2 + r * 3, 1.4, 0, 0, TAU); x.fill(); }
+    x.restore();
+  }
 }
 const pick2 = (a, n) => a[n % a.length];
 
