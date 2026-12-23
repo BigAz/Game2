@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Redline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Saira Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/saira-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:400;font-display:swap;src:url(fonts/saira-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(fonts/saira-latin-500-normal.woff2) format("woff2")}
+:root{--ink:#f3ead4;--dim:#b9b09b;--red:#e0382a;--bg:#121114;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0d;color:var(--ink);font:17px/1.5 Saira,"Segoe UI",sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}.playing #game{cursor:none}[hidden]{display:none!important}
+h1,h2,b,button,.cond{font-family:"Saira Condensed","Arial Narrow",sans-serif}
+button{font-weight:700;font-size:22px;line-height:1.1;color:var(--ink);background:#2a272c;border:0;border-radius:4px;padding:11px 20px;min-height:44px;cursor:pointer}button:hover{background:#3a353b}button:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}button.go{background:var(--red);color:#fff8ea}button.go:hover{background:#f04a3a}button:disabled{opacity:.4;cursor:default}
+.screen{position:fixed;inset:0;display:flex;overflow:auto}
+</style></head><body>
+<canvas id="game"></canvas>
+<style>
+#title{align-items:flex-end;background:linear-gradient(75deg,rgba(10,9,12,.93) 0 26%,rgba(10,9,12,.35) 62%,transparent)}
+#title .in{position:relative;padding:0 24px 7vh 6vw;max-width:760px;z-index:1}
+#title h1{font-weight:800;font-style:italic;font-size:clamp(84px,17vw,216px);line-height:.8;margin:0 0 24px -6px;letter-spacing:-.02em;color:var(--red)}
+#title p{max-width:30em;margin:0 0 26px;font-size:19px}#title .row{display:flex;gap:12px;flex-wrap:wrap}
+#dial{position:absolute;right:-15vw;top:46%;width:min(62vw,96vh);transform:translateY(-50%);opacity:.9}
+#need{transform-origin:200px 200px;animation:rev 7s ease-in-out infinite}@keyframes rev{0%,100%{transform:rotate(-30deg)}30%{transform:rotate(60deg)}36%{transform:rotate(38deg)}62%{transform:rotate(196deg)}66%{transform:rotate(188deg)}70%{transform:rotate(198deg)}84%{transform:rotate(80deg)}}
+@media (prefers-reduced-motion:reduce){#need{animation:none;transform:rotate(180deg)}}
+</style>
+<section class="screen" id="title"><svg id="dial" viewBox="0 0 400 400" aria-hidden="true"></svg><div class="in"><h1>Redline</h1><p>You’re out. Your homeboy isn’t. Rob your way up until somebody tells you where they put him.</p><div class="row"><button class="go" id="cont" hidden>Continue</button><button class="go" id="new">New game</button></div></div></section>
+<style>
+#cards{align-items:center;justify-content:center;background:rgba(9,8,11,.95);padding:24px}#cards div.in{max-width:660px;width:100%}#cards h2{font-weight:800;font-style:italic;font-size:52px;line-height:1;margin:0 0 18px;color:var(--red)}#cards p{font-size:23px;line-height:1.5;min-height:5em;margin:0 0 24px}.foot{display:flex;gap:12px;align-items:center}.foot span{margin-left:auto;color:var(--dim)}
+#dead{align-items:center;justify-content:center;background:rgba(40,6,5,.78);text-align:center;padding:24px}#dead h2{font-weight:800;font-style:italic;font-size:clamp(64px,12vw,130px);line-height:.9;margin:0 0 16px}#dead p{margin:0 0 10px;font-size:20px}#dtip{color:#e9c5ad;margin-bottom:26px!important}
+#shop{align-items:center;justify-content:center;background:rgba(9,8,11,.6);padding:20px}#shop .in{background:var(--bg);width:min(640px,100%);padding:26px 28px;border-radius:8px;border-top:6px solid var(--red)}#shop header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}#shop h2{font-size:38px;font-weight:800;line-height:1;margin:0}#scash{font-size:30px;font-weight:800;color:#dfe6c4}#slist{list-style:none;margin:16px 0 20px;padding:0}#slist li{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #2d2a30}#slist b{display:block;font-size:22px;line-height:1.2}#slist span{color:var(--dim);font-size:15px}#slist em{font-style:normal;color:var(--dim);text-align:right}#slist button{flex:none;min-width:104px}
+#pause{background:rgba(9,8,11,.92);padding:28px 4vw;gap:36px;align-items:center;justify-content:center;flex-wrap:wrap}#bigmap{width:min(760px,100%);height:auto;border-radius:6px;flex:0 1 760px;min-width:0}#pause .side{flex:0 1 350px}#pause h2{font-size:46px;font-weight:800;font-style:italic;line-height:1;margin:0 0 14px;color:var(--red)}dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0 0 18px;font-size:16px}dt{font:700 18px "Saira Condensed",sans-serif}dd{margin:0;color:var(--dim)}.opt{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:14px}.opt button{padding:6px 16px;font-size:18px;min-width:74px}input[type=range]{accent-color:var(--red);width:150px;height:44px}
+</style>
+<section class="screen" id="cards" hidden><div class="in"><h2 id="ctitle"></h2><p id="ctext"></p><div class="foot"><button class="go" id="cnext">Next</button><button id="cskip">Skip</button><span id="cnum"></span></div></div></section>
+<section class="screen" id="dead" hidden><div><h2>You’re down</h2><p id="dtext"></p><p id="dtip"></p><button class="go" id="again">Get back up</button></div></section>
+<section class="screen" id="shop" hidden><div class="in"><header><h2 id="stitle"></h2><b id="scash"></b></header><ul id="slist"></ul><button id="sclose">Leave</button></div></section>
+<section class="screen" id="pause" hidden><canvas id="bigmap"></canvas><div class="side"><h2>Paused</h2>
+<dl><dt>W A S D</dt><dd>Walk or drive</dd><dt>Mouse</dt><dd>Aim. The gun swings after it.</dd><dt>Click / Space</dt><dd>Shoot or hit</dd><dt>Hold E</dt><dd>Rob, open, use</dd><dt>F</dt><dd>Get in or out of a car</dd><dt>Shift</dt><dd>Run</dd><dt>Space in a car</dt><dd>Handbrake</dd><dt>1 to 5, Q</dt><dd>Switch guns. 1 puts them away.</dd><dt>R</dt><dd>Reload</dd><dt>M or Esc</dt><dd>Map and pause</dd></dl>
+<label class="opt">Volume <input type="range" id="vol" min="0" max="100"></label><div class="opt">Radio voice <button id="voice"></button></div><div class="opt">High graphics <button id="hi"></button></div><div class="foot" style="margin-top:16px"><button class="go" id="resume">Resume</button><button id="quit">Save and quit</button></div></div></section>
+<style>
+#hudtext{position:fixed;inset:0;pointer-events:none}#obj{position:absolute;left:22px;top:18px;max-width:370px;text-shadow:0 1px 3px #000,0 0 10px #000}#obj b{font-size:28px;font-weight:800;line-height:1.05;display:block;color:#ff7a68}#obj span{font-size:15.5px;line-height:1.4;display:block}
+#msg{position:absolute;left:22px;top:128px;width:370px;background:rgba(18,17,20,.92);border-radius:4px 14px 14px 14px;padding:10px 15px 12px}#msg b{color:#7fd0c4;font-size:19px}#msg p{margin:0;font-size:16.5px;line-height:1.42}
+#radio{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(560px,calc(100% - 780px));min-width:330px;background:rgba(18,17,20,.9);padding:10px 18px 12px;border-radius:4px;border-bottom:3px solid #e0a24a}#radio b{color:#e0a24a;font-size:17px}#radio p{margin:0;font-size:17px;line-height:1.4}
+#toast{background:rgba(14,13,16,.8);border-radius:6px;padding:7px 18px;position:absolute;left:50%;top:19%;transform:translate(-50%,-8px);font:700 25px/1.2 "Saira Condensed",sans-serif;text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000,0 0 12px #000;opacity:0;transition:.18s;max-width:640px;width:max-content}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){#radio{bottom:200px}}
+</style>
+<div id="hudtext" hidden><div id="obj"><b id="otitle"></b><span id="otext"></span></div><div id="msg" hidden><b id="mwho"></b><p id="mtext"></p></div><div id="radio" hidden><b>Late Lou, 88.1 Redeye</b><p id="rtext"></p></div><div id="toast" role="status"></div></div>
+<script>{let h='<circle cx="200" cy="200" r="190" fill="rgba(14,12,15,.72)" stroke="#d8cfba" stroke-opacity=".35" stroke-width="2"/>';const p=(a,r)=>[200+Math.cos(a)*r,200+Math.sin(a)*r].map(n=>n.toFixed(1)).join(' ');const A=v=>Math.PI*(.75+1.5*v);h+=`<path d="M${p(A(.7),168)}A168 168 0 0 1 ${p(A(1),168)}" fill="none" stroke="#e0382a" stroke-width="16"/>`;for(let i=0;i<=40;i++){const m=i%5===0,a=A(i/40);h+=`<path d="M${p(a,178)}L${p(a,m?150:164)}" stroke="${i>=28?'#ff8a78':'#e8dfc9'}" stroke-width="${m?4:1.6}"/>`;if(m)h+=`<text x="${p(a,126).split(' ')[0]}" y="${+p(a,126).split(' ')[1]+11}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="34" fill="${i>=28?'#ff8a78':'#e8dfc9'}">${i/5}</text>`}h+='<g id="need"><path d="M222 196L222 204L46 201.5L46 198.5Z" fill="#ff3b2a" transform="rotate(-15 200 200)"/></g><circle cx="200" cy="200" r="16" fill="#d8cfba"/>';document.getElementById('dial').innerHTML=h}</script>
+<script src="js/map.js"></script><script src="js/story.js"></script><script src="js/audio.js"></script><script src="js/sim.js"></script><script src="js/draw.js"></script><script src="js/ui.js"></script>
+</body></html>
