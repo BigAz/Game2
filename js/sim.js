@@ -548,12 +548,12 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
 }
 
 /* ---------- GPS ---------- */
-let gps = { pts: [], len: 0 }, gpsT = 0, gpsPick = 0; // T cycles through these; the last one is off
+let gps = { pts: [], len: 0 }, gpsT = 0, gpsPick = 0, myPin = null; // T cycles through these; the last one is off
 const GPSTO = () => { const l = []; for (const m of marks()) { const k = l.findIndex(q => q.l === m.l); if (k < 0) l.push(m); else if (hyp(m.x - P.x, m.y - P.y) < hyp(l[k].x - P.x, l[k].y - P.y)) l[k] = m; } return [...l, null]; }, // the nearest one of each kind
   gpsGoal = () => { const l = GPSTO(); return l[gpsPick % l.length]; };
 function edgePts(e, s0, s1) { const o = [], n = Math.max(1, Math.round(Math.abs(s1 - s0) / 48)); for (let i = 0; i <= n; i++) o.push(edgeAt(e, lerp(s0, s1, i / n))); return o; }
 function gpsTick(dt) {
-  if ((gpsT -= dt) > 0) return; gpsT = .3; const o = gpsGoal(); if (!o) { gps = { pts: [], len: 0 }; return; }
+  if ((gpsT -= dt) > 0) return; gpsT = .3; if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const on = (gpsGoal() || {}).pin; myPin = null; if (on) gpsPick = GPSTO().length - 1; } const o = gpsGoal(); if (!o) { gps = { pts: [], len: 0 }; return; }
   const A = onRoad(P.x, P.y), B = onRoad(o.x, o.y), pts = [{ x: P.x, y: P.y }], turns = [];
   if (A.e === B.e) pts.push(...edgePts(A.e, A.s, B.s)); else { // shortest way over the junctions
     const N = nodes.length, D = new Float64Array(N).fill(1e9), F = new Array(N).fill(null), done = new Uint8Array(N), back = s => P.car && hyp(P.car.vx, P.car.vy) > 40 && (A.tx * P.car.vx + A.ty * P.car.vy) * s < 0 ? 260 : 0; D[A.e.a] = A.s + back(-1); D[A.e.b] = A.e.len - A.s + back(1);

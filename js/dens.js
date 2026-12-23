@@ -83,9 +83,6 @@ function lockerGrab(last) { // a gun locker: ammo for what you're carrying, and 
   const l = st.carry.length ? st.carry : ['pistol']; for (const id of l) { const q = gunOf(id), n = Math.max(1, Math.round(q.ammo * (last ? .5 : .3))); st.ammo[id] = (st.ammo[id] || 0) + n; } hooks.toast(last && st.armor < 100 ? 'Ammo, and a fresh vest' : 'Ammo for your guns'); if (last) st.armor = 100; snd.play('reload');
 }
 const denMarks = pt => { for (const b of world.dens) if (denOf(b.den - 1).f && !gangOut(b.den - 1)) pt({ x: b.front.x, y: b.front.y + 26 }, GANGS[b.den - 1].l, GANGS[b.den - 1].name + ' hideout'); };
-function denRows(line, done) { // the list in the home menu
-  GANGS.forEach((N, g) => { const d = denOf(g), a = AREANAME[g], open = g <= openTier(); line(N.name, !open ? 'They run ' + a + '. Not open yet.' : gangOut(g) ? 'Gone for now. Their spots in ' + a + ' are empty.' : d.f ? 'Their hideout in ' + a + ' is on your map.' + (d.n ? ' ' + N.boss + ' is back, and tougher.' : ' ' + N.boss + ' runs it.') : 'They have a hideout somewhere in ' + a + '. Beat one of their street crews and you’ll find out where.', gangOut(g) ? done('Back in ' + Math.max(1, Math.ceil((d.out - st.played) / 60)) + ' min') : d.n ? done('Beaten ' + (d.n > 1 ? d.n + ' times' : 'once')) : '', open ? {} : { dim: 1 }); });
-}
 
 /* ---------- drawing ---------- */
 function gangTag(c, g, s) { // spray paint: a fang, a wave or a bowling pin

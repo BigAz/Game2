@@ -95,18 +95,6 @@ function payDay() {
   snd.play('win'); save(); hooks.changed(); const sum = 'The take was ' + usd(gross) + '. ' + (cut ? 'The crew took ' + usd(cut) + '. ' : '') + (cut ? 'You keep ' + usd(gross - cut) + '.' : 'All of it’s yours.'); if (won) cards([...J.done, [J.solo ? 'The take' : 'The split', sum]], () => setMode('play')); else hooks.toast(sum);
 }
 /* ---------- Gerald's side of it ---------- */
-function jobRows(line, btn, head, done) {
-  const J = job(), cur = J && J.s !== 'done' ? jobId() : ''; head('Jobs');
-  for (const [id, q] of Object.entries(JOBS)) {
-    const d = didOf(id), ch = 'Chapter ' + (q.hm + 1) + '. '; if (st.hm < q.hm) { line(q.name, ch + 'Gerald wants you living in the ' + HOMES[q.hm].name.replace(/^The /, '') + ' before he talks about this one.', done('Later'), { dim: 1 }); continue; }
-    if (id !== cur) { if (d.cool > st.played) line(q.name, ch + 'Too hot right now. They’re restocking.', done('Back in ' + Math.max(1, Math.ceil((d.cool - st.played) / 60)) + ' min')); else line(q.name, ch + q.text + (d.n ? ' Done ' + (d.n > 1 ? d.n + ' times.' : 'once.') : ''), cur ? done('One job at a time') : btn('jb:start-' + id, 'I’m in')); continue; }
-    if (J.s === 'case') line('Case the ' + q.kind, `Walk in like a customer and look around. ${foundN()} of ${needN()} spotted.`, btn('jb:drop', 'Call it off'));
-    else if (J.s === 'gear') line('Get lock picks', 'The black market on the docks sells them.', btn('jb:drop', 'Call it off'));
-    else if (q.solo && J.s === 'ready') line(q.name, 'Go in the back after closing. The back door’s on your GPS.', btn('jb:drop', 'Call it off'));
-    else if (J.s === 'plan' || J.s === 'ready') { line('Quiet', 'After closing, in through the back. No clerk, but cameras and guards. A suppressor or something you can swing helps.' + (J.way === 'quiet' ? ' This is the plan.' : ''), J.way === 'quiet' ? done('Picked') : btn('jb:quiet', 'Quiet')); line('Loud', 'In through the front. Everybody screams, the alarm goes off, and you race the cops.' + (J.way === 'loud' ? ' This is the plan.' : ''), J.way === 'loud' ? done('Picked') : btn('jb:loud', 'Loud')); }
-    else line('The job is on', 'Go.', btn('jb:drop', 'Call it off'));
-  }
-}
 const toJob = () => { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.job)); gpsT = 0; };
 function jobClick(w) {
   const [b, id] = w.split('-');

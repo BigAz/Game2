@@ -10,15 +10,6 @@ function safeAct() {
   for (const b of near.buildings) if (b.box && b.home - 1 <= st.hm && hyp(P.x - b.box.x, P.y - b.box.y) < 27) return { k: 'shop', b: { shop: 'safe' }, x: b.box.x, y: b.box.y, label: st.bags.length ? 'Open your safe to stow ' + (st.bags.length > 1 ? 'those bags' : 'that bag') : 'Open your safe', hold: 0 };
   return null;
 }
-function safeRows(line, btn, head) { // the menu
-  const s = st.stash, big = Math.max(st.cash, s.cash) >= 20000 ? [1000, 10000] : [100, 1000], cap = safeCap();
-  const row = (k, n) => big.map(v => btn(k + ':' + v, usd(v), n < v)).join('') + btn(k + ':all', 'All', n <= 0);
-  line('Put cash in', usd(st.cash) + ' on you.', row('vi', st.cash)); line('Take cash out', usd(s.cash) + ' in the safe.', row('vo', s.cash));
-  head('Bags, ' + s.bags.length + ' of ' + cap);
-  st.bags.forEach((b, i) => line('Bag on you, ' + usd(bagWorth(b)), bagText(b), btn('bi:' + i, 'Put in', s.bags.length >= cap), { bar: bagFill(b) / BAGMAX }));
-  s.bags.forEach((b, i) => line('Bag in the safe, ' + usd(bagWorth(b)), bagText(b), btn('bo:' + i, 'Take', st.bags.length >= BAGS), { bar: bagFill(b) / BAGMAX }));
-  if (!st.bags.length && !s.bags.length) line('No bags', 'Carry one in here and you can stow it.', '');
-}
 function safeClick(a, b) {
   const s = st.stash; if (a === 'vi' || a === 'vo') { const have = a === 'vi' ? st.cash : s.cash, n = b === 'all' ? have : Math.min(have, +b); if (!(n > 0)) return; st.cash += a === 'vi' ? -n : n; s.cash += a === 'vi' ? n : -n; snd.play('cash'); }
   else if (a === 'bi') { if (s.bags.length < safeCap()) s.bags.push(...st.bags.splice(+b, 1)); snd.play('thud'); }

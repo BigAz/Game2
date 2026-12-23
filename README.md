@@ -63,7 +63,20 @@ There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapo
 | R | Reload |
 | G | Drop a bag, or hold it to throw |
 | T | Change where the GPS points |
-| M or Esc | Map and pause |
+| M or Esc | Map and pause. Click the map to set your GPS |
+| Arrows or WASD in a menu | Look around. Enter picks, E leaves |
+
+## The menus are places
+Pick something up to look at it.
+
+- **Loud & Clear** has every gun on the wall. The bars show damage, speed, aim, handling and rounds next to the gun you're holding, and mods show up on the gun itself.
+- **Hank's** is a tool board. Buy something and only its painted outline is left.
+- **The black market** is a case in the dark, and your mouse is the flashlight.
+- **Buyers** put your loot out on the table, sorted by type.
+- **The car lots** have a turntable and a speedometer, with a white mark for the car you drive now. Upgrades happen on the lift.
+- **Gerald's board** has the floor plan of each job. What you find while casing it gets marked on there.
+- **Home** has four rooms. The first one shows all six homes, and the lights in the next one come on as your safe fills up.
+- **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin.
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
@@ -133,4 +146,4 @@ They drive along the streets, brake for corners, and send a second car around to
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

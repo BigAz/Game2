@@ -60,7 +60,7 @@ function stamp(plan, ox, oy, o) { // claim the ground. The rooms come later, in 
 }
 function fillPlan(b, v, mirror) { // put one of the floor plans into a building
   let rows = PLANS[b.plan][v]; if (mirror) rows = rows.map(r => [...r].reverse().join('')); if (b.flip) rows = rows.slice().reverse();
-  const h = b.h, w = b.w, id = b.id, ox = b.x, oy = b.y; b.lay = v; b.spawns = []; b.spot = b.box = b.score = b.dance = undefined;
+  const h = b.h, w = b.w, id = b.id, ox = b.x, oy = b.y; b.lay = v; b.rows = rows; b.spawns = []; b.spot = b.box = b.score = b.dance = undefined;
   const at = (x, y) => (rows[y] || '')[x] || ' ';
   const seen = new Set(), key = (x, y) => x + ',' + y;
   const group = (x, y) => { // connected run of the same character

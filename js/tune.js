@@ -7,11 +7,6 @@ function tune(c) { // put your upgrades on the car in the street
 }
 const retune = () => { for (const c of cars) if (c.mine && !c.boom) tune(c); };
 const canTune = () => P.car && P.car.mine && !P.pass && (hyp(P.x - world.used.x, P.y - world.used.y) < 70 || hyp(P.x - world.apex.x, P.y - world.apex.y) < 70 || (world.chop && hyp(P.x - world.chop.x, P.y - world.chop.y) < 60));
-function tuneRows(line, btn, head, done, pic) {
-  const q = myCar(), dots = (n, m) => '●'.repeat(n) + '○'.repeat(m - n);
-  for (const t of TUNES) { const n = lvl(q, t.id), m = t.cost.length; line(t.name + '  ' + dots(n, m), t.text, n >= m ? done('Maxed out') : btn('tu:' + t.id, usd(tuneCost(q, t)), st.cash < tuneCost(q, t))); }
-  head('Paint, ' + usd(paintCost(q))); line('Color', '', PAINTS.map((c, i) => `<button class="sw" data-buy="tp:${i}" style="background:${c}" aria-label="Paint ${i + 1}" ${st.cash < paintCost(q) || q.c === c ? 'disabled' : ''}></button>`).join(''), { pic });
-}
 function tuneClick(a, b) {
   st.cars = st.cars.slice(); const q = st.cars[st.car] = { ...myCar(), u: { ...(myCar().u || {}) } };
   if (a === 'tu') { const t = TUNES.find(t => t.id === b), n = lvl(q, b); if (n >= t.cost.length || st.cash < tuneCost(q, t)) return; st.cash -= tuneCost(q, t); q.u[b] = n + 1; snd.play('win'); if (b === 'eng') louNews('engine'); } else { if (st.cash < paintCost(q)) return; st.cash -= paintCost(q); q.c = PAINTS[+b]; snd.play('up'); }

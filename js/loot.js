@@ -34,14 +34,6 @@ function sellBags(B, k) { // k = just one type, or leave it out to sell everythi
 const padShift = b => { // slide the painted sign sideways if a building is in the way
   if (b.ox === undefined) { let m = 1e9; for (const o of [0, 10, -10, 20, -20, 30, -30, 40, -40]) { let n = 0; for (let y = -22; y <= 38; y += 10) for (let x = -92; x <= 92; x += 8) if (bAt(b.x + o + x, b.y + y)) n++; if (n < m) { m = n; b.ox = o; } } } return b.ox; };
 const rateCol = n => n >= 125 ? '#9fe08a' : n >= 100 ? '#e6efc8' : n >= 75 ? '#e8c14f' : '#ff9684', kindsBy = B => Object.keys(B.pays).sort((a, b) => B.pays[b] - B.pays[a]), whereIs = B => (B.area === 5 ? '' : 'in ') + AREANAME[B.area];
-function sellRows(B, line, btn, head) { // the list you get when you talk to a buyer
-  const chip = k => `<em class="pc" style="color:${rateCol(rate(B, k))}">${rate(B, k)}%</em>`, all = offers(B), n = piecesOf(), row = k => {
-    const c = piecesOf(k), best = world.buyers.filter(q => q !== B && q.area <= openTier() && rate(q, k) > rate(B, k)).sort((a, b) => rate(b, k) - rate(a, k))[0];
-    line(KINDS[k].name, c ? plural(c, 'piece') + '.' + (best && k !== 'cash' ? ' ' + best.name[0].toUpperCase() + best.name.slice(1) + ' ' + whereIs(best) + ' pays ' + rate(best, k) + '%.' : '') : 'None on you.', chip(k) + btn('sl:' + k, c ? usd(offers(B, k)) : 'Sell', !c)); };
-  if (n) line('Sell everything', plural(n, 'piece') + ' from your bags' + (nearCars().length ? ' and the trunk' : '') + '.', btn('sl:all', usd(all)));
-  head('What ' + B.name + ' pays'); for (const k of kindsBy(B)) row(k); if (piecesOf('cash')) row('cash');
-  if (sellable().some(b => b.items.some(i => i.h))) line('From the jewelry store', 'This is for Gerald. Bring it to him.', '', { dim: 1 });
-}
 const favorite = k => k === 'cash' ? null : [...BUYERS].sort((a, b) => b.pays[k] - a.pays[k])[0];
 function kindTip(i) { // the first time you pick up each kind, hear who wants it
   const k = kindOf(i), B = favorite(k); if (!B || st.tips['k' + k]) return; st.tips['k' + k] = 1; const open = B.area <= openTier(); hooks.tip(KINDS[k].name + '. ' + (B.name[0].toUpperCase() + B.name.slice(1)) + (B.area === 5 ? ' ' : ' in ') + AREANAME[B.area] + ' pays the most for it, ' + rate(B, k) + '%' + (open ? '.' : ', once you can get there.'));
