@@ -4,7 +4,7 @@ A gritty top-down open-world crime game that runs in the browser. You just got o
 
 **Play it here:** https://bigaz.github.io/Game2/
 
-Chapter one: three store robberies, an open city, cars, police and shops.
+Chapter one: three store robberies, an open city, cars, police, shops, a GPS and breakable scenery. Three save files, kept in your browser.
 
 ## Controls
 | Key | What it does |
@@ -12,13 +12,14 @@ Chapter one: three store robberies, an open city, cars, police and shops.
 | WASD | Walk or drive |
 | Mouse | Aim (the gun swings after it) |
 | Click or Space | Shoot or hit |
-| Hold E | Rob, open, use |
+| Hold E | Rob, open, use, start a job |
 | F | Get in or out of a car |
 | Shift | Run |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch guns |
 | R | Reload |
+| T | Change where the GPS points |
 | M or Esc | Map and pause |
 
 ## Tweaking it
-The dialogue, jobs, payouts, guns and shop prices are in `js/story.js`.
+The dialogue, jobs, payouts, guns and shop prices are in `js/story.js`. The recorded voice lines are in `voice/`. If you reword a radio or story line, the browser's own voice reads it until it is recorded again.
