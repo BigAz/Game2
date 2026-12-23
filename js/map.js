@@ -1,8 +1,8 @@
 // REDLINE - the world: tiles, buildings, rooms, windows, doors.
 'use strict';
 const T = 16;                      // tile size in world pixels
-const MW = 474, MH = 394;          // map size in tiles
-const MX = 14, PITCH = 40, NBX = 11, NBY = 9;
+const MW = 674, MH = 554;          // map size in tiles
+const MX = 14, PITCH = 40, NBX = 16, NBY = 13;
 
 // ground kinds
 const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16 };
@@ -12,7 +12,7 @@ const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TR
 const ground = new Uint8Array(MW * MH), solid = new Uint8Array(MW * MH), furn = new Uint8Array(MW * MH), bmap = new Uint16Array(MW * MH);
 const treeAt = new Map(), props = []; // props: hydrants, bins, mailboxes, benches
 const doorAt = new Map(), glassAt = new Map();
-const wrecks = [], canopies = [], courts = []; // junked cars, gas station roofs, basketball courts
+const wrecks = [], canopies = [], courts = [], pitches = []; // junked cars, gas station roofs, basketball courts
 const buildings = [null], objects = [], doors = [], lasers = [], trees = [], lamps = [], parkSpots = [];
 const idx = (x, y) => y * MW + x;
 const inMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -462,18 +462,22 @@ const park = (x, y, a) => parkSpots.push({ x: x * T, y: y * T, a });
 
 const ROOFS = ['#6b443b', '#4e5a61', '#665a44', '#495c53', '#705a50', '#564d62'];
 const CITY = [ // one letter per block, see BLOCK below for what each letter builds. 1 to 5 are the homes you can buy
-  'QwYmRM4HPHU',
-  '1KwXRHPHHMH',
-  'TTWDROVVOHH',
-  'SuADRVBOVAH',
-  'HNFOROVJ5ZH',
-  '2HDcRVOhDna',
-  'TCODRZODHHN',
-  'HYEwRLCF3vH',
-  'bbbbRbbbbbb'];
+  'QwYmyIRMPH4HlHUH',
+  'wKyXIwRHHMHPHHMa',
+  'T1CwKyRPHHfHHPHH',
+  'TTDEFTRVOVVDOaHN',
+  'HDAHDPROVBVVGHvD',
+  'TSHdWHRDV5PJOHHF',
+  'DuFPTDRVOPVOVnEa',
+  'HeDTHERcVODVhDHZ',
+  'HNFODHRODVPOVHAH',
+  'DHPEfCRHODZHHCHD',
+  'O2HDcHRD3HEDNHZP',
+  'TYwNHORHFCHOHLwH',
+  'bbbbbbRbbbbbbbbb'];
 // neighbourhood names, by block
-const districtAt = (i, j) => i < 0 || j < 0 || i >= NBX || j >= NBY ? '' : i === 4 ? 'The Cut' : j === 8 ? 'Sundown Beach' : i < 4 ? j < 2 ? 'Northside Yards' : j < 4 ? 'The Flats' : 'Southgate' : j < 2 ? 'Founders Hill' : i > 8 ? 'Eastbank' : j < 6 ? 'Downtown' : 'Lower East';
-const DISTRICTS = [['Northside Yards', 2, 1], ['The Flats', 2, 2.12], ['Southgate', 2, 6], ['The Cut', 4.5, 4.4], ['Founders Hill', 7.4, 1], ['Downtown', 7, 4], ['Eastbank', 10, 5], ['Lower East', 7, 7], ['Sundown Beach', 7.5, 8.5]];
+const districtAt = (i, j) => i < 0 || j < 0 || i >= NBX || j >= NBY ? '' : i === 6 ? 'The Cut' : j === 12 ? 'Sundown Beach' : i < 6 ? j < 3 ? 'Northside Yards' : j < 8 ? 'The Flats' : 'Southgate' : j < 3 ? 'Founders Hill' : i > 12 ? 'Eastbank' : j < 9 ? 'Downtown' : 'Lower East';
+const DISTRICTS = [['Northside Yards', 1.5, 1.35], ['The Flats', 4, 7.15], ['Southgate', 3.2, 9.4], ['The Cut', 6.5, 6.4], ['Founders Hill', 11, 1.2], ['Downtown', 9.8, 6.7], ['Eastbank', 14.4, 6.4], ['Lower East', 10.4, 10.5], ['Sundown Beach', 11, 12.4]];
 const BLOCK = {
   H(x, y) { // four houses, each with a yard
     fillG(x, y, 30, 30, G.GRASS);
@@ -537,6 +541,24 @@ const BLOCK = {
     fillG(x, y, 30, 30, G.GRASS); fillG(x + 14, y, 3, 30, G.WALK); fillG(x, y + 14, 30, 3, G.WALK);
     for (let j = -4; j <= 4; j++) for (let i = -5; i <= 5; i++) if (i * i / 25 + j * j / 16 <= 1) ground[idx(x + 22 + i, y + 7 + j)] = G.WATER;
     for (let k = 0; k < 26; k++) { const a = (rnd() * 30) | 0, b = (rnd() * 30) | 0; if (ground[idx(x + a, y + b)] === G.GRASS) tree(x + a, y + b); }
+  },
+  f(x, y) { fillG(x, y, 30, 30, G.GRASS); pitches.push([x + 2, y + 5]); solidBlock(x + 6, y + 1, 18, 2, '#7a7f82', '', { plain: 1, hf: .04 }); for (const a of [1, 8, 21, 28]) tree(x + a, y + 28); street('vend', x + 3, y + 2); park(x + 26, y + 2, 0); }, // football field
+  l(x, y) { // a lake with a path around it
+    fillG(x, y, 30, 30, G.GRASS); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) { const r = i * i / 121 + j * j / 100; if (r <= 1) ground[idx(x + 15 + i, y + 15 + j)] = G.WATER; else if (r < 1.42) ground[idx(x + 15 + i, y + 15 + j)] = G.WALK; }
+    for (const [a, b] of [[1, 1], [4, 2], [2, 5], [27, 1], [28, 5], [1, 27], [4, 28], [27, 27], [24, 28], [28, 24]]) tree(x + a, y + b); world.boats.push({ x: (x + 15) * T, y: (y + 14) * T, a: .5, c: '#d8d3c6' });
+  },
+  d(x, y) { // drive-in movies
+    fillG(x, y, 30, 30, G.LOT); solidBlock(x + 4, y + 1, 22, 2, '#d8d5cc', '', { plain: 1, hf: .16 }); solidBlock(x + 12, y + 25, 6, 4, '#8c3a30', 'Snacks', { hf: .07 }); lot(x + 1, y + 7, 28); lot(x + 1, y + 13, 28); lot(x + 1, y + 19, 28); street('vend', x + 11, y + 26); street('vend', x + 19, y + 26);
+  },
+  y(x, y) { // rail yard: freight cars, some with crates left beside them
+    fillG(x, y, 30, 30, G.SAND); const c = ['#6e3b2c', '#4a5a50', '#5c564c', '#3f4f5c'];
+    for (let i = 0; i < 5; i++) { fillG(x + 2 + i * 6, y, 3, 30, G.CONC); for (let j = 0; j < 3; j++) if (rnd() < .72) solidBlock(x + 2 + i * 6, y + 1 + j * 10 + (rnd() * 2 | 0), 3, 7, rpick(c), '', { plain: 1, hf: .06 }); }
+    for (const [a, b] of [[6, 9], [12, 19], [18, 10], [24, 20]]) street('m', x + a, y + b); props.push({ k: 'barrel', x: (x + 18.5) * T, y: (y + 20) * T, r: 0, down: 0, a: 0 });
+  },
+  e(x, y) { // empty lot nobody looks after
+    fillG(x, y, 30, 30, G.SAND); for (let k = 0; k < 14; k++) { const a = rnd() * 24 | 0, b = rnd() * 24 | 0; fillG(x + a, y + b, 3 + rnd() * 4 | 0, 2 + rnd() * 4 | 0, G.GRASS); }
+    for (const [a, b] of [[4, 5], [22, 8], [9, 20], [25, 23]]) tree(x + a, y + b); for (const [a, b] of [[12, 9], [19, 18]]) { wrecks.push({ x: (x + a + .8) * T, y: (y + b + 1) * T, a: rnd() - .5, type: rpick(['sedan', 'van']), col: '#5a4636' }); for (let q = 0; q < 6; q++) solid[idx(x + a + q % 3 - (q % 3 === 2 ? 2 : 0), y + b + (q > 2 ? 1 : 0))] = S.PROP; }
+    fence(x, y, x + 12, y); fence(x + 20, y, x + 29, y); props.push({ k: 'barrel', x: (x + 15.5) * T, y: (y + 14) * T, r: 0, down: 0, a: 0 });
   },
   G(x, y) { fillG(x, y, 30, 30, G.LOT); lot(x + 1, y + 2, 28); lot(x + 1, y + 11, 28); lot(x + 1, y + 20, 28); },
   X(x, y) {

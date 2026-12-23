@@ -527,7 +527,8 @@ function stepRest(dt) {
 
 /* ---------- GPS ---------- */
 let gps = { pts: [], len: 0 }, gpsT = 0, gpsPick = 0; // T cycles through these; the last one is off
-const GPSTO = () => [...marks(), null], gpsGoal = () => { const l = GPSTO(); return l[gpsPick % l.length]; };
+const GPSTO = () => { const l = []; for (const m of marks()) { const k = l.findIndex(q => q.l === m.l); if (k < 0) l.push(m); else if (hyp(m.x - P.x, m.y - P.y) < hyp(l[k].x - P.x, l[k].y - P.y)) l[k] = m; } return [...l, null]; }, // the nearest one of each kind
+  gpsGoal = () => { const l = GPSTO(); return l[gpsPick % l.length]; };
 function onRoad(x, y) { // closest point on the street grid, and the two junctions it sits between
   const u = clamp((x / T - MX - 3) / PITCH, 0, NBX), v = clamp((y / T - MX - 3) / PITCH, 0, NBY), ru = Math.round(u), rv = Math.round(v), w = q => (MX + q * PITCH + 3) * T;
   return Math.abs(u - ru) < Math.abs(v - rv) ? { x: w(ru), y: w(v), n: [[ru, Math.floor(v)], [ru, Math.ceil(v)]] } : { x: w(u), y: w(rv), n: [[Math.floor(u), rv], [Math.ceil(u), rv]] };
