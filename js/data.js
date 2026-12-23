@@ -107,14 +107,16 @@ const TUNES = [
 const PAINTS = ['#c22a20', '#e2772b', '#d9b31e', '#3f8a4a', '#2a7f92', '#27508c', '#6a4a9a', '#d987a8', '#e8e4da', '#8b8d8a', '#17181c'];
 
 // What you steal comes in kinds, and every buyer has favorites. 1 = full price
-const KINDS = { jewel: { name: 'Jewelry', c: '#ffe08a' }, tech: { name: 'Electronics', c: '#8fd0ff' }, art: { name: 'Art and antiques', c: '#e3a8ff' }, hot: { name: 'Contraband', c: '#ff9a7a' }, cash: { name: 'Cash', c: '#9fe08a' } };
-const BUYERS = [ // area = which part of town (0 is The Flats), on = the kinds of block they might stand in
-  { id: 'pawn', name: 'the pawn shop', l: 'Pawn shop', sign: 'SELL BAGS HERE', area: 0, pays: { tech: 1, jewel: .75, art: .6, hot: .5, cash: 1 }, no: 'Pawn shop. Bring bags here to sell' },
-  { id: 'moth', name: 'Moth', l: 'Moth (contraband)', sign: 'CONTRABAND', area: 1, on: 'YwIyC', pays: { hot: 1.3, cash: 1 }, no: 'Moth only buys contraband', shirt: '#3a3f36', hood: true, skin: '#a87050' },
-  { id: 'opal', name: 'Opal', l: 'Opal (jewelry)', sign: 'JEWELRY', area: 2, on: 'DOPcf', pays: { jewel: 1.3, cash: 1 }, no: 'Opal only buys jewelry and gold', shirt: '#7a3b6c', hair: '#d8d3c6', skin: '#c99773' },
-  { id: 'ray', name: 'Radio Ray', l: 'Radio Ray (electronics)', sign: 'ELECTRONICS', area: 3, on: 'DOZEH', pays: { tech: 1.35, cash: 1 }, no: 'Ray only buys electronics', shirt: '#c18a3a', cap: '#2f4d78', skin: '#8d5a3c' },
-  { id: 'finch', name: 'Mr. Finch', l: 'Mr. Finch (art)', sign: 'ART AND ANTIQUES', area: 4, on: 'PlaDH', pays: { art: 1.4, jewel: 1.05, cash: 1 }, no: 'Mr. Finch only buys art, antiques and jewelry', shirt: '#2c3440', hair: '#8c8478', skin: '#e0b48f' },
-  { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER BUYS ANYTHING', area: 5, on: 'PVOD', pays: { tech: 1, jewel: 1, art: 1, hot: 1, cash: 1 }, no: 'The Broker buys anything. Bring him something', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
+const KINDS = { jewel: { name: 'Jewelry', s: 'Jewelry', c: '#ffe08a' }, tech: { name: 'Electronics', s: 'Electronics', c: '#8fd0ff' }, art: { name: 'Art and antiques', s: 'Art', c: '#e3a8ff' }, hot: { name: 'Contraband', s: 'Contraband', c: '#ff9a7a' }, cash: { name: 'Cash and bonds', s: 'Cash', c: '#9fe08a' } };
+// Everybody buys everything. pays = how much of an item's value they give you, in percent, from 50 to 150
+// area = which part of town (0 is The Flats), on = the kinds of block they might stand in
+const BUYERS = [
+  { id: 'pawn', name: 'the pawn shop', l: 'Pawn shop', sign: 'SELL BAGS HERE', area: 0, pays: { tech: 100, jewel: 75, art: 60, hot: 50 }, text: 'Takes anything, but there’s usually somebody who pays more.' },
+  { id: 'moth', name: 'Moth', l: 'Moth (contraband)', sign: 'MOTH', area: 1, on: 'YwIyC', pays: { hot: 150, tech: 80, jewel: 65, art: 50 }, text: 'Pays the most for contraband.', shirt: '#3a3f36', hood: true, skin: '#a87050' },
+  { id: 'opal', name: 'Opal', l: 'Opal (jewelry)', sign: 'OPAL', area: 2, on: 'DOPcf', pays: { jewel: 150, art: 90, tech: 60, hot: 55 }, text: 'Pays the most for jewelry and gold.', shirt: '#7a3b6c', hair: '#d8d3c6', skin: '#c99773' },
+  { id: 'ray', name: 'Radio Ray', l: 'Radio Ray (electronics)', sign: 'RADIO RAY', area: 3, on: 'DOZEH', pays: { tech: 150, hot: 85, jewel: 70, art: 55 }, text: 'Pays the most for electronics.', shirt: '#c18a3a', cap: '#2f4d78', skin: '#8d5a3c' },
+  { id: 'finch', name: 'Mr. Finch', l: 'Mr. Finch (art)', sign: 'MR. FINCH', area: 4, on: 'PlaDH', pays: { art: 150, jewel: 115, tech: 65, hot: 50 }, text: 'Pays the most for art and antiques.', shirt: '#2c3440', hair: '#8c8478', skin: '#e0b48f' },
+  { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER', area: 5, on: 'PVOD', pays: { hot: 130, jewel: 125, art: 125, tech: 120 }, text: 'Good money for everything, in one stop.', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
 ];
 // Gangs hold small spots in the rough areas, with a stash worth taking
 const GANGS = [{ name: 'Dogtooth', c: '#a8352b', l: '#ff8370', boss: 'Fang', prize: 'fang' }, { name: 'Tidewater', c: '#2a8791', l: '#62d6e2', boss: 'Riptide', prize: 'harpoon' }, { name: 'Nine Pins', c: '#7d4fa8', l: '#c39bff', boss: 'The Kingpin', prize: 'pin' }]; // one gang for each of the first three areas

@@ -517,7 +517,7 @@ function actTick(dt) {
 }
 function b_seen(b) { if (split() && b.who && b.who !== P && b.hot && !b.who.dead && heatOf(root(b.who.cs)) > 0) joinCase(P, b.who.cs); b.hot = 1; b.who = P; for (const p of people) if (p.b === b.id && !p.dead && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 function finish(a) {
-  if (a.k === 'fence') { sellBags(a.B); return; } if (a.k === 'heist') { heistDo(a); return; } if (a.k === 'stow') { stowBags(a.c); return; }
+  if (a.k === 'heist') { heistDo(a); return; } if (a.k === 'stow') { stowBags(a.c); return; }
   if (a.k === 'bag') { if (st.bags.length < BAGS) { st.bags.push(a.o.bag); a.o.t = -1; NET.ev('px', a.o.id); if (handsFull() && isLong(G0())) P.gun = 'fists'; snd.play('click'); hooks.changed(); } return; }
   if (a.k === 'chop') { const v = chopVal(), c = P.car; exitCar(true); cars.splice(cars.indexOf(c), 1); st.cash += v; hooks.toast('+$' + v + ' for the car'); snd.play('cash'); hooks.changed(); return; }
 }

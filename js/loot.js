@@ -17,22 +17,33 @@ const pieceFor = (o, b) => pick((PLACELOOT[b.plan] || {})[o.t] || ANYLOOT[o.t]);
 
 /* ---------- buyers ---------- */
 const buyerAt = () => world.buyers.find(b => hyp(P.x - b.x, P.y - b.y) < 70);
-const takes = (B, i) => i.h ? 0 : B.pays[kindOf(i)] || 0; // things from Gerald's job only go through Gerald
-const offer = (B, b) => b.items.reduce((s, i) => s + i.v * takes(B, i), 0);
-function sellAct(B) {
-  const l = sellable(), sum = Math.round(l.reduce((s, b) => s + offer(B, b), 0)), job = l.some(b => b.items.some(i => i.h));
-  if (!sum) return { k: 'fence', x: P.x, y: P.y, label: job ? 'That’s from the job. Bring it to Gerald' : l.length ? B.no : B.no, hold: 0 };
-  return { k: 'fence', B, x: P.x, y: P.y, label: hunted() ? 'Lose the cops first' : 'Sell to ' + B.name + ' for $' + sum.toLocaleString('en-US'), hold: hunted() ? 0 : .8 };
+const rate = (B, k) => k === 'cash' ? 100 : B.pays[k] || 50; // percent
+const takes = (B, i) => i.h ? 0 : rate(B, kindOf(i)) / 100; // things from Gerald's job only go through Gerald
+const offer = (B, b, k) => b.items.reduce((s, i) => s + (!k || kindOf(i) === k ? i.v * takes(B, i) : 0), 0), offers = (B, k) => Math.round(sellable().reduce((s, b) => s + offer(B, b, k), 0)), piecesOf = k => sellable().reduce((n, b) => n + b.items.filter(i => !i.h && (!k || kindOf(i) === k)).length, 0);
+function sellAct(B) { // opens a list of what they pay for each type
+  const sum = offers(B); if (hunted()) return { k: 'no', x: P.x, y: P.y, label: 'Lose the cops first', hold: 0 };
+  return { k: 'shop', b: { shop: 'sell:' + B.id }, x: P.x, y: P.y, label: sum ? 'Sell to ' + B.name + ', $' + sum.toLocaleString('en-US') : 'See what ' + B.name + ' pays', hold: 0 };
 }
 const strip = (l, ok) => { for (let i = l.length; i--;) { const left = l[i].items.filter(q => !ok(q)); if (left.length === l[i].items.length) continue; if (left.length) l[i] = { items: left, id: Math.floor(R() * 2 ** 48).toString(36) }; else l.splice(i, 1); } }; // take matching things out of the bags, keep the rest
-function sellBags(B) {
-  if (!B) return; const l = sellable(), sum = Math.round(l.reduce((s, b) => s + offer(B, b), 0)), had = l.reduce((n, b) => n + b.items.length, 0); if (!sum) return; const ok = i => takes(B, i) > 0; strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
-  const kept = sellable().reduce((n, b) => n + b.items.length, 0); st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe.'); }
-  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US') + (kept && kept < had ? '. Kept what ' + B.name + ' doesn’t want' : '')); hooks.changed(); save();
+function sellBags(B, k) { // k = just one type, or leave it out to sell everything
+  const sum = B ? offers(B, k) : 0; if (!sum) return 0; if (hunted()) { hooks.toast('Lose the cops first'); return 0; } const ok = i => takes(B, i) > 0 && (!k || kindOf(i) === k); strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
+  st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe.'); }
+  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); return sum;
 }
-const favorite = k => BUYERS.filter(b => b.pays[k] > 1.01).sort((a, b) => b.pays[k] - a.pays[k])[0];
+const padShift = b => { // slide the painted sign sideways if a building is in the way
+  if (b.ox === undefined) { let m = 1e9; for (const o of [0, 10, -10, 20, -20, 30, -30, 40, -40]) { let n = 0; for (let y = -22; y <= 38; y += 10) for (let x = -92; x <= 92; x += 8) if (bAt(b.x + o + x, b.y + y)) n++; if (n < m) { m = n; b.ox = o; } } } return b.ox; };
+const rateCol = n => n >= 125 ? '#9fe08a' : n >= 100 ? '#e6efc8' : n >= 75 ? '#e8c14f' : '#ff9684', kindsBy = B => Object.keys(B.pays).sort((a, b) => B.pays[b] - B.pays[a]), whereIs = B => (B.area === 5 ? '' : 'in ') + AREANAME[B.area];
+function sellRows(B, line, btn, head) { // the list you get when you talk to a buyer
+  const chip = k => `<em class="pc" style="color:${rateCol(rate(B, k))}">${rate(B, k)}%</em>`, all = offers(B), n = piecesOf(), row = k => {
+    const c = piecesOf(k), best = world.buyers.filter(q => q !== B && q.area <= openTier() && rate(q, k) > rate(B, k)).sort((a, b) => rate(b, k) - rate(a, k))[0];
+    line(KINDS[k].name, c ? plural(c, 'piece') + '.' + (best && k !== 'cash' ? ' ' + best.name[0].toUpperCase() + best.name.slice(1) + ' ' + whereIs(best) + ' pays ' + rate(best, k) + '%.' : '') : 'None on you.', chip(k) + btn('sl:' + k, c ? usd(offers(B, k)) : 'Sell', !c)); };
+  if (n) line('Sell everything', plural(n, 'piece') + ' from your bags' + (nearCars().length ? ' and the trunk' : '') + '.', btn('sl:all', usd(all)));
+  head('What ' + B.name + ' pays'); for (const k of kindsBy(B)) row(k); if (piecesOf('cash')) row('cash');
+  if (sellable().some(b => b.items.some(i => i.h))) line('From the jewelry store', 'This is for Gerald. Bring it to him.', '', { dim: 1 });
+}
+const favorite = k => k === 'cash' ? null : [...BUYERS].sort((a, b) => b.pays[k] - a.pays[k])[0];
 function kindTip(i) { // the first time you pick up each kind, hear who wants it
-  const k = kindOf(i), B = favorite(k); if (!B || st.tips['k' + k]) return; st.tips['k' + k] = 1; const open = B.area <= openTier(); hooks.tip(KINDS[k].name + '. ' + (B.name[0].toUpperCase() + B.name.slice(1)) + (B.area === 5 ? ' ' : ' in ') + AREANAME[B.area] + ' pays the most for it' + (open ? '.' : ', once you can get there.'));
+  const k = kindOf(i), B = favorite(k); if (!B || st.tips['k' + k]) return; st.tips['k' + k] = 1; const open = B.area <= openTier(); hooks.tip(KINDS[k].name + '. ' + (B.name[0].toUpperCase() + B.name.slice(1)) + (B.area === 5 ? ' ' : ' in ') + AREANAME[B.area] + ' pays the most for it, ' + rate(B, k) + '%' + (open ? '.' : ', once you can get there.'));
 }
 const AREANAME = ['The Flats', 'Northside Yards', 'Southgate', 'the Lower East', 'Founders Hill or Eastbank', 'Downtown'];
 function buyersTick() { // they stand next to their spot. Every device draws its own

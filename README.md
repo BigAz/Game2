@@ -64,18 +64,18 @@ Loot goes into bags you carry, two at most. Put them in a car trunk, then sell t
 Hold G to throw a bag. It clears fences and counters, bounces off walls, and can land right in an open trunk.
 
 ## Who buys what
-The pawn shop takes everything, but the right buyer pays more.
+Every buyer takes everything, but each one pays a different percent of what it's worth. Walk up and press E to see the list, then sell one type or all of it. The numbers are also painted on the ground at each spot.
 
-| Buyer | Where | Wants |
-|---|---|---|
-| Pawn shop | The Flats | Electronics, and anything else for less |
-| Moth | Northside Yards | Contraband |
-| Opal | Southgate | Jewelry |
-| Radio Ray | Lower East | Electronics |
-| Mr. Finch | Founders Hill | Art and antiques, some jewelry |
-| The Broker | Downtown | Anything, full price |
+| Buyer | Where | Electronics | Jewelry | Art | Contraband |
+|---|---|---|---|---|---|
+| Pawn shop | The Flats | 100% | 75% | 60% | 50% |
+| Moth | Northside Yards | 80% | 65% | 50% | **150%** |
+| Opal | Southgate | 60% | **150%** | 90% | 55% |
+| Radio Ray | Lower East | **150%** | 70% | 55% | 85% |
+| Mr. Finch | Founders Hill | 65% | 115% | **150%** | 50% |
+| The Broker | Downtown | 120% | 125% | 125% | 130% |
 
-The home menu has the same list, and the GPS can point to each one.
+Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
 
 ## The safe
 Going down costs half the cash you're carrying, so use it. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
