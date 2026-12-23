@@ -28,7 +28,7 @@ function sellAct(B) { // opens a list of what they pay for each type
 const strip = (l, ok) => { for (let i = l.length; i--;) { const left = l[i].items.filter(q => !ok(q)); if (left.length === l[i].items.length) continue; if (left.length) l[i] = { items: left, id: Math.floor(R() * 2 ** 48).toString(36) }; else l.splice(i, 1); } }; // take matching things out of the bags, keep the rest
 function sellBags(B, k) { // k = just one type, or leave it out to sell everything
   const sum = B ? offers(B, k) : 0; if (!sum) return 0; if (hunted()) { hooks.toast('Lose the cops first'); return 0; } const ok = i => takes(B, i) > 0 && (!k || kindOf(i) === k); strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
-  st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe.'); }
+  st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe. It’s also where the money for your next home has to be.'); }
   snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); return sum;
 }
 const padShift = b => { // slide the painted sign sideways if a building is in the way

@@ -10,7 +10,8 @@ Three save files, plus one online game you share with a friend, all kept in your
 1. One person picks **Play with a friend**, then **Host a game**, and gets a 4-letter room code.
 2. The other person picks **Play with a friend**, then **Join a game**, and types the code. There's no save file to pick.
 
-- Online play is one save for the two of you, separate from the single player files. You share the money, the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own.
+- Online play is one save for the two of you, separate from the single player files. You share the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own, and so is your pocket cash.
+- Whatever either of you puts in the safe belongs to both of you, and either of you can take it out. That's how you save up for a home together.
 - You can own several cars, but only one is out at a time.
 - Both devices keep a copy of the online save, so either of you can host next time.
 - Each player has their own wanted level. You only share it if you were in on the crime: next to each other, in the building being robbed, or seen in the same car. Going down clears yours.
@@ -22,7 +23,7 @@ Three save files, plus one online game you share with a friend, all kept in your
 Online play uses [PeerJS](https://peerjs.com) (MIT license, in `js/peerjs-LICENSE.txt`). If you change the game, raise `BUILD` in `js/net.js` so old and new versions don't mix.
 
 ## Chapters
-The game is split into chapters, and buying a home starts the next one.
+The game is split into chapters, and buying a home starts the next one. Homes are paid for with the money in your safe, not the cash in your pocket.
 
 | Chapter | Home | Price | Opens | Heist |
 |---|---|---|---|---|
@@ -82,7 +83,7 @@ Every buyer takes everything, but each one pays a different percent of what it's
 Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
 
 ## The safe
-Going down costs half the cash you're carrying, so use it. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
+Going down costs half the cash you're carrying, so use it. It's also where the money for your next home has to be. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
 
 ## Gerald and the crew
 Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.

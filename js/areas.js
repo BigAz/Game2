@@ -34,7 +34,7 @@ function gateTick(dt) { // bump into a barrier and it tells you what opens it
 /* ---------- homes ---------- */
 const homeNow = () => world.homes[st.hm], nextHome = () => HOMES[st.hm + 1];
 function buyHome() {
-  const h = nextHome(); if (!h || !payHome(h.price)) return false;
+  const h = nextHome(); if (!h || st.stash.cash < h.price) return false; st.stash.cash -= h.price; // homes are paid for out of the safe
   st.hm++; applyGates(); snd.play('win'); gpsPick = st.met ? 1 : 2; gpsT = 0; save();
   louNews('home'); hooks.opened(h, st.hm === HOMES.length - 1); hooks.changed(); return true;
 }

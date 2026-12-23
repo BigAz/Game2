@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 22; // both players need the same version of the game
+const BUILD = 23; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -42,16 +42,18 @@ const NET = {
   },
   link(c) { // two lines on one connection: a fast one that never waits for lost messages, and a sure one for things that must arrive
     this.conn = c; c.on('open', () => {
-      if (this.conn !== c) return; const pc = c.peerConnection; this.fast = pc.createDataChannel('fast', { negotiated: true, id: 201, ordered: false, maxRetransmits: 0 }); this.sure = pc.createDataChannel('sure', { negotiated: true, id: 202 });
+      if (this.conn !== c) return; const pc = c.peerConnection; this.fast = pc.createDataChannel('fast', { negotiated: true, id: 201, ordered: false, maxRetransmits: 0 }); const sure = this.sure = pc.createDataChannel('sure', { negotiated: true, id: 202 }); this.held = []; sure.addEventListener('open', () => { if (this.sure !== sure) return; const l = this.held; this.held = []; for (const m of l) this.put(sure, m); });
       this.fast.onmessage = e => this.later(() => { if (this.conn === c) this.onFast(JSON.parse(e.data)); }); this.sure.onmessage = e => this.later(() => { if (this.conn === c) this.onSure(JSON.parse(e.data)); });
-      if (this.role === 'guest') { const hi = () => this.sayHi(readSlot('online')); if (this.sure.readyState === 'open') hi(); else this.sure.onopen = hi; } // the friend says hi first, then the host sends the shared save this.rxAt = now();
+      if (this.role === 'guest') { const hi = () => this.sayHi(readSlot('online')); if (this.sure.readyState === 'open') hi(); else this.sure.onopen = hi; } // the friend says hi first, then the host sends the shared save
+      this.rxAt = now();
       pc.addEventListener('connectionstatechange', () => { if (this.conn === c && pc.connectionState === 'failed') this.gone('lost'); });
     });
     c.on('data', d => { if (d && d.full) this.fail('That game already has two players.'); }); c.on('close', () => { if (this.conn === c) this.gone('lost'); }); c.on('error', () => { });
   },
   sayHi(sv) { this.put(this.sure, { hi: { v: BUILD, name: this.name() || (this.role === 'host' ? 'Player 1' : 'Player 2'), sv } }); },
   later(f) { if (this.lag) setTimeout(f, this.lag); else f(); }, // lag is only for testing
-  put(ch, m) { try { if (ch && ch.readyState === 'open' && !(ch === this.fast && ch.bufferedAmount > 90000)) ch.send(JSON.stringify(m)); } catch (e) { } },
+  put(ch, m) { if (ch && ch === this.sure && ch.readyState === 'connecting') { this.held.push(m); return; } try { if (ch && // a message can come in before our own side says it's open, so the answer waits a moment
+    ch.readyState === 'open' && !(ch === this.fast && ch.bufferedAmount > 90000)) ch.send(JSON.stringify(m)); } catch (e) { } },
   fail(msg) { this.end(true); this.state = 'error'; this.err = msg; hooks.net(); },
 
   /* ---------- starting and stopping ---------- */
@@ -140,7 +142,7 @@ const NET = {
     cars = cars.filter(c => { if (!c.own || this.snapN - (c.sn || this.snapN) < 32) return true; if (ME.car === c) { exitCar(true); ME.car = null; ME.pass = 0; } return false; });
   },
   onFx(l) { this.rx = true; try { for (const f of l) { if (f[0] === 's') SFX(f[1], f[2], f[3]); else if (f[0] === 'p') PARTS(f[1], f[2], f[3], f[4]); else if (f[0] === 'd') DECAL(f[1]); } } finally { this.rx = false; } },
-  onSure(m) { this.rxAt = now(); if (m.hi) this.hello(m.hi); else if (m.go) this.welcome(m.go); else if (m.city) this.arrive(m.city); else if (m.bye) this.gone('bye'); else if (m.l && this.live) for (const e of m.l) if (this.live) { if (e[0] === '@') this.onAsk(e[1], ...e.slice(2)); else { this.rx = true; try { this.onEv(e); } finally { this.rx = false; } } } },
+  onSure(m) { this.rxAt = now(); if (m.hi) this.hello(m.hi); else if (m.go) this.welcome(m.go); else if (m.city) this.arrive(m.city); else if (m.bye) this.gone('bye'); else if (m.l && this.live) for (const e of m.l) if (this.live) try { if (e[0] === '@') this.onAsk(e[1], ...e.slice(2)); else { this.rx = true; try { this.onEv(e); } finally { this.rx = false; } } } catch (er) { console.error(er); } }, // one bad message shouldn't take the rest down with it
   onEv(e) {
     const [k, a, b, c, d, f, g, h, i] = e;
     switch (k) {
