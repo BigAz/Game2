@@ -307,7 +307,7 @@ function copCarAI(c, dt) {
     c.stuck = v < 18 && !(g.want < 30) ? (c.stuck || 0) + dt : 0; if (c.stuck > .9) { c.rev = .8; c.stuck = 0; } }
   if (level() >= 2 && clear && D < 230) { c.cool = (c.cool || 1) - dt; if (c.cool < 0) { c.cool = .55 + R() * .5; const a = Math.atan2(P.y - c.y, P.x - c.x) + (R() - .5) * .22; shoot({ x: c.x, y: c.y, car: c }, a, 0, 7, 1); snd.play('pistol', c.x, c.y); } }
 }
-const GAP = [0, 190, 170, 150, 140, 130]; // how far back police cars hang at each heat level
+const GAP = [0, 94, 88, 84, 80, 78]; // how far back police cars hang at each heat level, middle of car to middle of car (a car is 45 long)
 let rammer = null, ramT = 6; // at heat 3 and up, one car at a time may try a bump, then it backs off
 function ramTick(dt) {
   if (rammer && ((rammer.ramFor -= dt) < 0 || !cars.includes(rammer) || rammer.boom)) { rammer = null; ramT = 9 - level() + R() * 4; }
@@ -317,9 +317,9 @@ function ramTick(dt) {
 function tail(c, D) { // where to point the car, and how fast to go, to follow without sitting on your bumper
   const v = P.car, sp = hyp(v.vx, v.vy), ca = Math.cos(v.a), sa = Math.sin(v.a), rx = c.x - v.x, ry = c.y - v.y, ahead = rx * ca + ry * sa;
   if (c === rammer) { const side = Math.sign(-rx * sa + ry * ca) || 1; return { x: v.x - ca * 12 - sa * side * 5 + v.vx * .2, y: v.y - sa * 12 + ca * side * 5 + v.vy * .2, want: sp + 95 }; }
-  const pack = cars.filter(q => q.ai === 'cop' && q.crew && !q.block && q !== rammer).sort((a, b) => a.id - b.id), n = Math.max(0, pack.indexOf(c)), gap = GAP[level()] + (n >> 1) * 85, lane = (n % 2 ? 1 : -1) * (pack.length > 1 ? 24 : 0);
+  const pack = cars.filter(q => q.ai === 'cop' && q.crew && !q.block && q !== rammer).sort((a, b) => a.id - b.id), n = Math.max(0, pack.indexOf(c)), gap = GAP[level()] + Math.sin(time * .8 + c.id * 40) * 8 + sp * .04 + (n % 2) * 14 + (n >> 1) * 66, lane = (n % 2 ? 1 : -1) * (pack.length > 1 ? 23 : 0), slowing = Math.max(0, (v.spWas || 0) - sp); // the gap drifts a little so it feels like a person driving
   if (ahead > 20) return { x: v.x + ca * 60 - sa * 70 * (Math.sign(-rx * sa + ry * ca) || 1), y: v.y + sa * 60 + ca * 70 * (Math.sign(-rx * sa + ry * ca) || 1), want: 90 }; // in front of you: swing wide and fall in behind
-  const t = clamp(D / 420, .1, .7); let want = sp + (D - gap) * 1.3; for (const q of cars) if (q !== c && q.cop) { const f = (q.x - c.x) * Math.cos(c.a) + (q.y - c.y) * Math.sin(c.a), l = Math.abs(-(q.x - c.x) * Math.sin(c.a) + (q.y - c.y) * Math.cos(c.a)); if (f > 0 && f < 75 && l < 20) want = Math.min(want, hyp(q.vx, q.vy) - 20); } // don't rear-end each other
+  const t = clamp(D / 420, .1, .7); let want = sp + (D - gap) * (D < gap ? 2.4 : 1.5) - slowing * 1.2; for (const q of cars) if (q !== c && q.cop) { const f = (q.x - c.x) * Math.cos(c.a) + (q.y - c.y) * Math.sin(c.a), l = Math.abs(-(q.x - c.x) * Math.sin(c.a) + (q.y - c.y) * Math.cos(c.a)); if (f > 0 && f < 75 && l < 20) want = Math.min(want, hyp(q.vx, q.vy) - 20); } // don't rear-end each other
   return { x: v.x + v.vx * t - sa * lane, y: v.y + v.vy * t + ca * lane, want: Math.max(0, want) };
 }
 function carsTick(dt) {
@@ -501,6 +501,7 @@ function step(dt) {
   stepRest(dt);
 }
 function stepRest(dt) {
+  if (P.car) { const k = P.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
   if (!P.dead) { playerTick(dt); gateTick(dt); actTick(dt); if (mode !== 'play') return; } buildingsTick(dt); doorsTick(dt); peopleTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt);
   // heat only drops while nobody can see you
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.8) { lk.x = lost.x = P.x; lk.y = lost.y = P.y; } // they saw which way you turned
