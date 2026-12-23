@@ -1,17 +1,17 @@
 // REDLINE - smash and grab. Tap F to break it open, then keep tapping F to grab what's inside.
 'use strict';
 const KICKS = 6, PRY = 2; // taps to get through a locked door, without and with the crowbar
-const PIECES = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'wallet'], m: ['boxed phone', 'sealed box'] };
+const PIECES = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'wallet'], m: ['boxed phone', 'sealed box'], X: ['stack of bills', 'gold bar'], atm: ['stack of bills'] };
 const floats = []; // little price tags that pop up
 const floatText = (x, y, s, c) => { floats.push({ x: x + (R() - .5) * 14, y: y - 6, s, c: c || '#dfe6c4', t: 0 }); if (floats.length > 14) floats.shift(); };
 const hitsFor = (L, k) => k === 'door' ? st.tools.crowbar ? PRY : KICKS : st.tools.crowbar ? Math.ceil((L.smash || 0) / 2) : L.smash || 0;
-const XL = { smash: 3, pull: 5 }; // the big score on a mission
+
 
 function smashInfo(a) { // what the next tap does, and how far along you are
   if (a.k === 'door') return { phase: 'smash', n: hitsFor(null, 'door'), done: a.o.sm || 0, label: st.tools.crowbar ? 'Pry it open' : 'Kick it in' };
-  const o = a.o, L = a.key ? XL : a.L, h = hitsFor(L); if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
+  const o = a.o, L = a.L, h = hitsFor(L); if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
   if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'Smash it open' };
-  if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: a.key ? 'Grab ' + M.j.grab : 'Grab the ' + L.name };
+  if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + L.name };
   return { phase: 'grab', n: L.grabs, done: o.gr || 0, label: 'Grab it all' };
 }
 let tapT = 0;
@@ -22,21 +22,20 @@ function smashTap() { // one press of F
     if (o.sm >= i.n) { o.sm = 0; o.lock = 0; const b = buildings[o.b]; b.trespass = 1; snd.play('crash'); if (!b.home) for (const p of people) if (p.b === b.id && p.sees) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
     return true;
   }
-  const b = a.b; if (!o.touched) { o.touched = 1; b_seen(b); if (!st.tips.smash) { st.tips.smash = 1; hooks.nines('Smash it with F, then keep tapping F till it’s empty.'); } }
+  const b = a.b; if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) crime(10); if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
   if (i.phase === 'crack') { b.hot = 1; mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
   o.shake = time + .14;
   if (i.phase === 'smash') {
     o.sm = i.done + 1; P.swing = 1; cam.shake = Math.max(cam.shake, 2.5); noise(P.x, P.y, 130); const glass = o.t === 'C', last = o.sm >= i.n; snd.play(glass && last ? 'glass' : 'thud'); part(o.x, o.y, last ? 10 : 4, { v: 75, c: glass ? '#bfe0e4' : '#b08a5a', r: 1.4, life: .4, k: 1 });
-    if (last) { o.cracked = 1; if (o.t === 'R') snd.play('cash'); } return true;
+    if (last) { o.cracked = 1; if (o.t === 'R' || o.tile) snd.play('cash'); if (o.t === 'atm') { crime(14); hooks.toast('The ATM called it in.'); } } return true;
   }
   P.swing = .7;
   if (i.phase === 'pull') {
     o.gr = i.done + 1; snd.play('click'); if (o.gr < i.n) return true;
-    if (a.key) { gotScore(o, b); return true; } const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; snd.play('cash'); hooks.changed(); return true;
+    const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; snd.play('cash'); hooks.changed(); return true;
   }
   if (!o.val) o.val = lootValue(o, b, a.L); const v = Math.max(1, Math.round(o.val / i.n * (.7 + R() * .6)));
-  if (!addLoot({ n: pick(PIECES[o.t]), v, w: a.L.w / i.n })) return true;
-  o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; snd.play('cash'); } hooks.changed(); return true;
+  if (a.L.pocket) st.cash += v; else if (!addLoot({ n: pick(PIECES[o.t]), v, w: a.L.w / i.n })) return true;
+  o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; o.back = time + 240; snd.play('cash'); } hooks.changed(); return true;
 }
-function lootValue(o, b, L) { const m = 1 + (b.tier - 1) * .55; return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }
-function gotScore(o, b) { o.got = true; st.key = b.job; setLimit(); const s = 'Got ' + M.j.grab + '. '; snd.play('cash'); floatText(o.x, o.y, 'Got it', '#ff8a78'); if (!b.alarm) alarm(b, s + 'Silent alarm tripped. Go.'); else hooks.toast(s + 'Get back to the garage.'); hooks.changed(); }
+function lootValue(o, b, L) { const m = WORTH[(o.tier || b.tier) - 1]; return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : L.val * (.8 + R() * .4)) * m); }

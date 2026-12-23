@@ -1,10 +1,22 @@
 # Redline
 
-A gritty top-down open-world crime game that runs in the browser. You just got out of county. Your homeboy Tino didn't. Rob your way up until somebody tells you where they put him.
+A gritty top-down open-world crime sandbox that runs in the browser. You just got out of prison with a pistol, a junk car and a crummy garage. Rob small, sell it at the pawn shop, move up, and work your way to the inner city, where your homeboy Tino is locked up.
 
 **Play it here:** https://bigaz.github.io/Game2/
 
-Chapter one: three store robberies, an open city, cars, police, shops, a GPS and breakable scenery. Three save files, kept in your browser.
+Three save files, kept in your browser.
+
+## Moving up
+| Home | Price | Opens |
+|---|---|---|
+| Crummy garage | free | The Flats |
+| Trailer in the Yards | $3,500 | Northside Yards |
+| Southgate apartment | $12,000 | Southgate |
+| Lower East rowhouse | $35,000 | Lower East, Sundown Beach |
+| Hill house | $90,000 | Founders Hill, Eastbank |
+| Inner city condo | $250,000 | Downtown |
+
+There are 12 cars to buy, from a hatchback to a hypercar, 11 guns, and a black market on the docks with heist supplies. The heists themselves aren't in yet.
 
 ## Controls
 | Key | What it does |
@@ -14,7 +26,7 @@ Chapter one: three store robberies, an open city, cars, police, shops, a GPS and
 | Click or Space | Shoot or hit |
 | Tap F | Smash things open, then keep tapping to grab the loot |
 | F at a car | Get in or out |
-| E | Talk, use, sell, stow bags |
+| E | Use, buy, sell, stow bags |
 | Shift | Run |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch guns |
@@ -24,7 +36,7 @@ Chapter one: three store robberies, an open city, cars, police, shops, a GPS and
 | M or Esc | Map and pause |
 
 ## Bags
-Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them to Marlo at the scrapyard. If you go down holding a bag, it's gone.
+Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them at the pawn shop. If you go down holding a bag, it's gone.
 
 ## Tweaking it
-The dialogue, jobs, payouts, guns and shop prices are in `js/story.js`. The recorded voice lines are in `voice/`. If you reword a radio or story line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, prices and the radio lines are all in `js/data.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
