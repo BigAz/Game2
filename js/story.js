@@ -11,7 +11,8 @@ const INTRO = [
 // Each job: where it is, what you grab, what it pays, and what gets said.
 const JOBS = [
   {
-    meet: { block: [3, 0], at: [15.5, 27], name: 'Founders Park' }, // where Nines waits: city block, then tiles inside it
+    meet: { block: [6, 1], at: [15.5, 27], name: 'Founders Park' }, // where Nines waits: city block, then tiles inside it
+    lookout: 'One clerk, nobody else. In and out.', // what Nines says when you get there
     id: 'pawn', title: 'Second Chance', place: 'Second Chance Pawn', grab: 'Tino’s chain', hold: 1.6, pay: 600,
     brief: 'Tino’s mom sold his chain to the pawn shop to pay the lawyer. Go get it back. Clean out the register while you’re in there.',
     tip: 'Aim your gun at the clerk and he’ll put his hands up.',
@@ -19,7 +20,8 @@ const JOBS = [
     radio: 'Somebody hit Second Chance Pawn tonight. Owner says they took one chain and walked past the gold ones. That ain’t greed, folks. That’s personal.',
   },
   {
-    meet: { block: [4, 3], at: [15, 8.5], name: 'the parking lot on Ninth' },
+    meet: { block: [5, 6], at: [15, 28], name: 'the parking lot in Lower East' },
+    lookout: 'Clerk’s up front. Lockbox is in the back.',
     id: 'mart', title: 'Zippy Mart', place: 'Zippy Mart', grab: 'the lockbox', hold: 2.2, pay: 1100,
     brief: 'My guy at the courthouse wants a thousand to run that number. Zippy Mart keeps a lockbox in the back room. Two registers up front too.',
     tip: 'The back room is locked. Kick the door in, or buy a crowbar at Hank’s to do it fast.',
@@ -27,7 +29,8 @@ const JOBS = [
     radio: 'Zippy Mart’s on the news again. The clerk told police they were very polite about it. Lock your back doors, people. And your front ones.',
   },
   {
-    meet: { block: [6, 4], at: [15.5, 15], name: 'the warehouses' },
+    meet: { block: [3, 0], at: [15, 28], name: 'the docks' },
+    lookout: 'Guard’s by the counter, and he’s armed.',
     id: 'liquor', title: 'Lucky Liquor', place: 'Lucky Liquor', grab: 'Sal’s ledger', hold: 2.6, pay: 2200,
     brief: 'Sal moves people for the state, off the books. He writes it all in a ledger in his office. He’s got muscle on the floor, so don’t walk in broke. Buy something first.',
     tip: 'Look through the windows first and see where the guard is standing.',
@@ -66,14 +69,13 @@ const RADIO_HOT = [
 // turn = how fast the gun swings toward your mouse (radians per second). Lower is heavier.
 const GUNS = [
   { id: 'fists', name: 'Fists', melee: 1, dmg: 26, rate: .42, turn: 7 },
-  { id: 'pistol', name: 'Pistol', dmg: 24, rate: .2, mag: 12, spread: .03, turn: 4.4, reload: 1.1, kick: 2, car: 1, price: 300, ammo: 24, ammoCost: 30 },
+  { id: 'pistol', name: 'Pistol', dmg: 24, rate: .2, mag: 12, spread: .03, turn: 4.4, reload: 1.1, kick: 2, car: 1, hand: 1, price: 300, ammo: 24, ammoCost: 30 },
+  { id: 'revolver', name: 'Revolver', dmg: 58, rate: .55, mag: 6, spread: .015, turn: 3.7, reload: 1.7, kick: 6, car: 1, hand: 1, price: 900, ammo: 18, ammoCost: 45 },
   { id: 'smg', name: 'SMG', dmg: 15, rate: .075, mag: 30, spread: .085, turn: 3.5, reload: 1.5, kick: 1.6, auto: 1, car: 1, price: 1200, ammo: 60, ammoCost: 60 },
   { id: 'shotgun', name: 'Shotgun', dmg: 13, pellets: 7, rate: .8, mag: 6, spread: .17, turn: 2.6, reload: 1.9, kick: 7, price: 1800, ammo: 12, ammoCost: 50 },
   { id: 'rifle', name: 'Rifle', dmg: 34, rate: .11, mag: 30, spread: .035, turn: 2, reload: 1.9, kick: 3, auto: 1, price: 4500, ammo: 60, ammoCost: 120 },
 ];
 const TOOLS = [
   { id: 'crowbar', name: 'Crowbar', price: 150, text: 'Opens locked doors in under a second and hits harder than fists.' },
-  { id: 'bag2', name: 'Gym bag', price: 500, text: 'Carry 10 instead of 5.', bag: 10 },
-  { id: 'bag3', name: 'Duffel bag', price: 2200, text: 'Carry 18.', bag: 18, after: 'bag2' },
   { id: 'gloves', name: 'Safecracker’s gloves', price: 900, text: 'Makes the red zone on a safe dial a lot wider.' },
 ];

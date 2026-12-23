@@ -1,17 +1,18 @@
 // REDLINE - the world: tiles, buildings, rooms, windows, doors.
 'use strict';
 const T = 16;                      // tile size in world pixels
-const MW = 314, MH = 274;          // map size in tiles
-const MX = 14, PITCH = 40, NBX = 7, NBY = 6;
+const MW = 474, MH = 394;          // map size in tiles
+const MX = 14, PITCH = 40, NBX = 11, NBY = 9;
 
 // ground kinds
 const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16 };
 // what stands on a tile
 const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TREE: 7, VAULT: 8, FENCE: 9, ROCK: 10 };
 
-const ground = new Uint8Array(MW * MH), solid = new Uint8Array(MW * MH), furn = new Uint8Array(MW * MH), bmap = new Uint8Array(MW * MH);
+const ground = new Uint8Array(MW * MH), solid = new Uint8Array(MW * MH), furn = new Uint8Array(MW * MH), bmap = new Uint16Array(MW * MH);
 const treeAt = new Map(), props = []; // props: hydrants, bins, mailboxes, benches
 const doorAt = new Map(), glassAt = new Map();
+const wrecks = [], canopies = [], courts = []; // junked cars, gas station roofs, basketball courts
 const buildings = [null], objects = [], doors = [], lasers = [], trees = [], lamps = [], parkSpots = [];
 const idx = (x, y) => y * MW + x;
 const inMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -249,6 +250,42 @@ const PLANS = {
     '#..p....................p..#',
     '#..........................#',
     '####WWWWWWW##LL##WWWWWWW####'],
+  trailer: [
+    '##WW###WW#####',
+    '#bb..#.....k.#',
+    '#bb..D...t.k.W',
+    '#..j.D.T.....W',
+    '#....#.....l.#',
+    '#....#.h.....#',
+    '##WW####DD####'],
+  motel: [
+    '##############################',
+    '#m.S.#bb..T#bb..T#bb..T#bb..T#',
+    '#....#bb...#bb...#bb...#bb...#',
+    '#....D.....#.....#.....#.....#',
+    '#.N..D.....#...h.#.....#..h..#',
+    '#cRcc#j....#j....#j....#j....#',
+    '#....#.....#.....#.....#.....#',
+    '#....#.....#.....#.....#.....#',
+    '#WDD##WLL###WLL###WLL###WLL###'],
+  club: [
+    '##########################',
+    '#S.m#.....#ss.ss.ss.ss...#',
+    '#...#.....#.....N........#',
+    '#.d.L..G..#.ccRcccccRcc..#',
+    '#.l.L.....D..............#',
+    '#...#.....D..............#',
+    '######DD###......oo..oo..#',
+    '#......................t.#',
+    '#.oo....q...q........oo..#',
+    '#.tt......q....q.........#',
+    '#.oo.................oo..#',
+    '#........q...q.........t.#',
+    '#.oo.................oo..#',
+    '#.tt.....................#',
+    '#.oo..........G..........#',
+    '#........................#',
+    '##WWWW#####DDDD#####WWWW##'],
   liquor: [
     '####################',
     '#m.m.m#..l..#..T...#',
@@ -267,7 +304,7 @@ const PLANS = {
     '###WWWW###DD##WWW###'],
 };
 
-const FLOORS = { houseA: G.WOOD, houseB: G.WOOD, houseC: G.WOOD, pawn: G.WOOD, mart: G.TILE, shop: G.TILE, ammo: G.CONC, hardware: G.CONC, safehouse: G.WOOD, office: G.BLUE, mansion: G.RED, jewelry: G.MARBLE, bank: G.MARBLE, museum: G.MARBLE, liquor: G.WOOD };
+const FLOORS = { houseA: G.WOOD, houseB: G.WOOD, houseC: G.WOOD, pawn: G.WOOD, mart: G.TILE, shop: G.TILE, ammo: G.CONC, hardware: G.CONC, safehouse: G.WOOD, office: G.BLUE, mansion: G.RED, jewelry: G.MARBLE, bank: G.MARBLE, museum: G.MARBLE, liquor: G.WOOD, trailer: G.WOOD, motel: G.BLUE, club: G.CONC };
 
 // what each lootable thing is worth, multiplied by the building's tier
 const LOOT = {
@@ -285,7 +322,7 @@ function stamp(plan, ox, oy, o) {
   let rows = PLANS[plan];
   if (o.flip) rows = rows.slice().reverse();
   const h = rows.length, w = rows[0].length, id = buildings.length;
-  const b = { id, plan, flip: !!o.flip, x: ox, y: oy, w, h, name: o.name || '', roof: o.roof || '#7a4a44', sign: o.sign, job: o.job, tier: o.tier || 1, open: !!o.open, home: !!o.home, spawns: [], live: false, alarm: 0, resetAt: 0, shop: o.shop };
+  const b = { id, plan, flip: !!o.flip, x: ox, y: oy, w, h, name: o.name || '', roof: o.roof || '#7a4a44', sign: o.sign, job: o.job, tier: o.tier || 1, open: !!o.open, home: !!o.home, spawns: [], live: false, alarm: 0, resetAt: 0, shop: o.shop, hf: o.hf };
   buildings.push(b);
   const at = (x, y) => (rows[y] || '')[x] || ' ';
   const seen = new Set(), key = (x, y) => x + ',' + y;
@@ -324,7 +361,7 @@ function stamp(plan, ox, oy, o) {
       if (plan !== 'lab') solid[i] = S.PROP;
     }
     else if (c === 'Y') b.spot = { x: cx, y: cy };
-    else if ('NGgBh'.includes(c)) b.spawns.push({ k: c, x: cx, y: cy, dead: false });
+    else if ('NGgBhq'.includes(c)) b.spawns.push({ k: c, x: cx, y: cy, dead: false });
     else if (c === 'z' && !seen.has(key(x, y))) {
       const g = group(x, y), xs = g.map(q => q[0]);
       lasers.push({ b: id, x0: (ox + Math.min(...xs)) * T, x1: (ox + Math.max(...xs) + 1) * T, y: cy, ph: rnd() * 3 });
@@ -332,9 +369,9 @@ function stamp(plan, ox, oy, o) {
   }
   return b;
 }
-function solidBlock(x, y, w, h, roof, name) {
+function solidBlock(x, y, w, h, roof, name, o) {
   const id = buildings.length;
-  buildings.push({ id, plan: 'tower', x, y, w, h, name: name || '', roof, spawns: [], tier: 1, live: false, alarm: 0, tower: true });
+  buildings.push({ id, plan: 'tower', x, y, w, h, name: name || '', roof, spawns: [], tier: 1, live: false, alarm: 0, tower: true, ...o });
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = idx(x + i, y + j); solid[k] = S.WALL; bmap[k] = id; ground[k] = G.CONC; }
 }
 const fillG = (x, y, w, h, g) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (inMap(i, j)) ground[idx(i, j)] = g; };
@@ -343,13 +380,19 @@ function fence(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0;
 const park = (x, y, a) => parkSpots.push({ x: x * T, y: y * T, a });
 
 const ROOFS = ['#6b443b', '#4e5a61', '#665a44', '#495c53', '#705a50', '#564d62'];
-const CITY = [ // one letter per block
-  'QHMPHUH',
-  'HOHJBPZ',
-  'SPAOOWO',
-  'HDHOGXI',
-  'HPHDOII',
-  'HHOEILI'];
+const CITY = [ // one letter per block, see BLOCK below for what each letter builds
+  'QIYYRMHHPHU',
+  'IKIXRHPHHMH',
+  'TTGDROVVOHH',
+  'SPADRVBOVAH',
+  'HNFOROVJPZH',
+  'HHDcRVOhDna',
+  'TCOWRGODHHN',
+  'IYEIRLCFHPH',
+  'bbbbRbbbbbb'];
+// neighbourhood names, by block
+const districtAt = (i, j) => i < 0 || j < 0 || i >= NBX || j >= NBY ? '' : i === 4 ? 'The Cut' : j === 8 ? 'Sundown Beach' : i < 4 ? j < 2 ? 'Northside Yards' : j < 4 ? 'The Flats' : 'Southgate' : j < 2 ? 'Founders Hill' : i > 8 ? 'Eastbank' : j < 6 ? 'Downtown' : 'Lower East';
+const DISTRICTS = [['Northside Yards', 2, 1], ['The Flats', 2, 3], ['Southgate', 2, 6], ['The Cut', 4.5, 4.4], ['Founders Hill', 7.4, 1], ['Downtown', 7, 4], ['Eastbank', 10, 5], ['Lower East', 7, 7], ['Sundown Beach', 7.5, 8.5]];
 const BLOCK = {
   H(x, y) { // four houses, each with a yard
     fillG(x, y, 30, 30, G.GRASS);
@@ -399,7 +442,7 @@ const BLOCK = {
   },
   D(x, y) {
     fillG(x, y, 30, 30, G.WALK);
-    const n = ['Dot’s Diner', 'Stitch Clothing', 'Vinyl Hour', 'Noodle Bar', 'Corner Books', 'Petal Florist'];
+    const n = ['Dot’s Diner', 'Stitch Clothing', 'Vinyl Hour', 'Noodle Bar', 'Corner Books', 'Petal Florist', 'Tony’s Slice', 'Fade Barbers', 'Ink & Iron', 'Quick Loans'];
     [[0, 1, 1], [16, 1, 1], [0, 19, 0], [16, 19, 0]].forEach(([a, b, f]) => stamp('shop', x + a, y + b, { flip: !!f, name: n[(shopN++) % n.length], roof: rpick(['#a34e4a', '#3f7a78', '#c18a3a', '#5c6f97', '#7d5a7a']), open: true }));
     fillG(x, y + 12, 30, 6, G.LOT); tree(x + 14, y + 12); tree(x + 15, y + 17);
   },
@@ -423,6 +466,50 @@ const BLOCK = {
     fillG(x, y, 30, 30, G.LOT); solidBlock(x + 1, y + 1, 18, 12, rpick(['#66706c', '#7a6552'])); solidBlock(x + 1, y + 17, 12, 12, rpick(['#5a6470', '#80735c']));
     solidBlock(x + 22, y + 2, 7, 7, '#8b8f8a'); lot(x + 16, y + 20, 12);
   },
+  R(x, y) { // the river; the streets on each side become bridges
+    fillG(x - 1, y - 1, 32, 32, G.WATER); for (let k = 0; k < 2; k++) if (rnd() < .7) world.boats.push({ x: (x + 6 + rnd() * 18) * T, y: (y + 6 + k * 13 + rnd() * 6) * T, a: rnd() < .5 ? Math.PI / 2 : -Math.PI / 2 + .1, c: rpick(['#7a3b32', '#d8d3c6', '#3f5a68']) });
+  },
+  T(x, y) { // trailer park
+    fillG(x, y, 30, 30, G.SAND); [[1, 2, 1], [16, 2, 1], [1, 12, 0], [16, 12, 0], [1, 22, 0], [16, 22, 0]].forEach(([a, b, f]) => stamp('trailer', x + a, y + b, { flip: !!f, roof: rpick(['#8d8f8a', '#7f8b8c', '#8c7f6a', '#6f7a72']), hf: .05 }));
+    fence(x, y + 10, x + 5, y + 10); fence(x + 22, y + 10, x + 29, y + 10); tree(x + 15, y + 20); tree(x, y + 29); tree(x + 29, y + 20); park(x + 9, y + 10.5, 0); park(x + 20, y + 20.4, 0);
+    props.push({ k: 'barrel', x: (x + 14.5) * T, y: (y + 10.5) * T, r: 0, down: 0, a: 0 });
+  },
+  N(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('motel', x, y + 2, { name: rpick(['Starlite Motel', 'The Palms Motel']), roof: '#7a5548', tier: 1, open: true }); lot(x + 1, y + 14, 28); lot(x + 1, y + 22, 28); tree(x, y + 29); tree(x + 29, y + 29); },
+  F(x, y) { // gas station: don't shoot the pumps
+    fillG(x, y, 30, 30, G.LOT); stamp('shop', x + 8, y + 1, { name: 'Gas & Go', roof: '#8c3a30', open: true }); canopies.push({ x: (x + 5) * T, y: (y + 15) * T, w: 20 * T, h: 8 * T });
+    for (const a of [9, 15, 21]) for (const b of [17, 21]) props.push({ k: 'pump', x: (x + a) * T, y: (y + b) * T, r: 0, down: 0, a: 0 });
+    park(x + 3, y + 4, Math.PI / 2); park(x + 26, y + 4, -Math.PI / 2);
+  },
+  V(x, y) { // downtown towers
+    fillG(x, y, 30, 30, G.WALK); const c = ['#4a5a68', '#5c6470', '#3f4d58', '#6b6259', '#54606a'], t = () => ({ hf: .28 + rnd() * .16 });
+    if (rnd() < .5) { solidBlock(x + 1, y + 1, 13, 13, rpick(c), '', t()); solidBlock(x + 16, y + 1, 13, 18, rpick(c), '', t()); solidBlock(x + 1, y + 16, 13, 13, rpick(c), '', t()); tree(x + 18, y + 23); tree(x + 22, y + 26); tree(x + 27, y + 22); }
+    else { solidBlock(x + 2, y + 2, 26, 11, rpick(c), rpick(['Pike Tower', 'Halcyon', 'Union Trust']), t()); solidBlock(x + 2, y + 17, 11, 11, rpick(c), '', t()); solidBlock(x + 17, y + 17, 11, 11, rpick(c), '', t()); tree(x + 15, y + 15); tree(x + 15, y + 27); }
+  },
+  Y(x, y) { // docks: a maze of shipping containers
+    fillG(x, y, 30, 30, G.LOT); const c = ['#8a3f35', '#3f6470', '#a0702e', '#4d6248', '#5a5f68'];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) if (rnd() < .78 && !(j === 2 && (i === 2 || i === 3))) solidBlock(x + 1 + i * 5, y + 1 + j * 9 + (i % 2), 3, 7, rpick(c), '', { plain: 1, hf: .06 + (rnd() < .3 ? .06 : 0) });
+    park(x + 14, y + 25, -Math.PI / 2);
+  },
+  C(x, y) { // construction site
+    fillG(x, y, 30, 30, G.SAND); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); fence(x, y + 29, x + 10, y + 29); fence(x + 18, y + 29, x + 29, y + 29); fillG(x + 4, y + 4, 20, 14, G.CONC);
+    for (const [a, b, w, h] of [[4, 4, 20, 1], [4, 5, 1, 12], [23, 5, 1, 6], [4, 17, 8, 1], [15, 17, 9, 1], [12, 5, 1, 6]]) solidBlock(x + a, y + b, w, h, '#8f8a7d', '', { plain: 1, hf: .04 });
+    solidBlock(x + 21, y + 21, 6, 4, '#b08434', '', { plain: 1, hf: .06 }); solidBlock(x + 3, y + 22, 5, 5, '#6f6248', '', { plain: 1, hf: .05 }); park(x + 14, y + 23, 0);
+    for (const [a, b] of [[10, 22], [17, 13], [8, 9]]) props.push({ k: 'barrel', x: (x + a) * T, y: (y + b) * T, r: 0, down: 0, a: 0 });
+  },
+  K(x, y) { // scrapyard, where Marlo buys your bags
+    fillG(x, y, 30, 30, G.SAND); fence(x, y, x + 29, y); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); fence(x, y + 29, x + 8, y + 29); fence(x + 21, y + 29, x + 29, y + 29);
+    solidBlock(x + 11, y + 6, 9, 6, '#6d5a3c', 'Marlo Scrap', { hf: .09, plain: 1 }); world.fence = { x: (x + 15.5) * T, y: (y + 16) * T };
+    for (let j = 0; j < 6; j++) for (const i of [2, 6, 22, 26]) if (rnd() < .85) { const wx = x + i, wy = y + 2 + j * 4; wrecks.push({ x: (wx + .8) * T, y: (wy + 1) * T, a: rnd() * .5 - .25 + (rnd() < .5 ? Math.PI : 0), type: rpick(['sedan', 'hatch', 'van', 'pickup']), col: rpick(['#5a4636', '#4a4c4e', '#5f3a30', '#3f4a4a']) }); for (let q = 0; q < 6; q++) solid[idx(wx - 0 + q % 3 - (q % 3 === 2 ? 2 : 0), wy + (q > 2 ? 1 : 0))] = S.PROP; }
+  },
+  c(x, y) { fillG(x, y, 30, 30, G.LOT); solidBlock(x + 2, y + 2, 26, 13, '#4a5563', 'Police department', { hf: .13 }); for (let i = 0; i < 5; i++) parkSpots.push({ x: (x + 5 + i * 5) * T, y: (y + 21) * T, a: -Math.PI / 2, type: 'police' }); world.lots.push([x + 3.5, y + 18.7, 24]); },
+  h(x, y) { fillG(x, y, 30, 30, G.WALK); solidBlock(x + 2, y + 2, 26, 17, '#8f9694', 'Mercy Hospital', { hf: .18 }); fillG(x + 4, y + 21, 22, 6, G.LOT); lot(x + 5, y + 21, 20); },
+  a(x, y) { fillG(x, y, 30, 30, G.GRASS); fillG(x + 3, y + 3, 24, 10, G.CONC); fillG(x + 3, y + 16, 24, 10, G.CONC); courts.push([x + 3, y + 3], [x + 3, y + 16]); fence(x + 2, y + 2, x + 27, y + 2); for (let i = 0; i < 5; i++) tree(x + 3 + i * 6, y + 28); },
+  b(x, y) { // beach
+    fillG(x, y, 30, 30, G.SAND); fillG(x, y, 30, 3, G.WOOD); for (let i = -2; i < 32; i++) { const e = 19 + Math.round(Math.sin((x + i) * .21) * 1.6 + Math.sin((x + i) * .07) * 1.4); fillG(x + i, y + e, 1, 30 - e, G.WATER); } // the shore, one long wavy line
+    for (let k = 0; k < 7; k++) { const a = 1 + k * 4 + (rnd() * 2 | 0), b = 4 + (rnd() * 4 | 0); if (ground[idx(x + a, y + b)] === G.SAND && !solid[idx(x + a, y + b)]) { tree(x + a, y + b); const t = trees[trees.length - 1]; t.h = 3; t.r = 26; } }
+    for (let k = 0; k < 5; k++) props.push({ k: 'umbrella', x: (x + 3 + k * 6 + rnd() * 2) * T, y: (y + 11 + rnd() * 2) * T, r: 0, down: 0, a: 0, c: rpick(['#a33d33', '#3f7a78', '#c18a3a', '#5c6f97']) });
+  },
+  n(x, y) { fillG(x, y, 30, 30, G.LOT); const b = stamp('club', x + 2, y + 3, { name: 'Club Velvet', roof: '#3a2440', tier: 3, open: true }); b.dance = { x: (x + 9) * T, y: (y + 10) * T, w: 10, h: 6 }; lot(x + 1, y + 23, 28); },
   L(x, y) { fillG(x, y, 30, 30, G.LOT); solidBlock(x + 5, y + 5, 20, 20, '#3f4240', 'State property'); fence(x, y, x + 29, y); fence(x, y + 29, x + 29, y + 29); fence(x, y, x, y + 29); fence(x + 29, y, x + 29, y + 29); },
   E(x, y) {
     fillG(x, y, 30, 30, G.LOT);
@@ -434,7 +521,7 @@ const BLOCK = {
 let shopN = 0;
 function lot(x, y, w) { for (let i = 0; i + 2 < w; i += 3) if (rnd() < .5) park(x + i + 1.5, y + 2, rnd() < .5 ? Math.PI / 2 : -Math.PI / 2); world.lots.push([x, y, w]); }
 
-const world = { lots: [] };
+const world = { lots: [], boats: [] };
 (function build() {
   ground.fill(G.WATER);
   const cw = NBX * PITCH + 6, ch = NBY * PITCH + 6;
@@ -453,13 +540,15 @@ const world = { lots: [] };
     if (j < NBY) lamps.push({ x: (x + 6.6) * T, y: (y + 15) * T }, { x: (x - .6) * T, y: (y + 31) * T });
   }
   for (const l of lamps) l.k = 'lamp';
+  for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) if (CITY[j][i] === 'R') { const x = MX + i * PITCH, y = MX + j * PITCH; fillG(x + 6, y + 6, 1, 34, G.WALK); fillG(x + 39, y + 6, 1, 34, G.WALK); fillG(x + 6, y + 6, 34, 1, G.WALK); fillG(x + 6, y + 39, 34, 1, G.WALK); } // riverside paths and bridge walkways
   for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) { // street furniture on the kerb
     const x = MX + i * PITCH, y = MX + j * PITCH;
-    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < .62) props.push({ k: rpick(['hydrant', 'bin', 'bin', 'mail', 'bench']), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
+    for (const [a, b, r] of [[10, 6.7, 0], [22, 6.7, 0], [27, 39.3, 0], [12, 39.3, 0], [6.7, 11, 1], [6.7, 26, 1], [39.3, 20, 1], [39.3, 33, 1]]) if (rnd() < .62 && CITY[j][i] !== 'R') props.push({ k: rpick(['hydrant', 'bin', 'bin', 'mail', 'bench']), x: (x + a) * T, y: (y + b) * T, r, down: 0, a: 0 });
   }
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
 })();
+for (let i = parkSpots.length; i--;) { const p = parkSpots[i], v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; if (bad) parkSpots.splice(i, 1); } // no cars parked inside walls
 const solid0 = solid.slice();
 const jobB = {}; buildings.forEach(b => { if (b && b.job) jobB[b.job] = b; if (b && b.home) world.home = b; });
 

@@ -18,8 +18,12 @@ Chapter one: three store robberies, an open city, cars, police, shops, a GPS and
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch guns |
 | R | Reload |
+| G | Drop a bag |
 | T | Change where the GPS points |
 | M or Esc | Map and pause |
+
+## Bags
+Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them to Marlo at the scrapyard. If you go down holding a bag, it's gone.
 
 ## Tweaking it
 The dialogue, jobs, payouts, guns and shop prices are in `js/story.js`. The recorded voice lines are in `voice/`. If you reword a radio or story line, the browser's own voice reads it until it is recorded again.
