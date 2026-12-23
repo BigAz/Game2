@@ -47,6 +47,12 @@ const CARS = {
   lux: { name: 'Regent', L: 50, W: 21, acc: 250, max: 335, turn: 2.7, hp: 155, trunk: 4, val: 3200, price: 62000, text: 'Smooth, solid, real trunk.' },
   super: { name: 'Comet GT', L: 45, W: 21, acc: 450, max: 500, turn: 3.3, hp: 100, trunk: 1, val: 7500, price: 180000, text: 'Gone before they turn their heads.' },
   hyper: { name: 'Redline R1', L: 46, W: 22, acc: 540, max: 580, turn: 3.45, hp: 110, trunk: 1, val: 15000, price: 420000, text: 'The one with your name on it.' },
+  washvan: { name: 'Laundry van', L: 50, W: 23, acc: 150, max: 250, turn: 2.4, hp: 210, trunk: 8, val: 500, price: 0, text: 'Holds 8 bags. Nobody looks at it twice.' },
+  tow: { name: 'Tow truck', L: 54, W: 23, acc: 175, max: 285, turn: 2.35, hp: 380, trunk: 6, val: 900, price: 0, text: 'Goes through steel.' },
+  garbage: { name: 'Garbage truck', L: 62, W: 26, acc: 160, max: 285, turn: 2.05, hp: 560, trunk: 8, val: 700, price: 0, text: 'Eleven tons of bad smell.' },
+  armor: { name: 'Money truck', L: 56, W: 25, acc: 150, max: 270, turn: 2.1, hp: 900, trunk: 8, val: 2000, price: 0, text: 'Slow, ugly, nearly impossible to stop.' },
+  swat: { name: 'SWAT van', L: 54, W: 25, acc: 215, max: 325, turn: 2.35, hp: 600, trunk: 8, val: 0, price: 0, text: 'Everybody gets out of its way.' },
+  gold1: { name: 'Gold Redline', L: 46, W: 22, acc: 570, max: 610, turn: 3.5, hp: 150, trunk: 2, val: 15000, price: 0, text: 'There’s only one.' },
   police: { name: 'Police car', L: 45, W: 20, acc: 225, max: 262, turn: 2.9, hp: 130, trunk: 2, val: 0, price: 0 },
 };
 const topSpeed = k => 1 / (1 / k.max + .15 / k.acc); // what it really reaches on the road
@@ -84,6 +90,7 @@ const GUNS = [
   // the next two only come from gang bosses. The price here just sets what mods cost
   { id: 'fang', name: 'Fang’s revolver', dmg: 74, rate: .4, mag: 8, spread: .012, turn: 4, reload: 1.4, kick: 6, car: 1, hand: 1, len: 8.5, snd: 'revolver', price: 2600, ammo: 16, ammoCost: 50, prize: 1 },
   { id: 'harpoon', name: 'Harpoon gun', dmg: 175, rate: 1, mag: 1, spread: .004, turn: 2.4, reload: 1.4, kick: 4, far: 1.3, len: 19, snd: 'twang', quiet: 1, bow: 1, thru: 1, price: 9000, ammo: 6, ammoCost: 90, prize: 1 },
+  { id: 'gold', name: 'Old Sterling’s pistol', dmg: 88, rate: .3, mag: 10, spread: .009, turn: 4.6, reload: 1.1, kick: 5, car: 1, hand: 1, len: 8, snd: 'revolver', price: 9000, ammo: 20, ammoCost: 90, prize: 1 },
 ];
 // Things you swing. reach = how far, r = how wide, stun = seconds they stay down, at = who sells it. Press 1 again to switch.
 const MELEE = [
@@ -136,14 +143,14 @@ const TOOLS = [
 // Heist supplies. You can buy them now; the heists that use them come later.
 const BLACK = [
   { id: 'picks', name: 'Lock picks', price: 900, text: 'For the safe at the laundromat. Opens locked doors too, without a sound.' },
-  { id: 'crew', name: 'Masks and radios', price: 9000, text: 'So nobody knows your face or hears your plan.' },
-  { id: 'cutter', name: 'Glass cutter', price: 14000, text: 'Opens a case without a sound.' },
+  { id: 'crew', name: 'Masks and radios', price: 9000, text: 'Nobody knows your face. Alarms bring fewer cops.' },
+  { id: 'cutter', name: 'Glass cutter', price: 14000, text: 'Opens cases without a sound on any job.' },
   { id: 'nvg', name: 'Night vision', price: 22000, text: 'For when the lights go out.' },
-  { id: 'jammer', name: 'Signal jammer', price: 32000, text: 'Kills alarms and phones for a while.' },
-  { id: 'cloner', name: 'Keycard cloner', price: 40000, text: 'Copies a guard’s card from across the room.' },
+  { id: 'jammer', name: 'Signal jammer', price: 32000, text: 'Cops take 20 seconds longer on every job.' },
+  { id: 'cloner', name: 'Keycard cloner', price: 40000, text: 'Locked doors on a job open twice as fast.' },
   { id: 'drill', name: 'Vault drill', price: 55000, text: 'Loud, slow, and goes through anything.' },
-  { id: 'charges', name: 'Breaching charges', price: 70000, text: 'For the doors a drill won’t open.' },
-  { id: 'emp', name: 'EMP kit', price: 95000, text: 'Drops the power to a whole building.' },
+  { id: 'charges', name: 'Breaching charges', price: 24000, text: 'For the doors a drill won’t open.' },
+  { id: 'emp', name: 'EMP kit', price: 95000, text: 'Cameras start every job switched off for a while.' },
 ];
 
 // Gerald shows up outside your place when you buy your first home. He puts your crew together.
@@ -234,8 +241,18 @@ const RADIO_HOT = [
   'Ooh, sirens. If that’s you, don’t go home. Don’t go to your mom’s either. They always check your mom’s.',
   'To whoever’s getting chased right now: turn the radio down, you need to focus. No, wait. Up! Turn it up!',
 ];
+const RADIO_TEASE = { // what everybody's talking about, until you've robbed it
+  laundry: ['Squeaky Clean Laundromat wants you to know they’re open late. Nobody’s ever seen a customer in there. Cleanest empty room in the city.'],
+  jewel: ['Sterling and Sons just put the Sterling Star on display. Biggest diamond in the city. They say it’s very safe. They said it four times.'],
+  convoy: ['If you’re driving on the Lower East tonight, watch out for the money truck. Nine tons, never stops, never signals. I respect that a little.'],
+  museum: ['The City Museum just got a crown in. A real one. The king doesn’t need it back. He’s been dead for nine hundred years.'],
+  bank: ['First Meridian says nobody can break into its new vault. That’s a funny thing to say out loud, on the radio, in this city.'],
+};
 const RADIO_NEWS = { // things he heard you did
   heist: ['Sterling and Sons got cleaned out tonight. The sons are upset. Sterling’s just impressed.', 'That jewelry store job? No masks, no prints, nothing. Gary, was it you? Gary’s not answering.'],
+  convoy: ['Somebody hit the money truck tonight. With a garbage truck. I’ve been doing this for thirty years and I’ve never been this happy.', 'Police found the money truck with its doors blown off. The driver’s fine. He asked if this means he gets tomorrow off.'],
+  museum: ['The crown’s gone, folks. The museum says they had lasers, guards and cameras. What they don’t have, as of tonight, is a crown.', 'The City Museum is asking whoever took the crown to please bring it back. They said please twice. I’d at least think about it.'],
+  bank: ['First Meridian got robbed. First Meridian. I need a minute. I’m going to play a song and just sit here.', 'Police say the First Meridian crew went down the drain. That’s not a joke about the case. They went down an actual drain.'],
   bust: ['Somebody just made bail. Welcome back. The city missed you. The city has a very short memory.'],
   kia: ['Somebody had a rough night in the emergency room. Drink some water. Buy a vest. Not necessarily in that order.'],
   home: ['Word is somebody moved up in the world. Good for you. Don’t forget us little people. Or our phone number.'],

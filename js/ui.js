@@ -11,14 +11,15 @@ const setMode = (m, id) => { mode = m; mouse.down = false; for (const k in keys)
 
 /* ---------- messages ---------- */
 let toastT = 0; hooks.toast = s => { const e = $('toast'); if (!s) { toastT = Math.min(toastT, .01); return; } e.textContent = s; e.classList.add('on'); toastT = 3.2; };
+const TINO = { shirt: '#3f6a4a', hair: '#1d1714', skin: '#c99773' }, faceOf = w => { const c = CREW.find(q => q.name === w); return w === 'Gerald' ? LOOK.face('gerald') : w === 'Tino' ? LOOK.face('tino', TINO) : c ? LOOK.face(c.id, c) : ''; };
 const msgs = []; let msgT = 0, radioT = 14, radioI = 0, radioOn = 0;
 hooks.tip = s => msgs.push(['Tip', s]);
 hooks.radio = s => { if (radioOn > 0) { rq.push(s); return; } $('radio').hidden = false; $('rtext').textContent = s; radioOn = Math.max(snd.dur(s) + 1, 2.5 + s.length * .05); snd.talk = 1; snd.play('static'); snd.say(s); }; const rq = [];
 function talkTick(dt) {
   if (st.cash !== shownCash) hooks.changed(); if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').classList.remove('on'); if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
-  $('msg').classList.toggle('wait', bannerT > 0); if (bannerT > 0) { /* tips wait for the chapter title to go away */ } else if (msgT > 0) { if ((msgT -= dt) <= 0) $('msg').hidden = true; } else if (msgs.length) { const [w, s] = msgs.shift(); $('mwho').textContent = w; $('mface').innerHTML = w === 'Gerald' ? LOOK.face('gerald') : ''; $('mtext').textContent = s; $('msg').hidden = false; msgT = 3 + s.length * .055; snd.play('msg'); }
+  $('msg').classList.toggle('wait', bannerT > 0); if (bannerT > 0) { /* tips wait for the chapter title to go away */ } else if (msgT > 0) { if ((msgT -= dt) <= 0) { $('msg').hidden = true; if (radioOn <= 0) snd.talk = 0; } } else if (msgs.length) { const [w, s] = msgs.shift(); $('mwho').textContent = w; $('mface').innerHTML = faceOf(w); $('mtext').textContent = s; $('msg').hidden = false; $('msg').style.top = Math.max(122, $('obj').offsetTop + $('obj').offsetHeight + 12) + 'px'; msgT = 3 + s.length * .055; snd.play('msg'); if (VOICE[s] && !seq) { snd.say(s); snd.talk = 1; msgT = Math.max(msgT, VOICE[s][1] + .9); } }
   if (radioOn > 0) { if ((radioOn -= dt) <= 0) { $('radio').hidden = true; snd.talk = 0; radioT = 16 + R() * 12; if (rq.length) hooks.radio(rq.shift()); } }
-  else if (P.car && msgT <= 0 && (radioT -= dt) < 0) { if (st.played < 400 && radioI < RADIO_FIRST.length) hooks.radio(RADIO_FIRST[radioI++]); else if (news) { const l = RADIO_NEWS[news]; news = ''; hooks.radio(nextLine(l)); } else hooks.radio(nextLine([...RADIO, ...(mood.sun > .7 ? RADIO_SUN : mood.sun < .3 ? RADIO_RAIN : [])])); }
+  else if (P.car && !live() && msgT <= 0 && (radioT -= dt) < 0) { if (st.played < 400 && radioI < RADIO_FIRST.length) hooks.radio(RADIO_FIRST[radioI++]); else if (news) { const l = RADIO_NEWS[news]; news = ''; hooks.radio(nextLine(l)); } else hooks.radio(nextLine([...RADIO, ...(st.hm && scoreNow() && !didOf(scoreNow()).n ? RADIO_TEASE[scoreNow()] : []), ...(mood.sun > .7 ? RADIO_SUN : mood.sun < .3 ? RADIO_RAIN : [])])); }
 }
 let news = ''; const heard = new Set(); let lastLine = '';
 const nextLine = l => { let q = l.filter(t => !heard.has(t)); if (!q.length) { l.forEach(t => heard.delete(t)); q = l.filter(t => t !== lastLine); } let t = pick(q.length ? q : l); if (/Gary/.test(t)) t = q.find(u => /Gary/.test(u)) || t; heard.add(t); return lastLine = t; }; // goes through all of them before repeating any, and Gary's story stays in order
@@ -32,22 +33,22 @@ hooks.changed = () => { // the goal up in the corner is always the next home
   $('ochap').textContent = 'Chapter ' + chapN() + ': ' + chapT(st.hm); setGoal();
 };
 const setGoal = () => {
-  shownCash = st.cash; const h = nextHome(); $('obar').hidden = !h; const jg = heistGoal(); if (jg) { $('obar').hidden = true; $('otitle').textContent = jg[0]; $('otext').textContent = jg[1]; return; }
+  shownCash = st.cash; const h = nextHome(); $('obar').hidden = !h; const jg = heistGoal(); if (jg) { $('obar').hidden = true; $('otitle').textContent = jg[0]; const h = jg[2] ? jg[2].map(([s, ok]) => `<span class="tk${ok ? ' ok' : ''}">${esc(s)}</span>`).join('') : esc(jg[1]); if ($('otext').h !== h) $('otext').innerHTML = $('otext').h = h; return; } $('otext').h = '';
   if (geraldHere() && !st.met) { $('obar').hidden = true; $('otitle').textContent = 'Meet Gerald'; $('otext').textContent = 'He’s waiting outside your place.'; return; }
-  if (!h) { $('otitle').textContent = 'Inner city'; $('otext').textContent = 'The whole city is open. Gerald always has work.'; return; }
-  const sf = st.stash.cash, ok = sf >= h.price; $('otitle').textContent = 'Next: ' + h.name; const fresh = st.met && Object.entries(JOBS).find(([id, q]) => q.hm === st.hm && !didOf(id).n); $('otext').textContent = ok ? 'There’s enough in the safe. Go home and buy it.' : riches() >= h.price ? 'You’ve got enough. Put it in the safe at home.' : usd(sf) + ' of ' + usd(h.price) + ' in the safe. Opens ' + h.opens.filter(q => q !== 'The Cut').join(' and ') + '.' + (fresh ? ' Gerald has a job for you.' : ''); $('obar').firstElementChild.style.width = Math.min(100, sf / h.price * 100) + '%';
+  if (!h) { $('otitle').textContent = 'Inner city'; $('otext').textContent = 'The whole city is open. Gerald’s board is still up.'; return; }
+  const sf = st.stash.cash, ok = sf >= h.price; $('otitle').textContent = 'Next: ' + h.name; const fresh = st.met && Object.entries(JOBS).find(([id, q]) => q.hm === st.hm && !didOf(id).n); $('otext').textContent = ok ? 'There’s enough in the safe. Go home and buy it.' : riches() >= h.price ? 'You’ve got enough. Put it in the safe at home.' : usd(sf) + ' of ' + usd(h.price) + ' in the safe. Opens ' + h.opens.filter(q => q !== 'The Cut').join(' and ') + '.' + (fresh ? ' Gerald has a big one for you.' : ''); $('obar').firstElementChild.style.width = Math.min(100, sf / h.price * 100) + '%';
 };
 const openText = h => { const l = h.opens.filter(q => q !== 'The Cut'); return h.name + '. ' + l.join(' and ') + (l.length > 1 ? ' are' : ' is') + ' open.'; };
-hooks.opened = (h, last) => { setMode('play'); talkReset(); chapterCard(openText(h)); if (st.met) hooks.tip('Follow the GPS to your new place. Your old ones still work too. Gerald’s already there.'); else msgs.push(['Gerald', GERALD_TEXT]); if (last) setTimeout(() => cards(ENDING, () => setMode('play')), 4200); };
+hooks.opened = (h, last) => { setMode('play'); talkReset(); chapterCard(openText(h)); if (st.met) hooks.tip('Follow the GPS to your new place. Your old ones still work too. Gerald’s already there.'); if (st.met) { const q = scoreNow(); if (q && JOBS[q].hm === st.hm && !didOf(q).n) msgs.push(['Gerald', 'New one’s up on the board. ' + JOBS[q].title + ', about ' + usd(JOBS[q].pay) + '. Come see me.']); } else msgs.push(['Gerald', GERALD_TEXT]); if (last) setTimeout(() => cards(ENDING, () => setMode('play')), 4200); };
 let seq = null; // story cards
 function cards(list, then) { seq = { list, i: 0, then }; setMode('cards', 'cards'); card(); }
-function card() { const c = seq.list[seq.i]; $('ctitle').textContent = c[0]; $('cface').innerHTML = c[0] === 'Gerald' ? LOOK.face('gerald') : ''; $('ctext').textContent = c[1]; $('cnum').textContent = (seq.i + 1) + ' of ' + seq.list.length; $('cnext').textContent = seq.i === seq.list.length - 1 ? 'Go' : 'Next'; snd.play('static'); snd.say(c[1]); }
+function card() { const c = seq.list[seq.i]; $('ctitle').textContent = c[0]; $('cface').innerHTML = faceOf(c[0]); $('ctext').textContent = c[1]; $('cnum').textContent = (seq.i + 1) + ' of ' + seq.list.length; $('cnext').textContent = seq.i === seq.list.length - 1 ? 'Go' : 'Next'; snd.play('static'); snd.say(c[1]); }
 $('cnext').onclick = () => { if (++seq.i >= seq.list.length) { snd.hush(); const f = seq.then; seq = null; f(); } else card(); };
 $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
-  st = s; myPin = null; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; tapT = wheelT = H.ban = 0; for (const p of [ME, MATE]) if (p) p.freeT = p.seenT = p.ramT = p.runAt = 0; for (const h of world.hangs) h.live = h.cd = h.toldT = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
+  nightOver(); suReset(); H.snap = H.stage = null; st = s; myPin = null; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; tapT = wheelT = H.ban = 0; for (const p of [ME, MATE]) if (p) p.freeT = p.seenT = p.ramT = p.runAt = 0; for (const h of world.hangs) h.live = h.cd = h.toldT = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
   P.car = null; P.pass = 0; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); H.was = st.job.s || ''; denKnow(); radioT = 1.5; radioI = 0; msgs.length = 0; palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
@@ -118,7 +119,7 @@ addEventListener('keydown', e => {
     if (d) { const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent); e.preventDefault(); b[(b.indexOf(document.activeElement) + d + b.length) % b.length].focus(); }
     if (e.key === 'Escape' && mode === 'files') { if ($('fpop').hidden) $('fback').click(); else openFiles(0); } return;
   }
-  const k = keyOf(e); if (mode === 'cards' && (k === 'enter' || k === ' ') && !e.repeat) { e.preventDefault(); $('cnext').click(); return; }
+  if (mode === 'payday') { if (['Enter', ' ', 'e', 'Escape'].includes(e.key) && !e.repeat) { e.preventDefault(); payOver(); } return; } const k = keyOf(e); if (mode === 'cards' && (k === 'enter' || k === ' ') && !e.repeat) { e.preventDefault(); $('cnext').click(); return; }
   if (mode === 'shop' && !(e.repeat && !/^Arrow/.test(e.key)) && shopKeys(e)) return; if (mode === 'pause' || mode === 'shop') { if ((k === 'escape' || k === 'm' || k === 'p' || (k === 'e' && mode === 'shop')) && !e.repeat) { e.preventDefault(); setMode('play'); keys.eUsed = 1; } return; } if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (e.repeat || P.dead) return;
   if (k === ' ' && !P.car) { mouse.down = mouse.hit = true; } if (k === 'escape' && mini) { mini = null; keys.escape = false; return; } if (k === 'escape' || k === 'p' || k === 'm') { keys[k] = false; pause(); return; } if (k === 'r') reload(); if (k === 't') { gpsPick = (gpsPick + 1) % GPSTO().length; gpsT = 0; const o = GPSTO()[gpsPick]; hooks.toast(o ? 'GPS: ' + o.l : 'GPS off'); }
@@ -135,7 +136,7 @@ const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car
 
 /* ---------- loop ---------- */
 const BANK = (() => { const j = CITY.findIndex(r => r.includes('B')); return NC(CITY[j].indexOf('B'), j + 1); })(); // the title screen drifts past the bank
-function toTitle() { if (NET.live) NET.leave(); else if (NET.role) NET.end(true); talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
+function toTitle() { nightOver(); H.stage = H.snap = null; if (NET.live) NET.leave(); else if (NET.role) NET.end(true); talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);
@@ -146,9 +147,9 @@ function tick(raw) {
   if (mode === 'play' || (NET.live && !titleish())) { if (mode !== 'play' && !P.dead) P.safe = Math.max(P.safe, .3); // online, the city keeps going while you're in a menu
     for (let r = raw; r > 0; r -= 1 / 60) step(Math.min(r, 1 / 60)); if (mode === 'play') talkTick(raw); if (mode !== 'play' && !NET.live) return; if (heat > 0 !== tick.h) { tick.h = heat > 0; hooks.changed(); } }
   else if (titleish()) { time += raw; blink += 0; cam.x = BANK.x + 330 + Math.sin(time * .05) * 420; cam.y = BANK.y + Math.sin(time * .037) * 60; P.x = cam.x; P.y = cam.y; const v = view.w; for (const c of cars) if (c.ai === 'traffic') trafficAI(c, raw); if (cars.length < 16 && R() < .2) spawnTraffic(); cars = cars.filter(c => hyp(c.x - P.x, c.y - P.y) < 1300); }
-  NET.frame(raw); snd.tick(raw, mode === 'play'); if (!document.hidden) frame(raw);
+  payTick(raw); NET.frame(raw); snd.tick(raw, mode === 'play'); if (!document.hidden) frame(raw);
 }
-applyOpt(); toTitle(); document.fonts && document.fonts.load('800 italic 20px "Saira Condensed"').then(() => buildings.forEach(b => b && (b.rc = null))).catch(() => { });
+document.fonts && document.fonts.load('400 40px "Sedgwick Ave Display"').catch(() => { }); applyOpt(); toTitle(); document.fonts && document.fonts.load('800 italic 20px "Saira Condensed"').then(() => buildings.forEach(b => b && (b.rc = null))).catch(() => { });
 requestAnimationFrame(loop);
 
 /* ---------- playing online ---------- */

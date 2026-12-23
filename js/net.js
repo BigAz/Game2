@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 25; // both players need the same version of the game
+const BUILD = 26; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -157,14 +157,14 @@ const NET = {
       case 'za': { const p = this.who(a); if (p) zaps.push({ p, t: .35, q: b ? MATE : ME }); break; } case 'sh': { const p = this.who(a); if (p) { floatText(p.x, p.y - 12, c, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(b, p.x, p.y); } break; }
 case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) * 860, t: d, dmg: f, team: g, own: this.car(h) || this.who(h) || {}, ghost: g === 0 }); if (g === 0) { SFX(i, a, b); MATE.flash = .05; } else { const p = this.who(h); if (p) p.muz = .05; } break; }
       case 'bs0': { const p = this.who(a); if (p) { floatText(p.x, p.y - 16, b, '#ffb09a'); floats[floats.length - 1].slow = 1; } break; } case 'ba': balls.push({ x: a, y: b, vx: Math.cos(c) * 240, vy: Math.sin(c) * 240, t: 2.6, n: 0, r: 0 }); break;
-      case 'fg': this.calm(); break; case 'to': break;
+      case 'fg': this.calm(); break; case 'st0': H.stop = a; break; case 'to': break;
     }
   },
   calm() { calmT = time + 45; ME.broke = 0; for (const c of cars) c.hot = 0; for (const b of buildings) if (b) b.trespass = 0; heat = heatGoal = respond = onWay = 0; force = 0; hooks.changed(); },
   onAsk(k, a, b, c, d, x) {
     const h = !this.guest, me = f => as(MATE, f);
     switch (k) {
-      case 'to': hooks.toast(a); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); break; }
+      case 'su': suNet(a, b); break; case 'to': hooks.toast(a); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); break; }
       case 'sh': TEAM.apply(a); break; case 'kit': st.mate = a; break;
       case 'ow': hurtP(a, b); break;
       // asked by the host

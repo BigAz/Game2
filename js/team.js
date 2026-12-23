@@ -3,6 +3,10 @@
 'use strict';
 const SETS = ['guns', 'tools', 'gear', 'paid'], copyOf = o => JSON.parse(JSON.stringify(o)), bagId = b => b.id || (b.id = Math.floor(R() * 2 ** 48).toString(36));
 const newKit = () => ({ cash: 40, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, bags: [], armor: 0, mel: 'hands' }), kitOf = s => copyOf({ cash: s.cash, carry: s.carry, ammo: s.ammo, mags: s.mags, bags: s.bags, armor: s.armor, mel: s.mel });
+function mergeJob(a, j) { // two players working on the same job: whatever either of you did counts
+  if (a.id !== j.id) return j; const pre = q => q.s === 'prep' || q.s === 'ready'; if (pre(a) && pre(j)) { const g0 = a.cg || 0, g1 = j.cg || 0, p = { ...a.p, ...j.p }; return { ...j, p, f: { ...a.f, ...j.f }, cg: Math.max(g0, g1), c: g0 === g1 ? (a.c || 0) | (j.c || 0) : g0 > g1 ? a.c : j.c, s: JOBS[j.id].setups.filter(z => z.must).every(z => p[z.id]) ? 'ready' : 'prep' }; }
+  if (j.s === 'live' && (a.s === 'done' || a.over && j.run && a.over === j.run.id)) return a; return a.s === 'live' && j.s === 'live' && (a.run || {}).id === (j.run || {}).id ? { ...j, run: mergeRun(a.run || {}, j.run || {}) } : j;
+}
 const TEAM = {
   base: null, kit: '', t: 0, mine: 0, got: 0, beat: 0, // mine and got: everything each of you did to the safe since you connected
   start() { // from here on, only send what changes
@@ -29,8 +33,8 @@ const TEAM = {
     if (m.lay) { const old = HOMES.map((_, i) => homeLay(i)); st.lay = m.lay; b.lay = JSON.stringify(m.lay); HOMES.forEach((_, i) => { if (homeLay(i) !== old[i]) reroom(i); }); }
     if (m.mods) { const o = { ...st.mods }; for (const [k, l] of Object.entries(m.mods)) o[k] = [...new Set([...(o[k] || []), ...l])]; st.mods = o; b.mods = JSON.stringify(m.mods); }
     if (m.dens) { const o = { ...st.dens }; for (const [g, d] of Object.entries(m.dens)) { const q = o[g] || {}; o[g] = { f: q.f || d.f, n: Math.max(q.n || 0, d.n || 0), out: Math.max(q.out || 0, d.out || 0) }; } st.dens = o; b.dens = JSON.stringify(m.dens); }
-    if (m.did) { const o = { ...st.did }; for (const [k, d] of Object.entries(m.did)) { const q = o[k] || {}; o[k] = { n: Math.max(q.n || 0, d.n || 0), cool: Math.max(q.cool || 0, d.cool || 0) }; } st.did = o; b.did = JSON.stringify(m.did); }
-    if (m.job) { const a = st.job, j = m.job; st.job = a.s === 'plan' && j.s === 'case' && Object.keys(j.f || {}).length > 2 ? a : a.s === 'case' && j.s === 'case' ? { ...j, f: { ...a.f, ...j.f } } : a.s === 'live' && j.s === 'live' ? { ...j, run: { ...a.run, ...j.run, off: [0, 1, 2, 3].map(i => ((a.run || {}).off || [])[i] || ((j.run || {}).off || [])[i] || 0) } } : j; b.job = JSON.stringify(j); if (st.job.s === 'case' && foundN() >= needN()) st.job = { ...st.job, s: 'plan' }; }
+    if (m.did) { const o = { ...st.did }; for (const [k, d] of Object.entries(m.did)) { const q = o[k] || {}; o[k] = { n: Math.max(q.n || 0, d.n || 0), cool: Math.max(q.cool || 0, d.cool || 0), s: Math.max(q.s || 0, d.s || 0), p: q.p || d.p || 0 }; } st.did = o; b.did = JSON.stringify(m.did); }
+    if (m.job) { const a = st.job, j = m.job; st.job = mergeJob(a, j); b.job = JSON.stringify(j); }
     if (m.cars) retune(); if (!m.hm && n) hooks.toast(MATE.name + (n > 0 ? ' put $' : ' took $') + Math.abs(n).toLocaleString('en-US') + (n > 0 ? ' in the safe.' : ' out of the safe.'));
     if (m.hm > st.hm) { st.hm = b.hm = m.hm; applyGates(); palKey = ''; gpsT = 0; hooks.moved(HOMES[st.hm], MATE.name); } if (n || Object.keys(m).some(k => k !== 's')) { hooks.changed(); hooks.redraw(); }
   },

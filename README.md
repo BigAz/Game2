@@ -30,11 +30,11 @@ The game is split into chapters, and buying a home starts the next one. Homes ar
 | 1. Fresh out | Crummy garage | free | The Flats | |
 | 2. Dirty laundry | Trailer in the Yards | $3,500 | Northside Yards | Squeaky Clean Laundromat |
 | 3. All that glitters | Southgate apartment | $12,000 | Southgate | Sterling & Sons |
-| 4. Across the river | Lower East rowhouse | $35,000 | Lower East, Sundown Beach | |
-| 5. The good life | Hill house | $90,000 | Founders Hill, Eastbank | |
-| 6. The inner city | Inner city condo | $250,000 | Downtown | |
+| 4. Across the river | Lower East rowhouse | $35,000 | Lower East, Sundown Beach | The money truck |
+| 5. The good life | Hill house | $90,000 | Founders Hill, Eastbank | City Museum |
+| 6. The inner city | Inner city condo | $250,000 | Downtown | First Meridian Bank |
 
-You can keep doing the heists from earlier chapters. Each place needs 15 minutes to restock.
+You can keep doing the heists from earlier chapters.
 
 The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
 
@@ -74,7 +74,7 @@ Pick something up to look at it.
 - **The black market** is a case in the dark, and your mouse is the flashlight.
 - **Buyers** put your loot out on the table, sorted by type.
 - **The car lots** have a turntable and a speedometer, with a white mark for the car you drive now. Upgrades happen on the lift.
-- **Gerald's board** has the floor plan of each job. What you find while casing it gets marked on there.
+- **Gerald's board** has a poster for every big score, your crew, and the list of things to do before the night.
 - **Home** has four rooms. The first one shows all six homes, and the lights in the next one come on as your safe fills up.
 - **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin.
 
@@ -103,24 +103,28 @@ Going down costs half the cash you're carrying, so use it. It's also where the m
 ## Gerald and the crew
 Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
 
-## The laundromat (chapter 2)
-Squeaky Clean is a front for Tidewater's money. It's a one-person job, so there's no crew and nobody takes a cut.
+## The big scores
+Every home after the garage comes with one big heist. All five are up on Gerald's board from the start, with what they pay and a prize you can't buy anywhere. Each one pays about what the next home costs.
 
-1. **Case it.** Spot the two cameras and the guard inside, then go around back for the phone box, the back door, and the safe through the window.
-2. **Get lock picks.** The black market on the docks sells them for $900. They also open any locked door without a sound: hold E instead of kicking it.
-3. **Go in the back after closing.** They can't call the cops, so if a camera or guard catches you they call their own guys, who show up in waves. Cut the phone line first and nobody comes.
-4. **Pick the safe.** Move the mouse up and down (or use W and S) to lift the pin until the split lines up with the line, then click. There are five pins. Miss and the last one drops, and it makes noise.
-5. **Get paid.** The dryers are full of cash too. Bring it all to Gerald.
+| Chapter | Score | Worth about | Prize |
+|---|---|---|---|
+| 2 | Dirty Money, the laundromat | $10,500 | The laundry van, holds 8 bags |
+| 3 | The Sterling Star, the jewelry store | $36,000 | A solid gold pistol |
+| 4 | The Money Truck | $95,000 | The armored truck |
+| 5 | The Crown, the museum | $215,000 | You wear the crown |
+| 6 | First Meridian, the bank | $900,000 | A gold Redline R1 |
 
-## The jewelry store (chapter 3)
-Gerald's bigger job opens up when you live in Southgate, and this one you can bring a crew to.
+1. **Get ready.** Each score has 3 or 4 setups on Gerald's list. The ones marked Must do have to be done, the extras make the night easier. Do them in any order, press Go to put one on your GPS.
+   - **Look around:** walk in with your gun away, point at the cameras, the alarm box and a guard, and hold still. Every one you spot gets a photo.
+   - **Get gear:** buy it on the black market, or take it from the gang sitting on a crate of it.
+   - **Steal a ride:** find it, take it, lose the cops, drive it to Gerald.
+   - **Pick a pocket:** get right behind them and hold E. Let go when they say "Hm?", they're about to turn around.
+   - **Follow the truck:** not too close, not too far.
+   - **Cut the lines:** break every box before somebody fixes the first one.
+2. **Do it tonight.** Talk to Gerald and the night starts. You're in the van, it's 11 pm, and Gerald's in your ear.
+3. **Get paid.** Lose whoever is chasing you and hand the money to Gerald. It goes straight in your safe, minus the crew's cut. You get bonuses for doing it quietly, fast, unhurt, or with every setup done, and up to 3 stars.
 
-1. **Case it.** Walk into Sterling & Sons with your gun away. Hold the mouse on each of the three cameras, the alarm box, a guard and the back door until the ring fills. Don't do it too long with somebody watching.
-2. **Plan it.** Go back to Gerald and pick quiet (after closing, through the back) or loud (through the front, against the clock).
-3. **Do it.** Stay out of the camera cones, or smash or shoot the cameras. Cutting the alarm box kills all of them. The vault needs a safecracker or a steady hand.
-4. **Get paid.** Lose the cops and bring the bags to Gerald. He pays more than anyone, minus the crew's cut.
-
-Drivers leave a van out back, shooters come in with you, hackers turn the cameras off for a while, and safecrackers open the vault. If it goes wrong you can go straight back in.
+If it goes wrong, everything you set up still counts. Talk to Gerald and go again. Each place needs 15 minutes to restock before you can hit it twice.
 
 ## Gangs and hideouts
 Three gangs run the first three areas: Dogtooth in The Flats, Tidewater in Northside Yards and Nine Pins in Southgate. They stand around on street corners next to a stash. Hang around, pull a gun or touch the stash and they fight.
@@ -146,4 +150,4 @@ They drive along the streets, brake for corners, and send a second car around to
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/heist.js`, lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/night.js` (the night itself), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
