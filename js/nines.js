@@ -33,7 +33,7 @@ function ninesTick(dt) {
     if (NB.st === 'gone' || NB.st === 'off') { if (st.key) ninesHome(); else if (heat === 0 && offScreen(lx, ly, 90)) { ninesCar(bi, bj); NB.st = 'lookout'; NB.told = {}; NB.out = 0; } }
     if (NB.st === 'lookout') {
       if (D < 360 && !NB.told.near) { NB.told.near = 1; ninesSay(M.j.lookout); }
-      if (b.alarm > 0 || heat > 0 || st.key) { const w = st.key ? 'go' : 'run'; if (!NB.told[w]) { NB.told[w] = 1; ninesSay(st.key ? 'You got it. Go, go! I’ll meet you at the garage.' : 'Cops are coming! You got fifteen seconds!'); hooks.nines(st.key ? 'You got it. Get home. I’ll be there.' : 'Somebody called it in. You got about fifteen seconds. Move.'); } if (st.key && (NB.out += dt) > 1.6) ninesGo(); }
+      if (b.alarm > 0 || heat > 0 || st.key) { const w = st.key ? 'go' : 'run'; if (!NB.told[w]) { NB.told[w] = 1; ninesSay(st.key ? 'You got it. Go, go! I’ll meet you at the garage.' : 'Cops are coming! Five seconds!'); hooks.nines(st.key ? 'You got it. Get home. I’ll be there.' : 'Somebody called it in. They’ll be at the store in five seconds. Move.'); } if (st.key && (NB.out += dt) > 1.6) ninesGo(); }
     }
   }
   if (onFoot && D < 260) { NB.a += clamp(angd(NB.a, Math.atan2(P.y - NB.y, P.x - NB.x)), -4 * dt, 4 * dt); if (NB.st === 'wait' && !NB.told.hi && D < 150 && !M) { NB.told.hi = 1; ninesSay(P.car ? 'Pull up. I got something for you.' : 'There you are. I got something for you.'); } }

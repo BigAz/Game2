@@ -23,7 +23,7 @@ function talkTick(dt) {
 hooks.changed = () => {
   const j = JOBS[st.job]; let t, s;
   if (!st.home) { t = 'Go home'; s = P.car ? 'Follow the red dot to your garage. Go in and use the marked spot.' : 'Get in the car by the gate. Press F.'; }
-  else if (st.key) { t = 'Get back to the garage'; s = heat > 0 ? 'Shake the cops first if you can.' : 'Drop off ' + (JOBS.find(q => q.id === st.key) || j).grab + '.'; }
+  else if (st.key) { t = 'Get back to the garage'; s = heat > 0 ? unseen ? 'Cops are going to the store. Get out before they see you.' : 'Shake the cops first if you can.' : 'Drop off ' + (JOBS.find(q => q.id === st.key) || j).grab + '.'; }
   else if (M) { t = 'Rob ' + j.place; s = 'Grab ' + j.grab + '. ' + j.tip; }
   else if (j) { t = 'Free roam'; s = 'Do what you want. Nines has a job for you at ' + j.meet.name + '. Drive there to start it. T changes where the GPS points.'; } else { t = 'Lay low, stack money'; s = 'Chapter one is done. The whole city is open.'; }
   $('otitle').textContent = t; $('otext').textContent = s;
@@ -36,7 +36,7 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
-  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = 0; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; chunks.clear(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
+  st = s; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; chunks.clear(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
   M = null; st.key = null; JOBS.forEach((j, i) => { if (i < st.job) jobB[j.id].score.got = true; });
   P.car = null; P.dead = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; NB.car = null; NB.st = 'off'; NB.sayT = 0; P.a = P.w = 0; const h = st.home ? world.home.spot : world.start; P.x = st.home && st.x ? st.x : h.x; P.y = st.home && st.y ? st.y : h.y; if (blocksWalk(tileAt(P.x, P.y)) || (bAt(P.x, P.y) && bAt(P.x, P.y) !== world.home.id)) { P.x = h.x; P.y = h.y; }
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); radioT = 1.5; radioI = 0; msgs.length = 0; hooks.changed();
