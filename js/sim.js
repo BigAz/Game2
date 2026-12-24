@@ -202,10 +202,11 @@ function respawn() { if (NET.live) { NET.respawn(); return; } freshStreets(); P.
 /* ---------- cars ---------- */
 const mineCar = c => !NET.live || (c.own ? 1 : 0) === (NET.guest ? 1 : 0); // is this device in charge of this car?
 function mkCar(type, x, y, a, o) { const c = Object.assign({ nid: NET.id(), own: NET.guest ? 1 : 0, cs: cur, x, y, a, vx: 0, vy: 0, st: 0, thr: 0, col: pick(PAINT), dent: 0, t: 0, id: R() }, CARS[type], { type, trunk: null }, o); c.max0 = c.hp; if (c.mine) tune(c); cars.push(c); return c; }
+const backMax = c => clamp(c.max * .34, 72, 115); // top speed in reverse: about as fast as you can run
 function drive(c, dt) {
   const ca = Math.cos(c.a), sa = Math.sin(c.a); let f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
   const wet = (c.brake ? 1.3 : 4.6) * (c.hold || 1); // wet road: the back end slides
-  f += c.thr * c.acc * (c.thr < 0 && f > 0 ? 2.2 : c.thr < 0 ? .6 : 1 - Math.max(0, f) / c.max) * dt; f *= Math.exp(-(c.thr ? .15 : .9) * dt); if (c.brake) f *= Math.exp(-1.6 * dt);
+  const rm = backMax(c); f += c.thr * c.acc * (c.thr < 0 && f > 0 ? 2.2 : c.thr < 0 ? .6 * Math.max(0, 1 + f / rm) : 1 - Math.max(0, f) / c.max) * dt; if (c.thr < 0 && f < -rm) f = lerp(f, -rm, 1 - Math.exp(-2 * dt)); f *= Math.exp(-(c.thr ? .15 : .9) * dt); if (c.brake) f *= Math.exp(-1.6 * dt);
   l *= Math.exp(-wet * dt); c.steer = lerp(c.steer || 0, c.st, Math.min(1, dt * 7));
   c.a += c.steer * c.turn * clamp(f / 110, -1, 1) * (1 - .3 * clamp(Math.abs(f) / 340, 0, 1)) * (c.brake ? 1.35 : 1) * dt;
   const cb = Math.cos(c.a), sb = Math.sin(c.a); c.slip = Math.abs(l); c.f = f;
