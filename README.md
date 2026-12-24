@@ -58,6 +58,8 @@ The further you get, the nicer it is: The Flats is all rain, trash and cracked s
 
 The streets curve and bend, with roundabouts, T-junctions and a few roads that wind through parks. Traffic follows them and slows down for the turns.
 
+The city is a big piece of land in the sea, with bays, lakes, small islands, a lighthouse on a point and a river that bends through the middle.
+
 Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
 
 There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapons, and a black market on the docks.
@@ -220,3 +222,5 @@ You can drive through shop and house windows and doors, but it's loud and it set
 
 ## Tweaking it
 Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+
+The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

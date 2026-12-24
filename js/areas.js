@@ -14,7 +14,7 @@ function applyGates() { // put barriers around everything that isn't open yet
     const b = blockTile(x, y); if (b >= 0) { allow[k] = +(blockTier[b] <= openTier()); continue; } const o = owner[k]; allow[k] = o < 0 ? 0 : eo[o]; if (o >= 0 && !eo[o]) { const e = edges[o]; for (const n of [e.a, e.b]) if (no[n] && hyp(nodes[n].x - x * T - 8, nodes[n].y - y * T - 8) < (nodes[n].ring ? RING + 44 : 118)) allow[k] = 1; }
   }
   tidyEdge(); for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = idx(x, y); if (allow[k] || solid[k] && solid[k] !== S.TREE && solid[k] !== S.FENCE) continue; for (let q = 0; q < 9; q++) if (allow[k + (q % 3 - 1) + ((q / 3 | 0) - 1) * MW]) { if (solid[k]) gateWas.set(k, solid[k]); solid[k] = S.GATE; gates.push(k); break; } }
-  const c = lockC.getContext('2d'), d = c.createImageData(MW, MH); for (let k = 0; k < MW * MH; k++) if (!allow[k]) { d.data[k * 4] = 10; d.data[k * 4 + 1] = 9; d.data[k * 4 + 2] = 14; d.data[k * 4 + 3] = 188; } c.putImageData(d, 0, 0);
+  const c = lockC.getContext('2d'), d = c.createImageData(MW, MH); for (let k = 0; k < MW * MH; k++) if (!allow[k] && ground[k] !== G.WATER) { d.data[k * 4] = 10; d.data[k * 4 + 1] = 9; d.data[k * 4 + 2] = 14; d.data[k * 4 + 3] = 160; } c.putImageData(d, 0, 0);
   lineUp(); chunks.clear();
 }
 /* The barriers stand on tiles, so along a curved street they'd climb it like stairs. This follows them from tile to
@@ -49,7 +49,7 @@ function offBlocks(o, r) { // the solid part of a barrier is the line you can se
   for (const b of l) { const dx = o.x - b.x, dy = o.y - b.y, R0 = b.l / 2 + r; if (dx > R0 || dx < -R0 || dy > R0 || dy < -R0) continue; const c = Math.cos(b.a), s = Math.sin(b.a), u = clamp(dx * c + dy * s, -b.l / 2, b.l / 2), nx = dx - u * c, ny = dy - u * s, d = hyp(nx, ny); if (d >= r || d < .01) continue; o.x += nx / d * (r - d); o.y += ny / d * (r - d); }
 }
 const isOpenAt = (x, y) => { const a = x / T | 0, b = y / T | 0; return inMap(a, b) && !!allow[idx(a, b)]; };
-const areaAt = (x, y) => clamp(blockNice[clamp((y / T - MX) / PITCH | 0, 0, NBY - 1) * NBX + clamp((x / T - MX) / PITCH | 0, 0, NBX - 1)], 0, TRAFFIC.length - 1);
+const areaAt = (x, y) => { const [i, j] = cellOf(x / T, y / T); return clamp(blockNice[clamp(j, 0, NBY - 1) * NBX + clamp(i, 0, NBX - 1)], 0, TRAFFIC.length - 1); };
 const randType = (x, y) => pick(TRAFFIC[areaAt(x, y)]);
 
 let gateT = 0;

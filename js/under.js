@@ -7,7 +7,7 @@ const markOf = (b, c) => { for (let y = 0; y < b.h; y++) { const x = (b.rows[y] 
 const deepAt = q => q.y > CITYH * T, inRed = q => bAt(q.x, q.y) === world.red.id, inStudio = q => bAt(q.x, q.y) === world.studio.id;
 
 /* ---------- the doors ---------- */
-const distOf = b => districtAt(Math.floor((b.x + b.w / 2 - MX - 3) / PITCH), Math.floor((b.y + b.h / 2 - MX - 3) / PITCH));
+const distOf = b => districtAt(...cellOf(b.x + b.w / 2, b.y + b.h / 2));
 function doorSpots(b) { // places along a plain stretch of outside wall, with a clear way to the sidewalk
   const o = []; for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const n = dx ? b.h : b.w; if (n < 6) continue;
     for (const f of [0, 1, -1, 2, -2, 3, -3]) { const m = (n >> 1) + f; if (m < 2 || m > n - 3) continue; const x0 = dx ? dx > 0 ? b.x + b.w : b.x - 1 : b.x + m, y0 = dx ? b.y + m : dy > 0 ? b.y + b.h : b.y - 1; let ok = true, k = 0; for (let a = -1; a <= 1; a++) if (solid0[idx(x0 - dx + (dx ? 0 : a), y0 - dy + (dx ? a : 0))] !== S.WALL) ok = false;
