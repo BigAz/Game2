@@ -89,7 +89,7 @@ function goUp() {
   warp({ x: s.x + s.dx * 8, y: s.y + s.dy * 8 }, 'Up'); if (!was) return; if (RL.s < 2) RL.who = ME; RL.s = 2; RL.up = 5; tellRL(); msgs.length = 0; msgs.push(['Tino', TINO_OUT.air], ['Tino', TINO_OUT.here]); if (RL.al) { crime(100); heat = Math.max(heat, 62); } else RL.late = 14; hooks.stage('Take him home', 'Get Tino to your place');
 }
 function lastMission() { // you have everything. Only now does the place exist: a door somewhere, a red line on the ground, and radios that go dead near it
-  TL.open = true; if (tale().out) return; snd.play('go'); hooks.stage('Redline', 'The last job. Find the door and get Tino out'); msgs.push(['Gerald', TINO_OUT.start]); wallMap.k = ''; hooks.changed(); save();
+  TL.open = true; if (tale().out) return; if (!tale().calls.where) TL.next = Math.min(TL.next, st.played + 18); snd.play('go'); hooks.stage('Redline', 'The last job. Find the door and get Tino out'); msgs.push(['Gerald', TINO_OUT.start]); wallMap.k = ''; hooks.changed(); save();
 }
 function underTick(dt) { // once a frame, on both devices
   if (TL.scene) sceneTick(dt); const t = tale(); if (redOpen() && !TL.open && !live() && !hunted() && !ME.dead && quietNow()) lastMission(); if (redOpen() && !t.door && !ME.car && !deepAt(ME) && hyp(site().x - ME.x, site().y - ME.y) < 46) { t.door = 1; if (!t.out) hooks.toast(hasClue('line') ? 'A red line, and it goes right under this door.' : 'Somebody painted a red line on the ground here. It goes right under this door.'); if (!t.out) hooks.others('found a door with a red line going under it.'); save(); } if (RL.late > 0 && (RL.late -= dt) <= 0 && RL.s === 2) { hooks.toast('They found the empty cell.'); NET.all('to', 'They found the empty cell.'); crime(80); }

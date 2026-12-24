@@ -4,7 +4,7 @@
 'use strict';
 const guest = () => NET.live && NET.guest, toPh = n => { if ((jobRun().ph || 0) < n) setRun({ ph: n }); }, inside = q => !!H.b && !q.car && !q.dead && bAt(q.x, q.y) === H.b.id, anyIn = () => duo().some(inside), siteD = () => H.b ? Math.min(...duo().filter(q => !q.dead).map(q => hyp(q.x - H.cx, q.y - H.cy)), 1e9) : 1e9;
 const crewSay = (j, s, must) => { const c = j === 'Gerald' || j === 'Tino' ? { name: j } : crewWith(j) || (must ? { name: 'Gerald' } : null); if (c && !(j === 'Tino' && !jobNow().tino)) msgs.push([c.name, s]); }, urgent = (j, s) => { msgs.length = 0; msgT = Math.min(msgT, .01); crewSay(j, s, 1); };
-const cashIn = v => usd(takeHere()) + ' so far. ' + v, goons = () => cars.filter(c => c.ai === 'goon' && !c.boom), cTruck = () => cars.find(c => c.type === 'armor' && !c.mine && !c.boom), doorPt = d => ({ x: d.x, y: d.y + (d === H.back ? -26 : 26) });
+const cashIn = v => usd(gotAll()) + ' so far. ' + v, goons = () => cars.filter(c => c.ai === 'goon' && !c.boom), cTruck = () => cars.find(c => c.type === 'armor' && !c.mine && !c.boom), doorPt = d => ({ x: d.x, y: d.y + (d === H.back ? -26 : 26) });
 hooks.stage = (t, s, small) => { H.stage = { t, s, k: 0, small }; };
 
 /* ---------- starting it ---------- */
@@ -198,6 +198,10 @@ function drawNight(on) {
   if (lasersOn()) for (const l of lasers) if (l.b === H.b.id) { const up = beamOn(l); g.fillStyle = '#23262a'; g.fillRect(l.x0 - 2, l.y - 3, 4, 6); g.fillRect(l.x1 - 2, l.y - 3, 4, 6); if (up) { g.strokeStyle = 'rgba(255,40,40,.3)'; g.lineWidth = 5; g.beginPath(); g.moveTo(l.x0, l.y); g.lineTo(l.x1, l.y); g.stroke(); g.strokeStyle = '#ff5a4a'; g.lineWidth = 1.3; g.stroke(); } else { g.strokeStyle = 'rgba(255,70,60,.16)'; g.lineWidth = 1; g.setLineDash([2, 7]); g.beginPath(); g.moveTo(l.x0, l.y); g.lineTo(l.x1, l.y); g.stroke(); g.setLineDash([]); } }
 }
 function nightHud(F) {
+  { const l = gotList(), all = gotAll(); if (all > 0 && l.length > 1) { // who's bagged how much, on the right
+    const X = view.w - 22, h = 21, H0 = (l.length + 1) * h + 15; let y = Math.min(Math.max(204, (HUD.ry || 0) + 8), view.h - 272 - H0), w = 0; g.font = F(17, 700); for (const [n, v] of l) w = Math.max(w, g.measureText(n + '   ' + usd(v)).width); w = Math.max(w, g.measureText('Everyone   ' + usd(all)).width + 14) + 26; g.fillStyle = 'rgba(14,13,16,.74)'; g.beginPath(); g.roundRect(X - w, y, w + 4, H0, 6); g.fill(); y += 20;
+    for (const [n, v, c] of l) { g.font = F(17, 700); g.textAlign = 'left'; g.fillStyle = c; g.fillText(n, X - w + 11, y); g.textAlign = 'right'; g.fillStyle = v ? '#e8dfc9' : '#8b8377'; g.fillText(usd(v), X - 7, y); y += h; }
+    g.fillStyle = 'rgba(232,223,201,.25)'; g.fillRect(X - w + 11, y - 14, w - 18, 1); y += 4; g.font = F(18, 800); g.textAlign = 'left'; g.fillStyle = '#f3ead4'; g.fillText('Everyone', X - w + 11, y); g.textAlign = 'right'; g.fillStyle = '#9fe08a'; g.fillText(usd(all), X - 7, y); } }
   const r = jobRun(); if (mini && mini.k === 'lift') drawLift(F); if (jobId() === 'convoy' && H.ph === 1) { const c = cTruck(), k = c && c.stop !== undefined ? c.stop : H.stop; if (k !== undefined) barHud(F, 96, Math.max(0, k) / 100, k < 35 ? '#ff5a44' : '#e8c14f', 'The money truck'); }
   if (jobId() === 'bank' && H.ph === 3) { const j = (r.j || 0) > (r.jf || 0); barHud(F, 96, (r.dp || 0) / 100, j ? '#ff5a44' : '#9fe08a', j ? 'Jammed! Fix the drill' : 'The drill'); } if (H.trk > 0 && H.ph === 4) barHud(F, 96, H.trk / 42, '#ff5a44', 'Tracker'); if (jobId() === 'museum' && dim(H.b) && H.pw > 0) barHud(F, 96, H.pw / 110, H.pw < 15 ? '#ff5a44' : '#8fb8ff', 'Backup power');
 }

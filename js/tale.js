@@ -17,7 +17,7 @@ const PHONES = [], POSTERS = []; { // one every few streets, and one near each h
 }
 const siteDist = () => site().d, linesOf = c => typeof c.l === 'function' ? c.l(siteDist()) : c.l;
 function nextCall() {
-  const t = tale(), s = CALLS.find(c => st.hm >= c.hm && !t.calls[c.id] && (!c.need || t.calls[c.need])), r = t.calls.first && REACT.find(c => !t.calls[c.id] && c.if()); if (TL.last === 's' && r) return r; if (s) return s; if (r) return r;
+  const t = tale(), big = CALLS.find(c => c.id === 'where'); if (redOpen() && !t.calls.where) return big; const s = CALLS.find(c => st.hm >= c.hm && !t.calls[c.id] && (!c.go || redOpen()) && (!c.need || t.calls[c.need])), r = t.calls.first && REACT.find(c => !t.calls[c.id] && c.if()); if (TL.last === 's' && r) return r; if (s) return s; if (r) return r;
   return st.played - (TL.did || 0) > 420 ? { id: '', l: [IDLE[TL.n++ % IDLE.length]] } : null;
 }
 function ringTick(dt) {
@@ -33,15 +33,16 @@ function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.nex
 function callTick() {
   const c = TL.call; if (!c) return; if (hyp(c.p.x - ME.x, c.p.y - ME.y) > 80 || ME.car) { hangUp('You hung up.'); return; } if (c.p.down) { hangUp('The line’s dead.'); return; } if (hunted() || ME.dead) { hangUp('You had to hang up.'); return; }
   if (msgT > 0 || msgs.length) return; if (c.i < c.l.length) { hooks.line('Tino', c.l[c.i++]); return; }
-  const t = tale(), q = c.c; TL.call = null; TL.did = st.played; TL.last = q.hm === undefined ? 'r' : 's'; TL.next = st.played + (q.hm === undefined ? 200 : 230); if (q.id) t.calls[q.id] = 1; snd.play('hang'); if (q.clue) addClue(q.clue, 'Tino, on the phone'); save();
+  const t = tale(), q = c.c; TL.call = null; TL.did = st.played; TL.last = q.hm === undefined ? 'r' : 's'; TL.next = st.played + (q.hm === undefined ? 200 : 230); if (q.id) t.calls[q.id] = 1; snd.play('hang'); for (const id of [].concat(q.clue || [])) addClue(id, 'Tino, on the phone'); hooks.changed(); save();
 }
 
 /* ---------- clues ---------- */
-const clueText = id => { const c = CLUES[id]; return typeof c.t === 'function' ? c.t(siteDist()) : c.t; }, hasClue = id => !!tale().clues[id], nOf = l => l.filter(hasClue).length;
+const clueText = id => { const c = CLUES[id]; return typeof c.t === 'function' ? c.t(siteDist()) : c.t; }, hasClue = id => !!tale().clues[id] && (!LATER.includes(id) || redOpen()), nOf = l => l.filter(hasClue).length;
 function addClue(id, from) { const t = tale(); if (t.clues[id]) return; t.clues[id] = from || 'Found'; snd.play('paper'); hooks.clue(id); NET.all('cl', ME.pid || 0, id); hooks.changed(); save(); }
 function nextClue() { // whichever side of the wall is emptier
-  const t = tale(), l = FOUND.map(q => q.find(id => !t.clues[id])).map((id, i) => id && CLUES[id].hm <= st.hm ? [id, FOUND[i].filter(q => t.clues[q]).length / FOUND[i].length] : null).filter(Boolean).sort((a, b) => a[1] - b[1]); if (l.length) return l[0][0];
-  return !t.clues.card && !t.out && st.hm >= CLUES.card.hm && nOf(WHERES) >= 5 ? 'card' : null; // never had it out with him? The card turns up on its own
+  const t = tale(); if (!t.clues.card && !t.out && st.hm >= CLUES.card.hm && digitN() >= 5) return 'card'; // all that's missing
+  const l = FOUND.map(q => q.find(id => !t.clues[id])).map((id, i) => id && CLUES[id].hm <= st.hm && (!LATER.includes(id) || redOpen()) ? [id, FOUND[i].filter(q => t.clues[q]).length / FOUND[i].length] : null).filter(Boolean).sort((a, b) => a[1] - b[1]); if (l.length) return l[0][0];
+  return !t.clues.card && !t.out && st.hm >= CLUES.card.hm ? 'card' : null; // never had it out with him? The card turns up on its own
 }
 const FIVE = ['laundry', 'jewel', 'convoy', 'museum', 'bank'], codeNum = i => mixN(st.seed || 1, 600 + i) % 10, digitN = () => FIVE.filter(k => didOf(k).n).length, redOpen = () => !!tale().out || digitN() >= 5 && hasClue('card'), codeText = () => FIVE.map((k, i) => didOf(k).n ? codeNum(i) : '_').join(' ');
 function gotDigit(id) { // after a big score, the first time

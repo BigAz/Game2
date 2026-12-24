@@ -21,6 +21,7 @@ Up to four people can play in the same city.
 - Press F at a friend's car to ride along. You can shoot from the passenger seat. Throw a bag at a friend and they catch it.
 - **Going down:** online you have 30 seconds before you're out. A friend can hold E next to you to get you back up, and you keep your cash and bags. Hold X to give up.
 - **Heists:** if you're out during a heist or the breakout, you watch your friends until it's over. A and D switch who you're watching. If everybody goes down, the job fails.
+- **Who got what:** during a heist, a list on the right shows how much each of you has bagged and the total. The payday screen shows it again, along with anything you lost on the way.
 - **The cops' clock:** on a heist, nobody comes before the countdown runs out, even if somebody in the street calls them.
 - When somebody finds a clue, picks up a payphone, buys something or gets chased, everybody hears about it. The car radio plays the same thing for everybody at the same time.
 - Everybody has their own color on the map. The pause menu can jump you to any friend. The city keeps going while you're in menus.
@@ -59,7 +60,7 @@ There are no story missions, and nothing ever tells you to go do one. The story 
 
 - **Payphones ring** when you walk or drive by. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
 - **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
-- **Redline isn't anywhere until the last mission.** Once you have all five numbers and the red card, the last job starts and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
+- **Redline isn't anywhere until the last mission.** Until then Tino won't even talk about where he is, because the guard listening would hang up on him. Once you have all five numbers and the red card, the last job starts: he calls and tells you everything he's heard in there, and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
 - **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
 - **Breaking Tino out is the last thing in the game.** The door needs a red card and five numbers, and each of the five big scores has one of them. Doing it can be quiet or very loud, and it's the end of the story. You can keep playing after.
 - **Your crew** rides along if you ask them outside your home. Each of them has things to say, and some of it matters.

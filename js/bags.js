@@ -27,7 +27,7 @@ function addLoot(it) {
     if (handsFull()) { hooks.toast('Second bag takes a hand. Pistols only until you stow it.'); if (isLong(G0())) { P.gun = carried().find(g => g.hand)?.id || 'fists'; P.reload = 0; } }
     if (!st.tips.bag) { st.tips.bag = 1; hooks.tip('Loot goes in a bag. Put bags in a trunk, then sell them at the pawn shop. Go down holding one and it stays where you fell. Hold G to throw one.'); }
   }
-  b.items.push(it); kindTip(it); return true;
+  b.items.push(it); kindTip(it); if (it.h && live()) { const k = 'b' + (ME.pid || 0); setRun({ [k]: (jobRun()[k] || 0) + it.v }); } return true; // who bagged how much tonight
 }
 function dropBag() { if (P.car || P.dead) return; const b = st.bags.pop(); if (!b) { hooks.toast('You’re not carrying a bag.'); return; } dropPick({ k: 'bag', bag: b, x: Math.round(P.x + Math.cos(P.a) * 16), y: Math.round(P.y + Math.sin(P.a) * 16), t: 900 }); snd.play('thud'); hooks.toast('Dropped a bag.'); hooks.changed(); }
 

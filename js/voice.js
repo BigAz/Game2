@@ -1337,5 +1337,37 @@ const VOICE = {
  "That’s everything. Five numbers and the card. There’s nothing left to plan. Find that door, and go get your boy.": [
   "ger-65.mp3",
   6.31
+ ],
+ "You’re going to ask me where I am. Don’t. The guard lets me talk, but he listens. If I start guessing out loud, he hangs up. He already did it once.": [
+  "tph-51.mp3",
+  8.32
+ ],
+ "So I’m keeping a list in my head. Everything I hear, everything I smell. When you’re ready to come get me, I mean really ready, I’ll tell you all of it at once.": [
+  "tph-52.mp3",
+  8.87
+ ],
+ "Until then, we don’t talk about it. Deal? Deal. Tell me about outside instead.": [
+  "tph-53.mp3",
+  4.31
+ ],
+ "My list’s getting good. No, I’m not telling you. Have you got all five numbers yet? Then you’re not ready.": [
+  "tph-54.mp3",
+  5.74
+ ],
+ "I’ll say this much. There’s a guy down the hall who sings in his sleep. That’s not on the list. That’s just my life now.": [
+  "tph-55.mp3",
+  6.57
+ ],
+ "Gerald got word to me. You’ve got everything? All five? Okay. The guard’s asleep. Here’s my whole list.": [
+  "tph-56.mp3",
+  5.8
+ ],
+ "And radios don’t work down here. The guards complain about it all day. You walk in with a radio, and it just dies.": [
+  "tph-57.mp3",
+  6.74
+ ],
+ "That’s the list. Come get me.": [
+  "tph-58.mp3",
+  1.62
  ]
 };

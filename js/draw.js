@@ -471,9 +471,10 @@ function hud(dt) {
       const m = Math.min(G1.mag, 30), f = P.reload > 0 ? 1 - P.reload / G1.reload : n / G1.mag, bw = Math.min(8, 150 / m), X0 = Wd - 22 - m * bw; for (let i = 0; i < m; i++) { const on = m - 1 - i < f * m - .001; g.fillStyle = on ? G1.pellets ? '#e0584a' : '#e8bc5a' : 'rgba(14,13,16,.6)'; g.fillRect(X0 + i * bw, 125, bw - 1.8, 9); if (on) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(X0 + i * bw, 125, bw - 1.8, 2.5); } } }
     else tx(meleeNow().name, Wd - 34 - w, Y + 7, F(22, 600), '#e8dfc9');
   }
-  if (!WATCH) { // your bags, then what's in them
+  HUD.ry = 140; if (!WATCH) { // your bags, then what's in them
     let Y2 = 170; const t = car0 => trunkOf(car0).length, ln = (s, c, f) => { tx(s, Wd - 22, Y2, f || F(18, 600), c); Y2 += 23; }; if (st.bags.length) { st.bags.forEach((b, i) => { const q = pictOf('b' + Math.round(bagFill(b) / BAGMAX * 8), () => LOOK.bag(Math.round(bagFill(b) / BAGMAX * 8) / 8)); if (q) g.drawImage(q.cv, Wd - 22 - (st.bags.length - i) * 62 + 4, 142, 58, 58 * q.vh / q.vw); }); tx('$' + worth(st.bags).toLocaleString('en-US'), Wd - 30 - st.bags.length * 62, 172, F(24, 800), '#e8dfc9'); Y2 = 206; } else Y2 = 158;
     if (isHot(P.car)) { const n = Math.ceil(P.car.hot - time); ln('Reported stolen, ' + (n / 60 | 0) + ':' + String(n % 60).padStart(2, '0'), '#ff8a78', F(20)); } if (P.car) ln('Trunk ' + t(P.car) + ' of ' + trunkCap(P.car) + (t(P.car) ? ', $' + worth(trunkOf(P.car)).toLocaleString('en-US') : ''), '#cfc5b0');
+    HUD.ry = Y2 - 12;
   }
   if (!WATCH) { // switch weapons and everything you're carrying slides in for a second
     const key = P.gun + meleeNow().id + P.car; if (HUD.gun !== key) { if (HUD.gun !== undefined && HUD.car === P.car && HUD.st === st) HUD.gt = 1.5; HUD.gun = key; HUD.car = P.car; } HUD.gt = Math.max(0, (HUD.gt || 0) - dt); if (HUD.gt > 0 && !P.dead) { const l = carried(), a = clamp(Math.min(HUD.gt * 4, (1.5 - HUD.gt) * 9), 0, 1), cw = 128, X0 = Wd / 2 - l.length * cw / 2, Y = H - (radioOn > 0 && Wd > 1100 ? 196 : 104) + (1 - a) * 26; // above the radio if Lou's talking

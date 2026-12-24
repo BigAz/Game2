@@ -1,6 +1,6 @@
 // REDLINE - the story. Nobody makes you follow it. It finds you while you do other things.
 // All the words are in here: Tino's calls, the clues, what your crew talks about in the car, the names people give you.
-// Rule for this file: nobody ever says where Tino is. Not him, not Gerald, not Lou. The hiding place is different in every save, and it isn't
+// Rule for this file: nobody ever says where Tino is, and until the last mission he doesn't even talk about it. Not him, not Gerald, not Lou. The hiding place is different in every save, and it isn't
 // anywhere in the city until the last mission starts (redOpen in tale.js).
 'use strict';
 const NEWTALE = () => ({ calls: {}, clues: {}, rep: { quiet: 0, loud: 0, crash: 0, fists: 0, slip: 0, lives: 0 }, had: {}, rob: {}, shut: {}, talk: {}, nick: '', nickT: 0, missed: 0, solved: 0, end: '', endT: 0, door: 0, out: 0 });
@@ -19,18 +19,20 @@ const HEAR = { // what comes down the vent over Tino's bed
 };
 
 /* ---------- Tino's calls ---------- */
-// hm = the home you need before he calls about it. clue = goes on your wall. need = another call or clue that has to come first
+// hm = the home you need before he calls about it. clue = goes on your wall. need = another call that has to come first. go = not until the last mission
 const CALLS = [
   { id: 'first', hm: 0, clue: 'line', l: ['Yo. You picked up! Don’t say my name. Okay, say it once. It’s good to hear you.', 'They moved me the night before you got out. Bag on my head, an hour in a van. I swear we turned left nine times.', 'They call this place Redline. There’s a red line painted on the floor, and you don’t cross it. Ever.', 'Nobody will tell me where I am. I asked a guard and he laughed for like a minute. Anyway. Don’t worry about me. Go get rich.'] },
   { id: 'night', hm: 0, need: 'first', l: ['You want to know how I’m calling you? There’s a guard here who can’t play cards. He owes me forty minutes of phone.', 'You ever think about that night? We were quiet. We were so quiet. And they were already inside, sitting there with the lights off.', 'Somebody told them. I’m not saying go find out who. I’m just saying, somebody told them.'] },
-  { id: 'boats', hm: 1, need: 'first', clue: 'boats', l: d => SEASIDE.includes(d) ? ['I figured something out. At night, when the pipes stop, I can hear boats. Big ones, with the horns.', 'So I’m near the docks, or the beach. That’s something, right? That’s something.'] : ['I’ve been listening for boats. I grew up by the docks, I’d know one anywhere. Nothing. Not one horn.', 'So I’m not near the docks, and I’m not near the beach. That’s something, right? That’s something.'] },
-  { id: 'beds', hm: 2, need: 'boats', l: ['You know what’s weird? Nobody in here ever saw a judge. One guy’s here because he owed somebody money. One guy’s here by accident. We think.', 'There’s a company that runs this place. They get paid for every bed that’s full. So they really like it when the beds are full.'] },
-  { id: 'keypad', hm: 2, need: 'boats', l: ['There’s a keypad on the way in here. I heard it beep when they brought me in. Five numbers.', 'One guard says nobody knows all five. Five rich places pay for this prison, and each one keeps one number. How paranoid is that?'] },
+  { id: 'rule', hm: 1, need: 'first', l: ['You’re going to ask me where I am. Don’t. The guard lets me talk, but he listens. If I start guessing out loud, he hangs up. He already did it once.', 'So I’m keeping a list in my head. Everything I hear, everything I smell. When you’re ready to come get me, I mean really ready, I’ll tell you all of it at once.', 'Until then, we don’t talk about it. Deal? Deal. Tell me about outside instead.'] },
+  { id: 'beds', hm: 2, need: 'rule', l: ['You know what’s weird? Nobody in here ever saw a judge. One guy’s here because he owed somebody money. One guy’s here by accident. We think.', 'There’s a company that runs this place. They get paid for every bed that’s full. So they really like it when the beds are full.'] },
+  { id: 'keypad', hm: 2, need: 'rule', l: ['There’s a keypad on the way in here. I heard it beep when they brought me in. Five numbers.', 'One guard says nobody knows all five. Five rich places pay for this prison, and each one keeps one number. How paranoid is that?'] },
   { id: 'who', hm: 2, need: 'night', l: ['Four people knew about our job. You, me, the guy who sold us the van. And I might’ve told somebody else. Let me think about it.', 'I talk too much. You know that. Everybody knows that.'] },
-  { id: 'vent', hm: 3, need: 'boats', clue: 'hear', l: d => ['Okay, new one. There’s a vent over my bed. If I stand on the sink, I can hear the street.', HEAR[d], 'You know this city better than I do. Does that sound like anywhere to you?'] },
+  { id: 'list', hm: 3, need: 'keypad', l: ['My list’s getting good. No, I’m not telling you. Have you got all five numbers yet? Then you’re not ready.', 'I’ll say this much. There’s a guy down the hall who sings in his sleep. That’s not on the list. That’s just my life now.'] },
   { id: 'radio', hm: 4, need: 'who', l: ['I remembered something. I used to call in to that radio show. Every night, almost. He’d keep me on the line for an hour. He was nice to me.', 'It’s probably nothing. Forget it.'] },
-  { id: 'dot', hm: 4, need: 'vent', l: ['There’s a map on the wall in the office here. I walked by it today. This place is on it. No name, just a red dot.', 'They pulled me away before I could read the streets. I was this close. I could’ve read you the street!'] },
-  { id: 'moving', hm: 5, need: 'vent', l: ['They’re moving people again. Not me yet. I’m not scared. I’m just saying, if you’ve got anything going on this week, maybe don’t.'] },
+  { id: 'dot', hm: 4, go: 1, need: 'where', l: ['There’s a map on the wall in the office here. I walked by it today. This place is on it. No name, just a red dot.', 'They pulled me away before I could read the streets. I was this close. I could’ve read you the street!'] },
+  { id: 'moving', hm: 5, need: 'list', l: ['They’re moving people again. Not me yet. I’m not scared. I’m just saying, if you’ve got anything going on this week, maybe don’t.'] },
+  // the last mission: everything he's been keeping to himself, all at once
+  { id: 'where', hm: 5, go: 1, clue: ['boats', 'hear'], l: d => ['Gerald got word to me. You’ve got everything? All five? Okay. The guard’s asleep. Here’s my whole list.', ...(SEASIDE.includes(d) ? ['I figured something out. At night, when the pipes stop, I can hear boats. Big ones, with the horns.', 'So I’m near the docks, or the beach. That’s something, right? That’s something.'] : ['I’ve been listening for boats. I grew up by the docks, I’d know one anywhere. Nothing. Not one horn.', 'So I’m not near the docks, and I’m not near the beach. That’s something, right? That’s something.']), 'And radios don’t work down here. The guards complain about it all day. You walk in with a radio, and it just dies.', 'Okay, new one. There’s a vent over my bed. If I stand on the sink, I can hear the street.', HEAR[d], 'You know this city better than I do. Does that sound like anywhere to you?', 'That’s the list. Come get me.'] },
 ];
 // He hears what you've been up to. Each of these happens once
 const REACT = [
@@ -60,7 +62,7 @@ const CLUES = {
   tape: { th: 'who', hm: 2, n: 'A cassette tape', t: 'The tip line, four years ago. Somebody is whispering your job into it. Behind the voice, a chair squeaks.', say: 'Two of them. Two o’clock, at the warehouse. The loud one’s called Tino.' },
   photo: { th: 'who', hm: 3, n: 'A photo', t: 'A table at Dot’s Diner, the night before the job. Tino’s laughing. In the corner there’s a hand with five fingers, holding a coffee mug. All you can read is ON A.' },
   check: { th: 'who', hm: 4, n: 'A check', t: 'From the company that runs Redline. “For the electric bill. Thank you for listening.” They pay it every month.' },
-  line: { th: 'where', hm: 0, n: 'What Tino said', t: 'There’s a red line painted on the floor in there. If Redline has a front door, the line might come out of it.' },
+  line: { th: 'where', hm: 0, n: 'What Tino said', t: () => redOpen() ? 'There’s a red line painted on the floor in there. If Redline has a front door, the line might come out of it.' : 'They call the place Redline. There’s a red line painted on the floor, and nobody’s allowed to cross it.' },
   boats: { th: 'where', hm: 1, n: 'What Tino hears', t: d => SEASIDE.includes(d) ? 'Big boats, at night. So it’s near the docks or the beach.' : 'No boats at all. So it’s not near the docks or the beach.' },
   slip: { th: 'where', hm: 2, n: 'A delivery slip', t: d => 'Forty mattresses. No name and no address. Just a stamp: “' + (WESTSIDE.includes(d) ? 'West' : 'East') + ' side of the river only.”' },
   plans: { th: 'where', hm: 2, n: 'Half a blueprint', t: 'It’s all underground, below a normal building. A note says the roof blocks every radio near it.' },
@@ -69,6 +71,7 @@ const CLUES = {
   code: { th: 'where', hm: 1, n: 'A door code', t: () => 'Five places pay for Redline, and each one keeps one number. You have ' + digitN() + ' of 5: ' + codeText() + '. ' + (digitN() < 5 ? 'The rest are in the big scores.' : 'That’s all of them.') },
   card: { th: 'where', hm: 5, n: 'A red keycard', t: 'No name on it. It has to open something.' },
 };
+const LATER = ['boats', 'slip', 'plans', 'hear', 'bill']; // anything about where he is stays out of the game until the last mission, because until then he isn't anywhere
 const WHOS = ['news', 'list', 'phone', 'tape', 'photo', 'check'], WHERES = ['line', 'boats', 'slip', 'plans', 'hear', 'bill'], FOUND = [['news', 'list', 'phone', 'tape', 'photo', 'check'], ['slip', 'plans', 'bill']];
 const HIDES = { S: .55, X: .6, A: .5, stash: .45, l: .34, j: .26, U: .6, m: .12, R: .1, T: .1, P: .2 }; // how likely each thing is to have one in it
 
