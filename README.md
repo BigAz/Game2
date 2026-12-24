@@ -55,7 +55,7 @@ There are no story missions, and nothing ever tells you to go do one. The story 
 - **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
 - **You work it out.** The game never marks Redline on the map or says which building it's under. It's in a different place in every save file. Read the wall, cross off the parts of town that don't fit, and go look.
 - **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
-- **Breaking Tino out** can be quiet or very loud.
+- **Breaking Tino out is the last thing in the game.** The door needs a red card and five numbers, and each of the five big scores has one of them. Doing it can be quiet or very loud, and it's the end of the story. You can keep playing after.
 - **Your crew** rides along if you ask them outside your home. Each of them has things to say, and some of it matters.
 
 The city keeps track of you too. The radio and the newspaper give you a name based on how you play, and it can change. Wanted posters go up with your face on them, people paint the roofs after a big score, and a store you keep robbing closes down. What you've stolen fills up your place.

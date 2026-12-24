@@ -4,7 +4,7 @@
 const tale = () => st.tale && st.tale.rep ? st.tale : (st.tale = { ...NEWTALE(), ...st.tale });
 const TL = { ring: null, call: null, next: 100, last: '', clueT: 0, miss: 0, v: 0, crashT: 0, max: 0, was: 0, dead: 0, nickC: 2, shutC: 1, lie: 20, hiss: 0, hissing: 0, n: 0 };
 const RIDE = { n: '', t: 12, away: 0, crashT: 0, cops: 0 };
-function taleReset() { const n = Object.values(tale().calls).length; Object.assign(TL, { ring: null, call: null, next: st.played + (n ? 45 : Math.max(5, 100 - st.played)), last: '', clueT: 0, miss: 0, v: 0, max: 0, was: 0, dead: 0, lie: 20, hissing: 0, said: 0 }); Object.assign(RIDE, { n: '', t: 12, away: 0, cops: 0 }); underReset(); for (const b of buildings) if (b) b.boards = 0; deco.k = ''; MURALS.k = ''; }
+function taleReset() { const n = Object.values(tale().calls).length; Object.assign(TL, { ring: null, call: null, next: st.played + (n ? 45 : Math.max(5, 100 - st.played)), last: '', clueT: 0, miss: 0, v: 0, max: 0, was: 0, dead: 0, lie: 20, hissing: 0, said: 0 }); Object.assign(RIDE, { n: '', t: 12, away: 0, cops: 0 }); underReset(); if (digitN() && !tale().clues.code) tale().clues.code = 'From the big scores'; for (const b of buildings) if (b) b.boards = 0; deco.k = ''; MURALS.k = ''; }
 const quietNow = () => msgT <= 0 && !msgs.length && radioOn <= 0 && bannerT <= 0, rep = (k, n) => { const r = tale().rep; r[k] = Math.round((r[k] + n) * 10) / 10; };
 
 /* ---------- payphones ---------- */
@@ -42,6 +42,10 @@ function addClue(id, from) { const t = tale(); if (t.clues[id]) return; t.clues[
 function nextClue() { // whichever side of the wall is emptier
   const t = tale(), l = FOUND.map(q => q.find(id => !t.clues[id])).map((id, i) => id && CLUES[id].hm <= st.hm ? [id, FOUND[i].filter(q => t.clues[q]).length / FOUND[i].length] : null).filter(Boolean).sort((a, b) => a[1] - b[1]); if (l.length) return l[0][0];
   return !t.clues.card && !t.out && st.hm >= CLUES.card.hm && nOf(WHERES) >= 5 ? 'card' : null; // never had it out with him? The card turns up on its own
+}
+const FIVE = ['laundry', 'jewel', 'convoy', 'museum', 'bank'], codeNum = i => mixN(st.seed || 1, 600 + i) % 10, digitN = () => FIVE.filter(k => didOf(k).n).length, codeText = () => FIVE.map((k, i) => didOf(k).n ? codeNum(i) : '_').join(' ');
+function gotDigit(id) { // after a big score, the first time
+  if (tale().out || !FIVE.includes(id) || didOf(id).n !== 1) return; const t = tale(); t.clues.code = 'From the big scores'; snd.play('paper'); hooks.clue('code', DIGIT_AT[id] + ': the number ' + codeNum(FIVE.indexOf(id)) + ', with a red line under it. ' + (digitN() < 5 ? 'That’s ' + digitN() + ' of 5.' : 'That’s all five.')); hooks.changed(); save();
 }
 const FOUNDIN = { house: 'a house', villa: 'a nice house', trailer: 'a trailer', shop: 'a shop', store: 'a store', mart: 'Zippy Mart', office: 'an office', warehouse: 'a warehouse', motel: 'the motel', club: 'the nightclub', liquor: 'a liquor store', mansion: 'the manor', hideout: 'a gang’s hideout', bank: 'the bank', museum: 'the museum', jewelry: 'the jewelry store', laundry: 'the laundromat', street: 'a gang’s stash' };
 function taleLoot(o, b) { // you just emptied something

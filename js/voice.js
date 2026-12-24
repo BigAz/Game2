@@ -834,10 +834,6 @@ const VOICE = {
   "ger-61.mp3",
   5.79
  ],
- "It won’t get him out. But if you ever find that door, you’ll want to be able to afford what comes after.": [
-  "ger-62.mp3",
-  5.82
- ],
  "So. You made it to the top floor. And Tino’s out, eating burgers like it’s his job. You could stop right here.": [
   "ger-63.mp3",
   6.47
@@ -1325,5 +1321,17 @@ const VOICE = {
  "This is wonderful. Is it always like this?": [
   "fit-7.mp3",
   2.94
+ ],
+ "There’s a keypad on the way in here. I heard it beep when they brought me in. Five numbers.": [
+  "tph-49.mp3",
+  4.89
+ ],
+ "One guard says nobody knows all five. Five rich places pay for this prison, and each one keeps one number. How paranoid is that?": [
+  "tph-50.mp3",
+  8.09
+ ],
+ "Word is, one of Redline’s five numbers is sitting in that vault too. So this one’s for you. And then you go get him.": [
+  "ger-64.mp3",
+  6.62
  ]
 };

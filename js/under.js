@@ -21,10 +21,10 @@ function site() { // decided by the save, so it's never in the same place twice,
   const D = DIST.filter(d => l0[d] && l0[d].length > 2), d = D[mixN(st.seed || 1, 4242) % D.length], q = l0[d][mixN(st.seed || 1, 4243) % l0[d].length]; return RSITE = { ...q, d, n: D.map(d => l0[d].length), seed: st.seed };
 }
 const tinoCell = () => { const l = marksOf(world.red, '4'); return l[mixN(st.seed || 1, 77) % l.length]; }, cellDoor = c => doors.filter(d => d.b === world.red.id && d.kind === 'J').sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0];
-function underReset() { Object.assign(RL, { s: 0, al: 0, key: 0, t: 0, n: 0, seen: 0, yell: 3, here: 0, late: 0, done: 0, up: 0, lift: 0, y1: 0, lost: 0 }); TL.fade = 0; TL.scene = null; }
-const tellRL = () => { if (NET.live) NET.tell('rl', { s: RL.s, al: RL.al, key: RL.key }); };
+function underReset() { Object.assign(RL, { s: 0, al: 0, key: 0, t: 0, n: 0, seen: 0, yell: 3, here: 0, late: 0, done: 0, up: 0, all: 0, out: 0, who: null, lift: 0, y1: 0, lost: 0 }); TL.fade = 0; TL.scene = null; }
+const tellRL = () => { if (NET.live) NET.tell('rl', { s: RL.s, al: RL.al, all: RL.all, key: RL.key }); };
 function takeRL(m) { // from the other device
-  if (m.home) { homeScene(); return; } if (m.back) { redBack(1); return; } if (m.s === 1 && !RL.s) outCell(m.al, 1); if (m.al && !RL.al) RL.al = 1; RL.key = Math.max(RL.key, m.key || 0); RL.s = Math.max(RL.s, m.s || 0); hooks.changed();
+  if (m.home) { homeScene(); return; } if (m.back) { redBack(1); return; } if (m.s === 1 && !RL.s) outCell(m.all, 1); if (m.al && !RL.al) RL.al = 1; RL.key = Math.max(RL.key, m.key || 0); if (m.s === 2 && RL.s < 2) RL.who = MATE; RL.s = Math.max(RL.s, m.s || 0); hooks.changed();
 }
 function warp(q, words, a = Math.PI / 2) { if (ME.car) return; ME.x = q.x; ME.y = q.y; ME.vx = ME.vy = 0; ME.a = ME.w = a; cam.x = ME.x; cam.y = ME.y; cam.z = 2.6 * view.s; near.t = 1e9; TL.fade = 1.9; TL.fadeS = words; snd.play('lift'); hooks.changed(); }
 
@@ -32,7 +32,7 @@ function warp(q, words, a = Math.PI / 2) { if (ME.car) return; ME.x = q.x; ME.y 
 function underAct() {
   if (P.car) return null; const at = (q, r) => q && hyp(q.x - P.x, q.y - P.y) < r, t = tale(), one = (w, q, hold, label) => ({ k: 'tale', w, x: q.x, y: q.y, hold, label });
   if (!deepAt(P)) {
-    const s = site(), r = world.radio; if (at(s, 30)) return t.out ? one('no', s, 0, 'It’s empty down there now') : !hasClue('card') ? one('no', s, 0, 'A steel door. No handle, just a slot for a card') : hunted() ? one('no', s, 0, 'Lose the cops first') : one('down', s, 1.3, 'Use the red card');
+    const s = site(), r = world.radio; if (at(s, 30)) return t.out ? one('no', s, 0, 'It’s empty down there now') : !hasClue('card') ? one('no', s, 0, 'A steel door. No handle, just a slot for a card and a keypad') : digitN() < 5 ? one('no', s, 0, 'The card works. Now it wants five numbers, and you have ' + (digitN() || 'none')) : hunted() ? one('no', s, 0, 'Lose the cops first') : one('down', s, 1.3, 'Use the card and the code');
     if (at(r, 30)) return !t.solved ? one('no', r, 0, 'The radio station. It’s locked, and he’s on the air') : hunted() ? one('no', r, 0, 'Lose the cops first') : one('studio', r, .7, kevin() ? 'Go inside' : 'Go up and see Lou'); return null;
   }
   if (inStudio(P)) { if (at(markOf(world.studio, '1'), 26)) return one('leave', markOf(world.studio, '1'), .5, 'Leave'); const c = markOf(world.studio, '5'); if (!deadAir() && at(c, 40)) return one(kevin() ? 'kevin' : 'lou', c, 0, kevin() ? 'Talk to Kevin' : 'Talk to Lou'); return null; }
@@ -42,7 +42,7 @@ function underAct() {
 }
 function underDo(a) {
   const w = a.w; if (w === 'no') { hooks.toast(a.label); snd.play('click'); if (!deepAt(ME) && !tale().door && hyp(site().x - ME.x, site().y - ME.y) < 40) { tale().door = 1; save(); } return; }
-  if (w === 'down') { if (st.bags.length) { hooks.toast('Put your bags away first. You’ll need your hands.'); return; } tale().door = 1; warp(markOf(world.red, '1'), 'Down', 0); hooks.stage('Redline', 'He’s in one of these cells'); P.gun = 'fists'; msgs.push(['Tip', 'You came in with a card, so they think you work here. Walk, and keep your hands empty.']); return; }
+  if (w === 'down') { if (st.bags.length) { hooks.toast('Put your bags away first. You’ll need your hands.'); return; } tale().door = 1; warp(markOf(world.red, '1'), codeText(), 0); hooks.stage('Redline', 'He’s in one of these cells'); P.gun = 'fists'; msgs.push(['Tip', 'You came in with a card, so they think you work here. Walk, and keep your hands empty.']); return; }
   if (w === 'key') { RL.key = 1; snd.play('grab'); hooks.toast('Got it. Now find Tino’s cell.'); tellRL(); hooks.changed(); return; } if (w === 'up') { goUp(); return; } if (w === 'open') { outCell(1); return; } if (w === 'cell') { outCell(0); return; }
   if (w === 'studio') { warp(markOf(world.studio, '1'), '', -Math.PI / 2); return; } if (w === 'leave') { warp({ x: world.radio.x + world.radio.dx * 10, y: world.radio.y + world.radio.dy * 10 }, ''); return; }
   if (w === 'kevin') { cards([['Kevin', KEVIN_HI]], () => setMode('play')); return; } if (w === 'lou') louTalk();
@@ -50,7 +50,7 @@ function underDo(a) {
 
 /* ---------- inside Redline ---------- */
 function outCell(loud, told) { // his door opens. With the switch, so does everybody else's
-  if (RL.s) return; RL.s = 1; const cell = tinoCell(), D = cellDoor(cell); for (const d of doors) if (d.b === world.red.id && d.kind === 'J' && (loud || d === D)) { d.lock = 0; d.open = true; for (const k of d.tiles) solid[k] = S.OPEN; }
+  if (RL.s) return; RL.s = 1; RL.who = told ? MATE : ME; if (loud) RL.all = 1; const cell = tinoCell(), D = cellDoor(cell); for (const d of doors) if (d.b === world.red.id && d.kind === 'J' && (loud || d === D)) { d.lock = 0; d.open = true; for (const k of d.tiles) solid[k] = S.OPEN; }
   snd.play(loud ? 'alarm' : 'door'); people = people.filter(p => p.buyer !== 'tino'); if (!NET.guest) mkTino(cell.x, cell.y); if (loud) wakeRed(); msgs.length = 0; msgT = Math.min(msgT, .01); msgs.push(['Tino', TINO_OUT.out]); if (!told) tellRL(); hooks.changed();
 }
 const mkTino = (x, y) => mkP('ally', x, y, { ...TINOK, name: 'Tino', gun: 'pistol', dmg: 24, hp: 999, cool: .6, tino: 1 });
@@ -65,10 +65,14 @@ function redHost(dt) { // the host runs the guards, the other prisoners and Tino
   const b = world.red, near0 = duo().some(q => !q.dead && inRed(q)); if (near0) RL.here = 1;
   if (near0 && b.live && !b.cons) { b.cons = 1; const mine = tinoCell(); for (const c of marksOf(b, '4')) if (hyp(c.x - mine.x, c.y - mine.y) > 8 && !RL.al) mkP('ped', c.x, c.y, { b: b.id, con: 1, told: 1, st: 'dance', shirt: '#c86a2a', hood: 0, umb: false, cool: R() * 2 }); }
   if (near0 && !RL.key && b.spawns.some(s => s.k === 'B' && s.dead)) { RL.key = 1; hooks.both('The warden had the key to the cells.'); tellRL(); }
-  if (RL.al && near0) { RL.t += dt; if (RL.n < 2 && RL.t > [16, 42][RL.n]) { RL.n++; const l = marksOf(b, '2').concat([[38, 27], [40, 6], [22, 26]].map(([x, y]) => ({ x: (b.x + x) * T, y: (b.y + y) * T }))).filter(q => duo().every(w => w.dead || hyp(w.x - q.x, w.y - q.y) > 210 && !los(w.x, w.y, q.x, q.y))), q = l[R() * l.length | 0]; if (q) for (let i = 0; i < 3; i++) { const s = { k: 'G', x: q.x, y: q.y, dead: false }; mkP('guard', q.x - 10 + i * 10, q.y + (i % 2) * 9, { b: b.id, sp: s, hx: q.x, hy: q.y, ...guardKit(b, s), mad: 1 }); } } }
+  if (RL.al && near0) { RL.t += dt; if (RL.n < 3 && RL.t > [18, 45, 78][RL.n]) { RL.n++; const l = marksOf(b, '2').concat([[38, 27], [40, 6], [22, 26]].map(([x, y]) => ({ x: (b.x + x) * T, y: (b.y + y) * T }))).filter(q => duo().every(w => w.dead || hyp(w.x - q.x, w.y - q.y) > 210 && !los(w.x, w.y, q.x, q.y))), q = l[R() * l.length | 0]; if (q) for (let i = 0; i < 3; i++) { const s = { k: 'G', x: q.x, y: q.y, dead: false }; mkP('guard', q.x - 10 + i * 10, q.y + (i % 2) * 9, { b: b.id, sp: s, hx: q.x, hy: q.y, ...guardKit(b, s), mad: 1 }); } } }
   if (RL.s && !tale().out) { // Tino keeps up with whoever is closest, and gets in the car with you
-    let p = people.find(p => p.tino && !p.gone); const q = duo().filter(q => !q.dead && !q.car && (RL.s === 2) !== deepAt(q)).sort((a, c) => p ? hyp(a.x - p.x, a.y - p.y) - hyp(c.x - p.x, c.y - p.y) : 0)[0]; if (p && q && (deepAt(p) !== deepAt(q) || hyp(p.x - q.x, p.y - q.y) > 700)) { p.gone = 1; people = people.filter(z => z !== p); p = null; } if (!p && q) mkTino(q.x - Math.cos(q.a) * 16, q.y - Math.sin(q.a) * 16);
+    let p = people.find(p => p.tino && !p.gone); const q = duo().filter(q => !q.dead && !q.car && (RL.s === 2) !== deepAt(q)).sort((a, c) => p ? hyp(a.x - p.x, a.y - p.y) - hyp(c.x - p.x, c.y - p.y) : 0)[0]; if (p && q && (deepAt(p) !== deepAt(q) || hyp(p.x - q.x, p.y - q.y) > 700)) { p.gone = 1; people = people.filter(z => z !== p); p = null; } const w = RL.who && !RL.who.dead ? RL.who : q; if (!p && w && !w.car && (RL.s === 2) !== deepAt(w)) mkTino(w.x - Math.cos(w.a) * 16, w.y - Math.sin(w.a) * 16);
   } else if (people.some(p => p.tino)) people = people.filter(p => !p.tino);
+  if (RL.s === 2 && !tale().out) { // home is where the one he's with lives. Whoever he's walking next to, or whose car he got into
+    const p = people.find(p => p.tino && !p.gone); if (p) RL.who = duo().filter(q => !q.dead).sort((x, y) => hyp(x.x - p.x, x.y - p.y) - hyp(y.x - p.x, y.y - p.y))[0]; const q = RL.who; RL.out = (RL.out || 0) + dt;
+    if (q && !q.dead && RL.out > 5 && !as(q, hunted) && world.homes.slice(0, st.hm + 1).some(h => hyp(h.spot.x - q.x, h.spot.y - q.y) < 150 || hyp(h.park.x - q.x, h.park.y - q.y) < 90)) { if (NET.live) NET.tell('rl', { home: 1 }); homeScene(); }
+  }
   if (!near0 && RL.here && !duo().some(q => !q.dead && deepAt(q))) { RL.here = 0; b.cons = 0; if (RL.s < 2) redBack(); else resetB(b); }
   if (RL.s && duo().every(q => q.dead)) redBack();
 }
@@ -82,26 +86,27 @@ function conAI(p, dt) { // the other prisoners: once the doors open, they want o
 }
 function goUp() {
   const s = site(), was = RL.s; if (was === 1 && !NET.guest) { const p = people.find(p => p.tino); if (p && hyp(p.x - ME.x, p.y - ME.y) > 190) { hooks.toast('Wait for Tino.'); return; } }
-  warp({ x: s.x + s.dx * 8, y: s.y + s.dy * 8 }, 'Up'); if (!was) return; RL.s = 2; RL.up = 5; tellRL(); msgs.length = 0; msgs.push(['Tino', TINO_OUT.air], ['Tino', TINO_OUT.here]); if (RL.al) crime(64); else RL.late = 14; hooks.stage('Take him home', 'Get Tino to your place');
+  warp({ x: s.x + s.dx * 8, y: s.y + s.dy * 8 }, 'Up'); if (!was) return; if (RL.s < 2) RL.who = ME; RL.s = 2; RL.up = 5; tellRL(); msgs.length = 0; msgs.push(['Tino', TINO_OUT.air], ['Tino', TINO_OUT.here]); if (RL.al) { crime(100); heat = Math.max(heat, 62); } else RL.late = 14; hooks.stage('Take him home', 'Get Tino to your place');
 }
 function underTick(dt) { // once a frame, on both devices
-  if (TL.scene) sceneTick(dt); const t = tale(); if (!t.door && !ME.car && !deepAt(ME) && hyp(site().x - ME.x, site().y - ME.y) < 46) { t.door = 1; if (!t.out) hooks.toast(hasClue('line') ? 'A red line, and it goes right under this door.' : 'Somebody painted a red line on the ground here. It goes right under this door.'); save(); } if (RL.late > 0 && (RL.late -= dt) <= 0 && RL.s === 2) { hooks.toast('They found the empty cell.'); crime(34); }
+  if (TL.scene) sceneTick(dt); const t = tale(); if (!t.door && !ME.car && !deepAt(ME) && hyp(site().x - ME.x, site().y - ME.y) < 46) { t.door = 1; if (!t.out) hooks.toast(hasClue('line') ? 'A red line, and it goes right under this door.' : 'Somebody painted a red line on the ground here. It goes right under this door.'); save(); } if (RL.late > 0 && (RL.late -= dt) <= 0 && RL.s === 2) { hooks.toast('They found the empty cell.'); crime(80); }
   const red = inRed(ME), stu = inStudio(ME); if (red !== TL.red) { TL.red = red; if (!red && !live()) snd.score(0); hooks.changed(); } if (red && !live()) snd.score(RL.al ? 3 : 1);
   if (red && !RL.s && !t.out) { const c = tinoCell(), D = hyp(c.x - ME.x, c.y - ME.y); if (!people.some(p => p.buyer === 'tino')) mkP('pal', c.x, c.y, { buyer: 'tino', name: 'Tino', hx: c.x, hy: c.y, ...TINOK }); if (D < 330 && (RL.yell -= dt) < 0) { RL.yell = 6; floatText(c.x, c.y - 14, TINO_OUT.yell[RL.al], '#ffd9a0'); floats[floats.length - 1].slow = 1; if (!RL.y1) { RL.y1 = 1; snd.say(TINO_OUT.yell[RL.al]); } } if (D < 62 && !RL.seen) { RL.seen = 1; msgs.push(['Tino', TINO_OUT.found]); } } else if (people.some(p => p.buyer === 'tino')) people = people.filter(p => p.buyer !== 'tino');
   if (red && RL.s === 1 && !RL.lift && hyp(markOf(world.red, '1').x - ME.x, markOf(world.red, '1').y - ME.y) < 190) { RL.lift = 1; msgs.push(['Tino', TINO_OUT.lift]); }
   const who = stu ? kevin() ? deadAir() ? '' : 'Kevin' : 'Late Lou' : '', now = people.find(p => p.buyer === 'dj'); if (now && now.name !== who) people = people.filter(p => p.buyer !== 'dj'); if (who && !(now && now.name === who)) { const c = markOf(world.studio, '5'); mkP('pal', c.x + 9, c.y, { buyer: 'dj', name: who, hx: c.x + 9, hy: c.y, a: 0, ...(who === 'Kevin' ? KEVINK : LOUK) }); }
-  if (RL.up > 0) RL.up -= dt; else if (RL.s === 2 && !ME.dead && !t.out && !hunted()) { const h = world.homes.slice(0, st.hm + 1).find(h => hyp(h.spot.x - ME.x, h.spot.y - ME.y) < 150 || hyp(h.park.x - ME.x, h.park.y - ME.y) < 90); if (h && mode === 'play') { if (NET.live) NET.tell('rl', { home: 1 }); homeScene(); } }
+  if (RL.up > 0) RL.up -= dt;
 }
 const redGoal = () => tale().out ? null : inRed(ME) ? ['Redline', RL.s ? 'Get Tino to the elevator.' : RL.key ? 'You have the key. Find Tino’s cell.' : 'Find Tino. The warden has a key on his belt. There’s also a switch that opens every cell, but everybody will hear it.'] : RL.s === 2 ? ['Take Tino home', hunted() ? 'Lose the cops first.' : 'Any place you own will do.'] : null;
 
 /* ---------- he's home ---------- */
 function homeScene() {
-  const t = tale(); if (t.out) return; RL.done = 1; t.out = 1; t.outT = st.played; t.loud = RL.al; const q = TINO_OUT.end[t.end || (t.solved ? 'know' : '')]; talkReset(); people = people.filter(p => !p.tino); louNews('free'); save(); snd.play('win'); snd.score(0); RL.s = 3; palKey = '';
-  paper(PAPER_OUT.head, RL.al ? PAPER_OUT.loud : PAPER_OUT.quiet, () => cards([['Tino', TINO_OUT.home[0]], ['Tino', TINO_OUT.home[1]], ['Tino', q], ['Gerald', TINO_OUT.gerald]], () => { setMode('play'); hooks.stage('Tino’s home', TINO_OUT.nar.replace('Tino’s home.', 'You found him, and you got him out')); if (VOICE[TINO_OUT.nar]) snd.say(TINO_OUT.nar); hooks.tip('Tino’s out front with Gerald and the crew. Ask him to ride along.'); hooks.changed(); }));
+  const t = tale(); if (t.out) return; RL.done = 1; t.out = 1; t.outT = st.played; t.loud = RL.all ? 2 : RL.al; const q = TINO_OUT.end[t.end || (t.solved ? 'know' : '')]; talkReset(); people = people.filter(p => !p.tino); louNews('free'); save(); snd.play('win'); snd.score(0); RL.s = 3; palKey = '';
+  cards([['Tino', TINO_OUT.home[0]], ['Tino', TINO_OUT.home[1]], ['Tino', q], ['Gerald', TINO_OUT.gerald]], () => paper(PAPER_OUT.head, [PAPER_OUT.quiet, PAPER_OUT.shots, PAPER_OUT.loud][t.loud], () => { setMode('play'); hooks.stage('Tino’s home', 'The city’s still yours'); if (VOICE[TINO_OUT.nar]) snd.say(TINO_OUT.nar); hooks.tip('Tino’s out front with Gerald and the crew. Ask him to ride along. He’ll come on the bank job now, too.'); hooks.changed(); }));
 }
-function paper(head, sub, then) { // the front page, on its own
-  const el = $('payday'), n = nickName(); el.classList.add('solo'); el.innerHTML = `<article class="paper"><header><b>The Inner City Post</b><span>Morning edition</span><span>50 cents</span></header><h2>${esc(head)}</h2><h3>${esc(sub)}</h3>${mugshot(n, 0)}<div class="cols"><i></i><i></i><i></i></div></article><section class="count"><button class="go" id="payok">Keep going</button></section>`;
-  setMode('payday', 'payday'); TL.paper = () => { TL.paper = null; el.classList.remove('solo'); then(); }; $('payok').onclick = () => TL.paper && TL.paper();
+function paper(head, sub, then) { // the last front page, and how it all went
+  const el = $('payday'), n = nickName(), t = tale(), row = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`, stars = Object.values(st.did || {}).reduce((q, d) => q + (d.s || 0), 0), gangs = Object.values(st.dens || {}).filter(d => d.n).length; el.classList.add('solo');
+  el.innerHTML = `<article class="paper"><header><b>The Inner City Post</b><span>Morning edition</span><span>50 cents</span></header><h2>${esc(head)}</h2><h3>${esc(sub)}</h3>${mugshot(n, 0)}<div class="cols"><i></i><i></i><i></i></div></article><section class="count"><h2>The end</h2><ul>${row('Played for', playedFor(st.played))}${row('They call you', n || 'Nothing yet')}${row('Big scores', '5 of 5')}${row('Stars', stars + ' of 15')}${row('Gangs beaten', gangs + ' of 3')}${row('In the safe', usd(st.stash.cash))}${row('The snitch', t.solved ? { go: 'You let him go', scare: 'Scared out of town', work: 'Works for you', kill: 'Dead' }[t.end] || 'You know. He doesn’t' : 'Still out there')}${row('Redline', t.loud === 2 ? 'Empty' : 'Short one man')}</ul><button class="go" id="payok">Keep playing</button></section>`;
+  setMode('payday', 'payday'); snd.play('win'); TL.paper = () => { TL.paper = null; el.classList.remove('solo'); then(); }; $('payok').onclick = () => TL.paper && TL.paper();
 }
 
 /* ---------- the man on the radio ---------- */
