@@ -4,7 +4,7 @@
 const tale = () => st.tale && st.tale.rep ? st.tale : (st.tale = { ...NEWTALE(), ...st.tale });
 const TL = { ring: null, call: null, next: 100, last: '', clueT: 0, miss: 0, v: 0, crashT: 0, max: 0, was: 0, dead: 0, nickC: 2, shutC: 1, lie: 20, hiss: 0, hissing: 0, n: 0 };
 const RIDE = { n: '', t: 12, away: 0, crashT: 0, cops: 0 };
-function taleReset() { const n = Object.values(tale().calls).length; Object.assign(TL, { ring: null, call: null, next: st.played + (n ? 45 : Math.max(5, 100 - st.played)), last: '', clueT: 0, miss: 0, v: 0, max: 0, was: 0, dead: 0, lie: 20, hissing: 0, said: 0 }); Object.assign(RIDE, { n: '', t: 12, away: 0, cops: 0 }); underReset(); if (digitN() && !tale().clues.code) tale().clues.code = 'From the big scores'; for (const b of buildings) if (b) b.boards = 0; deco.k = ''; MURALS.k = ''; }
+function taleReset() { const n = Object.values(tale().calls).length; Object.assign(TL, { ring: null, call: null, next: st.played + (n ? 45 : Math.max(5, 100 - st.played)), last: '', clueT: 0, miss: 0, v: 0, max: 0, was: 0, dead: 0, lie: 20, hissing: 0, said: 0 }); Object.assign(RIDE, { n: '', t: 12, away: 0, cops: 0 }); underReset(); if (digitN() && !tale().clues.code) tale().clues.code = 'From the big scores'; TL.open = redOpen(); for (const b of buildings) if (b) b.boards = 0; deco.k = ''; MURALS.k = ''; }
 const quietNow = () => msgT <= 0 && !msgs.length && radioOn <= 0 && bannerT <= 0, rep = (k, n) => { const r = tale().rep; r[k] = Math.round((r[k] + n) * 10) / 10; };
 
 /* ---------- payphones ---------- */
@@ -43,7 +43,7 @@ function nextClue() { // whichever side of the wall is emptier
   const t = tale(), l = FOUND.map(q => q.find(id => !t.clues[id])).map((id, i) => id && CLUES[id].hm <= st.hm ? [id, FOUND[i].filter(q => t.clues[q]).length / FOUND[i].length] : null).filter(Boolean).sort((a, b) => a[1] - b[1]); if (l.length) return l[0][0];
   return !t.clues.card && !t.out && st.hm >= CLUES.card.hm && nOf(WHERES) >= 5 ? 'card' : null; // never had it out with him? The card turns up on its own
 }
-const FIVE = ['laundry', 'jewel', 'convoy', 'museum', 'bank'], codeNum = i => mixN(st.seed || 1, 600 + i) % 10, digitN = () => FIVE.filter(k => didOf(k).n).length, codeText = () => FIVE.map((k, i) => didOf(k).n ? codeNum(i) : '_').join(' ');
+const FIVE = ['laundry', 'jewel', 'convoy', 'museum', 'bank'], codeNum = i => mixN(st.seed || 1, 600 + i) % 10, digitN = () => FIVE.filter(k => didOf(k).n).length, redOpen = () => !!tale().out || digitN() >= 5 && hasClue('card'), codeText = () => FIVE.map((k, i) => didOf(k).n ? codeNum(i) : '_').join(' ');
 function gotDigit(id) { // after a big score, the first time
   if (tale().out || !FIVE.includes(id) || didOf(id).n !== 1) return; const t = tale(); t.clues.code = 'From the big scores'; snd.play('paper'); hooks.clue('code', DIGIT_AT[id] + ': the number ' + codeNum(FIVE.indexOf(id)) + ', with a red line under it. ' + (digitN() < 5 ? 'That’s ' + digitN() + ' of 5.' : 'That’s all five.')); hooks.changed(); save();
 }
@@ -52,7 +52,8 @@ function taleLoot(o, b) { // you just emptied something
   const t = tale(); if (P !== ME) return; const k = { T: 'tv', l: 'laptop', P: 'art', j: 'gem', C: 'gem' }[o.t]; if (k) t.had[k] = (t.had[k] || 0) + 1; if (!b.street && !hunted() && !(b.alarm > 0) && !people.some(p => p.b === b.id && !p.dead && (p.mad || p.st === 'run' || p.st === 'up'))) rep('quiet', o.t === 'S' ? 1.6 : .8); if (o.t === 'R') robbed(b); if (live() || time < TL.clueT || !HIDES[o.t]) return;
   const c = nextClue(); if (!c) return; if (R() < HIDES[o.t] + TL.miss * .07) { TL.miss = 0; TL.clueT = time + 110; addClue(c, 'Found in ' + (FOUNDIN[b.plan] || 'an old safe')); } else TL.miss++;
 }
-const cleared = () => { // the parts of town he can't be in, from what's on the wall
+const cleared = () => { // the parts of town he can't be in, from what's on the wall. Until the last mission there's nowhere to look yet
+  if (!redOpen()) return [];
   const d = siteDist(), S = SEASIDE.includes(d), W = WESTSIDE.includes(d), one = hasClue('bill'); return DIST.filter(q => hasClue('boats') && SEASIDE.includes(q) !== S || hasClue('slip') && WESTSIDE.includes(q) !== W || one && q !== d);
 };
 
@@ -101,7 +102,7 @@ const radioMore = () => { const t = tale(), k = t.nick; return [...(st.hm > 0 ? 
 function louLies(dt) { if (tale().end !== 'work' || !hunted() || ME.dead || live()) { TL.lie = 14; return; } if ((TL.lie -= dt) > 0 || radioOn > 0 || !ME.car) return; TL.lie = 45 + R() * 20; hooks.radio(nextLine(LOU_WORK)); }
 const lieK = () => tale().end === 'work' ? 1.7 : 1; // the cops give up faster when Lou keeps sending them the wrong way
 function hissTick(dt) { // something under one building in this city blocks every radio near it
-  const s = site(), D = hyp(s.x - ME.x, s.y - ME.y), k = tale().out || !ME.car || live() ? 0 : clamp(1 - (D - 190) / 420, 0, 1); if (k > .05 && (TL.hiss -= dt) <= 0) { TL.hiss = .16; snd.hissAt(k); }
+  const s = site(), D = hyp(s.x - ME.x, s.y - ME.y), k = tale().out || !redOpen() || !ME.car || live() ? 0 : clamp(1 - (D - 190) / 420, 0, 1); if (k > .05 && (TL.hiss -= dt) <= 0) { TL.hiss = .16; snd.hissAt(k); }
   if (k > .3 && !TL.hissing) { TL.hissing = 1; snd.hush(); rq.length = 0; radioOn = 0; $('radio').hidden = false; $('radio').classList.add('hiss'); $('rtext').textContent = 'kssssshhhh'; if (!st.tips.hiss) { st.tips.hiss = 1; hooks.toast('Your radio just went to static.'); } } else if (k < .2 && TL.hissing) { TL.hissing = 0; $('radio').classList.remove('hiss'); $('radio').hidden = true; radioT = 3; }
 }
 

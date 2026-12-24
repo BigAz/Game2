@@ -1333,5 +1333,9 @@ const VOICE = {
  "Word is, one of Redline’s five numbers is sitting in that vault too. So this one’s for you. And then you go get him.": [
   "ger-64.mp3",
   6.62
+ ],
+ "That’s everything. Five numbers and the card. There’s nothing left to plan. Find that door, and go get your boy.": [
+  "ger-65.mp3",
+  6.31
  ]
 };

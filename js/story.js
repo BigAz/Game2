@@ -1,6 +1,7 @@
 // REDLINE - the story. Nobody makes you follow it. It finds you while you do other things.
 // All the words are in here: Tino's calls, the clues, what your crew talks about in the car, the names people give you.
-// Rule for this file: nobody ever says where Tino is. Not him, not Gerald, not Lou. The hiding place is different in every save.
+// Rule for this file: nobody ever says where Tino is. Not him, not Gerald, not Lou. The hiding place is different in every save, and it isn't
+// anywhere in the city until the last mission starts (redOpen in tale.js).
 'use strict';
 const NEWTALE = () => ({ calls: {}, clues: {}, rep: { quiet: 0, loud: 0, crash: 0, fists: 0, slip: 0, lives: 0 }, had: {}, rob: {}, shut: {}, talk: {}, nick: '', nickT: 0, missed: 0, solved: 0, end: '', endT: 0, door: 0, out: 0 });
 
@@ -64,7 +65,7 @@ const CLUES = {
   slip: { th: 'where', hm: 2, n: 'A delivery slip', t: d => 'Forty mattresses. No name and no address. Just a stamp: “' + (WESTSIDE.includes(d) ? 'West' : 'East') + ' side of the river only.”' },
   plans: { th: 'where', hm: 2, n: 'Half a blueprint', t: 'It’s all underground, below a normal building. A note says the roof blocks every radio near it.' },
   hear: { th: 'where', hm: 3, n: 'What Tino hears, part two', t: d => '“' + HEAR[d] + '”' },
-  bill: { th: 'where', hm: 4, n: 'A power bill', t: d => 'One building ' + (d === 'Downtown' ? 'downtown' : d === 'Founders Hill' ? 'on Founders Hill' : d === 'Lower East' || d === 'Northside Yards' ? 'in the ' + d : 'in ' + d) + ' uses more power than a hospital. The address is blacked out.' },
+  bill: { th: 'where', hm: 5, n: 'A power bill', t: d => 'One building ' + (d === 'Downtown' ? 'downtown' : d === 'Founders Hill' ? 'on Founders Hill' : d === 'Lower East' || d === 'Northside Yards' ? 'in the ' + d : 'in ' + d) + ' uses more power than a hospital. The address is blacked out.' },
   code: { th: 'where', hm: 1, n: 'A door code', t: () => 'Five places pay for Redline, and each one keeps one number. You have ' + digitN() + ' of 5: ' + codeText() + '. ' + (digitN() < 5 ? 'The rest are in the big scores.' : 'That’s all of them.') },
   card: { th: 'where', hm: 5, n: 'A red keycard', t: 'No name on it. It has to open something.' },
 };
@@ -128,6 +129,7 @@ const CARTALK = {
 
 /* ---------- getting him out ---------- */
 const TINO_OUT = {
+  start: 'That’s everything. Five numbers and the card. There’s nothing left to plan. Find that door, and go get your boy.', // Gerald, when the last mission begins
   yell: ['Hey! Hey, over here!', 'Third time I’ve heard shooting. This one’s new!'],
   found: 'No way. No way! You found it! You actually found it!', out: 'I’m out. I’m out! Give me something to shoot with. I’ve had four years to practice with a broom.', lift: 'That’s the elevator! Go, go, go!',
   air: 'That’s air. That’s real air. Okay. Okay. Take me home.', here: 'Wait. It was here? I was here the whole time?',

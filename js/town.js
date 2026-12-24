@@ -34,7 +34,8 @@ function redPath() { // the line on the floor down there: from the elevator up t
 function drawTown(on) {
   const t = tale(), many = postered(); for (const p of POSTERS) if (p.n < many && on(p.x, p.y, 30)) drawPoster(p);
   const s = site(), r = world.radio, turn = (q, f) => { g.save(); g.translate(q.x, q.y); g.rotate(q.r); f(); g.restore(); }; // drawn as if every door faced down
-  if (on(s.x, s.y, 300)) turn(s, () => { redPaint([{ x: 0, y: s.len + 4 }, { x: 0, y: -4 }], 5, 7, 1); bolt(-22, -9, 44, 9, '#6d6c69'); bolt(-22, -9, 44, 2, '#8b8a86'); bolt(-17, -14, 34, 7, '#3b4044'); bolt(-.6, -14, 1.200, 7, '#17191b'); bolt(19, -11, 4, 5, '#1b1d20'); bolt(20.200, -9.500, 1.600, 1.600, t.out ? '#4a4d50' : Math.sin(blink * 2) > -.4 ? '#ff3b2a' : '#5a1812'); });
+  if (redOpen() && on(s.x, s.y, 300)) turn(s, () => { // not there until the last mission
+    redPaint([{ x: 0, y: s.len + 4 }, { x: 0, y: -4 }], 5, 7, 1); bolt(-22, -9, 44, 9, '#6d6c69'); bolt(-22, -9, 44, 2, '#8b8a86'); bolt(-17, -14, 34, 7, '#3b4044'); bolt(-.6, -14, 1.200, 7, '#17191b'); bolt(19, -11, 4, 5, '#1b1d20'); bolt(20.200, -9.500, 1.600, 1.600, t.out ? '#4a4d50' : Math.sin(blink * 2) > -.4 ? '#ff3b2a' : '#5a1812'); });
   if (on(r.x, r.y, 120)) turn(r, () => { bolt(-24, -9, 48, 9, '#77716a'); bolt(-15, -14, 30, 7, '#5c2f26'); g.fillStyle = '#17161a'; rr(g, -20, 1, 40, 12, 2); g.fill(); g.font = '800 9.500px "Saira Condensed",sans-serif'; g.textAlign = 'center'; g.fillStyle = deadAir() ? '#4b4744' : '#ff6a58'; if (Math.abs(r.r) > 2) { g.translate(0, 14); g.rotate(Math.PI); g.translate(0, -0); g.fillText('ON AIR', 0, 10); } else g.fillText('ON AIR', 0, 10); });
   for (const b of near.buildings) { if (b.boards === 1) drawBoards(b, on); if (b.home && b === homeNow().b && on((b.x + b.w / 2) * T, (b.y + b.h / 2) * T, 400)) drawDeco(b, on); }
   if (deepAt(P)) drawUnder(on);

@@ -56,7 +56,7 @@ There are no story missions, and nothing ever tells you to go do one. The story 
 
 - **Payphones ring** when you walk or drive by. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
 - **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
-- **You work it out.** The game never marks Redline on the map or says which building it's under. It's in a different place in every save file. Read the wall, cross off the parts of town that don't fit, and go look.
+- **Redline isn't anywhere until the last mission.** Once you have all five numbers and the red card, the last job starts and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
 - **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
 - **Breaking Tino out is the last thing in the game.** The door needs a red card and five numbers, and each of the five big scores has one of them. Doing it can be quiet or very loud, and it's the end of the story. You can keep playing after.
 - **Your crew** rides along if you ask them outside your home. Each of them has things to say, and some of it matters.
