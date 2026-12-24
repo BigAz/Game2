@@ -2100,27 +2100,27 @@ const VOICE = {
   9.06
  ],
  "Somebody’s racing cars down by the water again. I’m supposed to tell you that’s bad. It’s bad. Who won?": [
-  "lou-48.mp3",
+  "lounews.mp3",
   7.53,
   0.12
  ],
  "The city wants to remind everybody that the speed limit is thirty. The city has clearly never met Juno.": [
-  "lou-48.mp3",
+  "lounews.mp3",
   7.07,
   8.4
  ],
  "Every police car in the city just went the same way. If you’re who I think you are, turn left. If you’re not, have a nice night.": [
-  "lou-48.mp3",
+  "lounews.mp3",
   8.18,
   16.22
  ],
  "Somebody took a folder out of a detective’s car tonight. She called me about it. She wasn’t even yelling. That’s so much worse.": [
-  "lou-48.mp3",
+  "lounews.mp3",
   7.91,
   25.15
  ],
  "They found Detective Vance tonight. I didn’t like her much. She listened to this show, though. Every single night. I’m going to play something slow.": [
-  "lou-48.mp3",
+  "lounews.mp3",
   9.02,
   33.81
  ]
