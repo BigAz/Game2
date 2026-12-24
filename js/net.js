@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 30; // both players need the same version of the game
+const BUILD = 31; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -41,10 +41,10 @@ const NET = {
     peer.on('error', e => { if (this.peer !== peer || this.state !== 'joining') return; this.fail(e.type === 'peer-unavailable' ? 'No game found with the code ' + code + '. Check it with your friend.' : this.why(e)); });
   },
   link(c) { // two lines on one connection: a fast one that never waits for lost messages, and a sure one for things that must arrive
-    this.conn = c; c.on('open', () => {
+    this.conn = c; this.mateInfo = null; c.on('open', () => {
       if (this.conn !== c) return; const pc = c.peerConnection; this.fast = pc.createDataChannel('fast', { negotiated: true, id: 201, ordered: false, maxRetransmits: 0 }); const sure = this.sure = pc.createDataChannel('sure', { negotiated: true, id: 202 }); this.held = []; sure.addEventListener('open', () => { if (this.sure !== sure) return; const l = this.held; this.held = []; for (const m of l) this.put(sure, m); });
       this.fast.onmessage = e => this.later(() => { if (this.conn === c) this.onFast(JSON.parse(e.data)); }); this.sure.onmessage = e => this.later(() => { if (this.conn === c) this.onSure(JSON.parse(e.data)); });
-      if (this.role === 'guest') { const hi = () => this.sayHi(readSlot('online')); if (this.sure.readyState === 'open') hi(); else this.sure.onopen = hi; } // the friend says hi first, then the host sends the shared save
+      if (this.role === 'guest') { const hi = () => { if (this.conn !== c || this.mateInfo) return; this.sayHi(readSlot('online')); setTimeout(hi, 700); }; if (this.sure.readyState === 'open') hi(); else this.sure.onopen = hi; } // the friend says hi first, then the host sends the shared save. A slow host can miss the first one, so it's said again until there's an answer
       this.rxAt = now();
       pc.addEventListener('connectionstatechange', () => { if (this.conn === c && pc.connectionState === 'failed') this.gone('lost'); });
     });
@@ -59,7 +59,7 @@ const NET = {
   /* ---------- starting and stopping ---------- */
   hello(h) {
     if (h.v !== BUILD) { this.put(this.sure, { hi: { v: BUILD, name: '' } }); setTimeout(() => this.fail('You two have different versions of the game. Refresh the page on both devices (Ctrl+Shift+R).'), 300); return; }
-    this.mateInfo = h; clearTimeout(this.timer); if (this.role === 'guest') { hooks.join(h); return; }
+    if (this.mateInfo) return; this.mateInfo = h; clearTimeout(this.timer); if (this.role === 'guest') { hooks.join(h); return; }
     if (h.sv && st.id && h.sv.id === st.id && h.sv.played > st.played + 30) hooks.newer(h); // you two played further on their device, so carry on from there
     this.sayHi(TEAM.hosted()); hooks.toast((h.name || 'Your friend') + ' is connecting.');
   },
