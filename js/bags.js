@@ -47,16 +47,16 @@ function bagAt(k) { // where it is in the air, and how high
 }
 function throwBag(pw) {
   const b = st.bags.pop(); if (!b) return; const { pts, len } = bagPath(P.x, P.y, P.ma, pw), [x, y] = pts[pts.length - 1], r = n => Math.round(n * 10) / 10;
-  dropPick({ k: 'bag', bag: b, x: r(x), y: r(y), t: 900, pts: pts.map(q => q.map(r)), len: r(len), dur: r(.18 + len / 330), h: 8 + 16 * pw, by: NET.role || 'me' }); P.swing = 1; snd.play('swing'); hooks.changed();
+  dropPick({ k: 'bag', bag: b, x: r(x), y: r(y), t: 900, pts: pts.map(q => q.map(r)), len: r(len), dur: r(.18 + len / 330), h: 8 + 16 * pw, by: ME.pid || 0 }); P.swing = 1; snd.play('swing'); hooks.changed();
 }
 function letGo() { // G came up: a tap drops it, a hold throws it
   if (chg < 0) return; const c = chg, pw = power(); chg = -1; if (mode !== 'play' || P.car || P.dead) return; if (c < TAP) dropBag(); else throwBag(pw);
 }
 function bagsTick(dt) {
   if (chg >= 0) { if (mode !== 'play' || P.dead || P.car || !st.bags.length || !keys.g) chg = -1; else chg += dt; }
-  const me = NET.role || 'me'; for (const k of pickups) if (k.k === 'bag' && flying(k)) {
+  const me = ME.pid || 0; for (const k of pickups) if (k.k === 'bag' && flying(k)) {
     k.f = (k.f || 0) + dt; const q = bagAt(k);
-    if (k.by !== me && !ME.dead && !ME.car && st.bags.length < BAGS && hyp(q.x - ME.x, q.y - ME.y) < 17) { k.t = -1; st.bags.push(k.bag); NET.ev('px', k.id); if (handsFull() && isLong(G0())) ME.gun = 'fists'; snd.play('grab'); hooks.toast('Nice catch.'); NET.tell('to', NET.myName() + ' caught it.'); hooks.changed(); continue; }
+    if (k.by !== me && !ME.dead && !ME.car && st.bags.length < BAGS && hyp(q.x - ME.x, q.y - ME.y) < 17) { k.t = -1; st.bags.push(k.bag); NET.ev('px', k.id); if (handsFull() && isLong(G0())) ME.gun = 'fists'; snd.play('grab'); hooks.toast('Nice catch.'); NET.to(NET.pal(k.by), 'to', NET.myName() + ' caught it.'); hooks.changed(); continue; }
     if (flying(k)) continue; snd.play('thud', k.x, k.y); part(k.x, k.y, 6, { v: 45, c: '#8f8a7c', r: 1.6, life: .4, k: 2 }); if (k.by !== me) continue;
     for (const c of cars) { if (c.boom || c.fire || c.ai || hyp(c.vx, c.vy) > 25) continue; const l = c.L / 2; if (hyp(c.x - Math.cos(c.a) * l - k.x, c.y - Math.sin(c.a) * l - k.y) < 24 && trunkOf(c).length < trunkCap(c)) { k.t = -1; NET.ev('px', k.id); trunkOf(c).push(k.bag); NET.trunk(c); snd.play('door'); hooks.toast('Right in the trunk.'); break; } }
   }
@@ -93,7 +93,7 @@ const sellable = () => [...st.bags, ...nearCars().flatMap(trunkOf)];
 /* ---------- older saves ---------- */
 function fixSave(s) {
   s.mods = s.mods || {}; s.mel = s.mel || (s.tools && s.tools.crowbar ? 'crowbar' : 'hands'); s.job = s.job || {}; s.dens = s.dens || {}; if (!s.did) { s.did = {}; if (s.job.s === 'done') s.did[s.job.id || 'jewel'] = { n: s.job.n || 1, cool: s.job.cool || 0 }; } if (['case', 'gear', 'plan'].includes(s.job.s) || s.job.s && s.job.s !== 'done' && !s.job.p) { const g = s.gear || {}, was = s.job.s, id = s.job.id || 'jewel'; s.job = { id, s: 'prep', f: was === 'case' ? s.job.f || {} : {}, p: { ...(was === 'case' ? {} : { case: 1 }), ...(id === 'laundry' && g.picks ? { picks: 1 } : {}) }, way: id === 'laundry' ? 'quiet' : s.job.way || 'loud', c: 0, cg: 0, run: null }; if (s.job.p.case && s.job.p.picks) s.job.s = 'ready'; } if (s.job.s === 'live') s.job = { ...s.job, s: 'ready', run: null };
-  s.tale = { ...NEWTALE(), ...s.tale }; s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
+  s.kits = s.kits || {}; s.tale = { ...NEWTALE(), ...s.tale }; s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
   if (!s.carry) { s.carry = []; for (const g of GUNS) if (!g.melee && s.guns && s.guns[g.id]) { const l = isLong(g); if (s.carry.filter(q => isLong(gunOf(q)) === l).length < 2) s.carry.push(g.id); } }
   if (s.bag && s.bag.length) { s.bags = [{ items: s.bag.slice(0, BAGMAX) }]; } delete s.bag; s.bags = s.bags || []; s.trunk = s.trunk || []; s.stash = s.stash || { cash: 0, bags: [] }; s.tips = s.tips || {};
   if (s.tools) for (const [k, v] of [['bag2', 500], ['bag3', 2200]]) if (s.tools[k]) { s.cash += v; delete s.tools[k]; } // bag upgrades are gone, so you get the money back

@@ -11,36 +11,36 @@ function asCase(q, c, f) { // run a rule as if this player was "you", with the p
   const o = P, h = held; P = q; held = c; openCase(c || q.cs); try { return f(); } finally { P = o; held = h; openCase(held || P.cs); }
 }
 const split = () => !!MATE && !!cur, ours = o => !cur || root(o.cs) === cur, inOn = q => !cur || root(q.cs) === cur; // ours: this cop belongs to the open case
-const heatOf = c => c === cur ? heat : c ? c.heat : 0, other = () => P === ME ? MATE : ME;
-function eachCase(f) { if (!split()) return f(); if (heat <= 0 && inOn(MATE) && inOn(ME)) leaveCase(MATE); // it's over, so the next crime counts for whoever does it
-  const a = root(ME.cs), b = root(MATE.cs); asCase(ME, a, f); if (MATE && root(MATE.cs) !== root(ME.cs)) asCase(MATE, b, f); }
-
+const heatOf = c => c === cur ? heat : c ? c.heat : 0, others = () => ALL.filter(q => q !== P), sharing = q => { const c = root(q.cs); return ALL.filter(o => o !== q && root(o.cs) === c); }; // sharing: who else is wanted for the same thing
+function eachCase(f) { // once for every manhunt that's going on
+  if (!split()) return f(); for (const q of MATES) if (heatOf(root(q.cs)) <= 0 && sharing(q).length) leaveCase(q); // it's over, so the next crime counts for whoever does it
+  const done = new Set(); for (const q of ALL) { const c = root(q.cs); if (done.has(c)) continue; done.add(c); asCase(q, c, f); }
+}
 function joinCase(q, c) { // turns out this player was in on it
   c = root(c); if (!split() || q.dead || !c || root(q.cs) === c) return; const o = root(q.cs); putAway(cur); const was = c.heat;
   if (o.heat > 0) { if (!o.unseen) c.unseen = false; c.respond = Math.min(c.respond, o.respond); } c.heat = Math.max(c.heat, o.heat); c.heatGoal = Math.max(c.heatGoal, o.heatGoal); c.force = c.force || o.force ? 1 : 0; c.lastSeen = Math.min(c.lastSeen, o.lastSeen); if (!was && o.heat > 0) { c.lost = o.lost; c.lk = o.lk; c.mark = o.mark; }
   for (const l of [cars, people]) for (const k of l) if (root(k.cs) === o) k.cs = c; o.to = c; q.cs = c; q.seenT = time; if (cur === o) cur = c; takeOut(cur);
   if (c.heat > 0) as(q, () => { hooks.toast('You were in on it. The cops want you too.'); snd.play('up'); }); hooks.changed();
 }
-function leaveCase(q) { // they're off the hook, whatever the other one is doing
-  if (!split()) return; const c = root(q.cs), o = q === ME ? MATE : ME;
-  if (root(o.cs) !== c) { asCase(q, null, forget); return; }
+function leaveCase(q) { // they're off the hook, whatever the others are doing
+  if (!split()) return; const c = root(q.cs), o = sharing(q)[0]; if (!o) { asCase(q, null, forget); return; }
   if (cur === c) { if (mark === q) mark = o; } else if (c.mark === q) c.mark = o; for (const l of [people, buildings]) for (const k of l) if (k && k.who === q) k.who = o;
-  q.cs = CASE(); q.cs.mark = q; q.cs.calmT = time + 45; openCase(held || P.cs); hooks.changed();
+  newCase(q); q.cs.calmT = time + 45; openCase(held || P.cs); hooks.changed();
 }
+const newCase = q => { q.cs = CASE(); q.cs.mark = q; };
 function rope(riding) { // who's with you when it happens. Being seen with someone only counts if you're in the same car
-  if (!split()) return; const o = other(); if (o.dead || root(o.cs) === cur) return; const b = bAt(P.x, P.y);
-  if ((o.car && o.car === P.car) || !riding && (b && bAt(o.x, o.y) === b && !buildings[b].home) || !riding && !o.car && !P.car && hyp(o.x - P.x, o.y - P.y) < 130) joinCase(o, cur);
+  if (!split()) return; const b = bAt(P.x, P.y); for (const o of others()) { if (o.dead || root(o.cs) === cur) continue;
+    if ((o.car && o.car === P.car) || !riding && (b && bAt(o.x, o.y) === b && !buildings[b].home) || !riding && !o.car && !P.car && hyp(o.x - P.x, o.y - P.y) < 130) joinCase(o, cur); }
 }
-function slipAway() { // the cops went after your friend and haven't seen you for a while
-  if (!split() || heat <= 0 || root(ME.cs) !== root(MATE.cs)) return; for (const q of [ME, MATE]) if (q !== mark && !q.dead && time - (q.seenT || 0) > 15 && hyp(q.x - mark.x, q.y - mark.y) > 900) { const n = mark === ME ? NET.myName() : MATE.name; leaveCase(q); as(q, () => hooks.toast('You slipped away. They’re only after ' + n + ' now.')); return; }
+function slipAway() { // the cops went after one of you and haven't seen the other for a while
+  if (!split() || heat <= 0) return; const l = ALL.filter(q => root(q.cs) === cur); if (l.length < 2) return; for (const q of l) if (q !== mark && !q.dead && time - (q.seenT || 0) > 15 && hyp(q.x - mark.x, q.y - mark.y) > 900) { const n = nameOf(mark); leaveCase(q); as(q, () => hooks.toast('You slipped away. They’re still after ' + n + '.')); return; }
 }
 function suspects(o) { // who this cop or cop car is after
   const c = root(o.cs), l = duo().filter(q => !q.dead && root(q.cs) === c); if (heatOf(c) > 0 && l.length) return l;
   for (const q of duo()) if (!q.dead && heatOf(root(q.cs)) > 0 && hyp(q.x - o.x, q.y - o.y) < 700) { o.cs = root(q.cs); return [q]; } return [];
 }
-const culprit = o => o.who && (o.who === ME || o.who === MATE) && !o.who.dead ? o.who : P;
-function twoCases() { ME.cs = CASE(); MATE.cs = CASE(); putAway(ME.cs); cur = ME.cs; held = null; MATE.cs.mark = MATE; for (const l of [cars, people]) for (const k of l) k.cs = cur; }
+const culprit = o => o.who && ALL.includes(o.who) && !o.who.dead ? o.who : P;
+function twoCases() { for (const q of ALL) newCase(q); putAway(ME.cs); cur = ME.cs; held = null; for (const l of [cars, people]) for (const k of l) k.cs = cur; }
 function oneCase() { // back to playing alone
-  if (!cur) return; const m = MATE && root(MATE.cs); P = ME; held = null; openCase(ME.cs); if (m && m !== cur) { cars = cars.filter(c => !(c.cop && !c.patrol && root(c.cs) === m) || c === ME.car); people = people.filter(p => !(p.kind === 'cop' && root(p.cs) === m)); }
-  mark = ME; for (const l of [cars, people, buildings]) for (const k of l) if (k) { k.cs = null; if (k.who) k.who = ME; } cur = null; ME.cs = null;
+  if (!cur) return; P = ME; held = null; openCase(ME.cs); mark = ME; for (const l of [cars, people, buildings]) for (const k of l) if (k) { k.cs = null; if (k.who) k.who = ME; } cur = null; ME.cs = null;
 }

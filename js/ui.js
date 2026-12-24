@@ -49,7 +49,7 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
-  nightOver(); suReset(); H.snap = H.stage = null; st = s; myPin = null; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; tapT = wheelT = H.ban = 0; for (const p of [ME, MATE]) if (p) p.freeT = p.seenT = p.ramT = p.runAt = 0; for (const h of world.hangs) h.live = h.cd = h.toldT = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
+  nightOver(); suReset(); H.snap = H.stage = null; st = s; myPin = null; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; tapT = wheelT = H.ban = 0; for (const p of ALL) p.freeT = p.seenT = p.ramT = p.runAt = 0; for (const h of world.hangs) h.live = h.cd = h.toldT = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
   P.car = null; P.pass = 0; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); H.was = st.job.s || ''; denKnow(); taleReset(); radioT = 1.5; radioI = 0; msgs.length = 0; palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
@@ -155,13 +155,13 @@ requestAnimationFrame(loop);
 
 /* ---------- playing online ---------- */
 {
-  const t = hooks.toast, tip = hooks.tip; hooks.toast = s => P !== ME ? NET.tell('to', s) : t(s); hooks.tip = s => P !== ME ? NET.tell('tip', s) : tip(s); hooks.both = (s, s2) => { if (inOn(ME)) t(s); if (MATE && !NET.guest && inOn(MATE)) NET.tell('to', s2 || s); };
+  const t = hooks.toast, tip = hooks.tip; hooks.toast = s => P !== ME ? NET.tell('to', s) : t(s); hooks.tip = s => P !== ME ? NET.tell('tip', s) : tip(s); hooks.each = f => { if (inOn(ME)) t(f(ME)); if (!NET.guest) for (const q of MATES) if (inOn(q)) NET.to(q, 'to', f(q)); }; hooks.both = s => hooks.each(() => s);
   $('nname').value = NET.name(); $('nname').oninput = () => { try { localStorage.setItem('redline-name', $('nname').value.trim().slice(0, 12)); } catch (e) { } };
 }
 function openOnline(msg) { onSave(); $('nmenu').hidden = false; $('ncode').hidden = true; $('nmsg').textContent = msg || ''; setMode('online', 'online'); $('nhost').focus({ preventScroll: true }); }
 $('online_').onclick = () => { snd.start(); openOnline(); };
 $('nhost').onclick = () => { // straight into the one online save
-  const old = readSlot('online'); SLOT = 'online'; document.body.classList.remove('killed', 'nabbed'); begin(old || FRESH()); if (!old) hooks.tip('This is your online game. It’s separate from your single player files, and you two share the safe, the home and the car. Pocket cash is your own.'); setMode('play'); chapterCard(HOMES[st.hm].name); movedTip(); save(); NET.host();
+  const old = readSlot('online'); SLOT = 'online'; document.body.classList.remove('killed', 'nabbed'); begin(old || FRESH()); if (!old) hooks.tip('This is your online game. It’s separate from your single player files, and everybody in it shares the safe, the home and the car. Up to four of you can play. Pocket cash is your own.'); setMode('play'); chapterCard(HOMES[st.hm].name); movedTip(); save(); NET.host();
 };
 const onSave = () => { const s = readSlot('online'); $('nsave').hidden = !s; $('ndel').hidden = !s; if (s) $('nsave').textContent = `Your online game: ${HOMES[s.hm].name}, ${usd(s.cash + s.stash.cash)}, ${playedFor(s.played)} played.`; $('ndel').textContent = 'Start over'; $('ndel').dataset.sure = ''; };
 $('ndel').onclick = () => { if (!$('ndel').dataset.sure) { $('ndel').dataset.sure = 1; $('ndel').textContent = 'Delete it for good?'; return; } try { localStorage.removeItem(SLOTKEY('online')); } catch (e) { } snd.play('fail'); onSave(); };
@@ -169,23 +169,24 @@ $('njoin').onclick = () => { $('nmenu').hidden = $('nsave').hidden = $('ndel').h
 $('nback').onclick = () => { if (NET.role) NET.end(true); if ($('nmenu').hidden) openOnline(); else setMode('title', 'title'); };
 $('ncin').oninput = () => { $('ncin').value = $('ncin').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 $('ncode').onsubmit = e => { e.preventDefault(); const c = $('ncin').value; if (c.length < 4) { $('nmsg').textContent = 'The code is 4 letters.'; return; } NET.join(c); };
-hooks.join = h => { // no save to pick: you walk into the game you two share
-  const own = readSlot('online'), jb = h.sv.job, s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), own && own.tips); if (jb) s.job = jb; SLOT = !own || own.id === s.id || own.played < 180 ? 'online' : -1; // keep a copy here too, so either of you can host next time
-  document.body.classList.remove('killed', 'nabbed'); begin(s); setMode('play'); chapterCard(HOMES[st.hm].name); NET.enter(); if (!st.tips.team) { st.tips.team = 1; hooks.tip('You and ' + MATE.name + ' share the safe, the home, the guns and one car. Pocket cash is your own, so put money in the safe to save up for a home together.'); } save();
+hooks.join = h => { // no save to pick: you walk into the game you all share
+  const own = readSlot('online'), jb = h.sv.job, s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), h.you, h.uid, own && own.tips); if (jb) s.job = jb; SLOT = !own || own.id === s.id || own.played < 180 ? 'online' : -1; // keep a copy here too, so any of you can host next time
+  document.body.classList.remove('killed', 'nabbed'); begin(s); setMode('play'); chapterCard(HOMES[st.hm].name); NET.enter(); if (!st.tips.team) { st.tips.team = 1; hooks.tip('You and ' + listOf(MATES.map(q => q.name)) + ' share the safe, the home, the guns and one car. Pocket cash is your own, so put money in the safe to save up for a home together.'); } save();
 };
-const movedTip = () => { if (st.moved) hooks.tip('Pocket cash is your own now, and the safe is for both of you. The money you had is all in the safe.'); delete st.moved; };
-hooks.newer = h => { const s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), st.tips); begin(s); movedTip(); save(); hooks.toast('Picked up where you two left off with ' + (h.name || 'your friend') + ' hosting.'); };
+const movedTip = () => { if (st.moved) hooks.tip('Pocket cash is your own now, and the safe is for everybody. The money you had is all in the safe.'); delete st.moved; };
+hooks.newer = (h, uid) => { const s = TEAM.flip(Object.assign(FRESH(), fixSave(h.sv)), NET.uid, uid, st.tips); begin(s); movedTip(); save(); hooks.toast('Picked up where you left off with ' + (h.name || 'your friend') + '.'); };
 hooks.left = (msg, code) => { toTitle(); if (!msg) return; openOnline(msg); if (code) { $('nmenu').hidden = $('nsave').hidden = $('ndel').hidden = true; $('ncode').hidden = false; $('ncin').value = code; $('ngo').focus({ preventScroll: true }); } };
-hooks.moved = (h, who) => { chapterCard(who + ' bought the ' + h.name + '. You both live there now.'); if (!st.met) msgs.push(['Gerald', GERALD_TEXT]); snd.play('win'); hooks.changed(); };
+hooks.moved = (h, who) => { chapterCard(who + ' bought the ' + h.name + '. You all live there now.'); if (!st.met) msgs.push(['Gerald', GERALD_TEXT]); snd.play('win'); hooks.changed(); };
 hooks.net = () => { // keep every bit of online text up to date
   const s = NET.state, h = NET.role === 'host', box = $('net');
   if (mode === 'online') { if (s === 'joining') $('nmsg').textContent = 'Connecting…'; else if (s === 'error') { $('nmsg').textContent = NET.err; $('nmenu').hidden = true; $('ncode').hidden = false; } }
   box.hidden = !s || (s === 'live' && mode !== 'play'); box.classList.toggle('small', s === 'live');
-  if (s === 'live') box.textContent = 'Online with ' + MATE.name + ', ' + Math.round(NET.rtt) + ' ms'; else if (s === 'waiting') box.innerHTML = 'Room code <b>' + NET.code + '</b> Waiting for your friend'; else if (s === 'starting') box.textContent = 'Opening a room…'; else if (s === 'error') box.textContent = NET.err;
-  $('ptxt').innerHTML = s === 'live' ? 'Online with <b>' + esc(MATE.name) + '</b>. The city keeps going while you’re in here.' : s === 'waiting' ? 'Room code <b>' + NET.code + '</b>. Your friend picks “Play with a friend”, then “Join a game”.' : s === 'starting' ? 'Opening a room…' : s === 'error' ? esc(NET.err) : SLOT === 'online' ? 'Your friend isn’t here. Get a room code to play together.' : 'Online games have their own save, apart from your files.';
-  $('pgo').hidden = s !== 'live'; $('pgo').textContent = s === 'live' ? 'Go to ' + MATE.name : ''; $('ponl').textContent = s === 'live' ? 'Leave online game' : s === 'waiting' || s === 'starting' ? 'Close the room' : SLOT === 'online' ? 'Get a room code' : 'Play with a friend';
+  const all = listOf(MATES.map(q => q.name)), room = h && MATES.length < MAXP - 1 ? NET.code : '', set = (el, v) => { if (el.h0 !== v) el.innerHTML = el.h0 = v; }; // only when it changed, so a click on a button in there can't get lost
+  if (s === 'live') set(box, 'Online with ' + esc(all) + ', ' + Math.round(NET.rtt) + ' ms' + (room ? '. Code <b>' + room + '</b>' : '')); else if (s === 'waiting') set(box, 'Room code <b>' + NET.code + '</b> Waiting for friends'); else if (s === 'starting') set(box, 'Opening a room…'); else if (s === 'error') set(box, esc(NET.err));
+  set($('ptxt'), s === 'live' ? 'Online with ' + MATES.map(q => `<b style="color:${PCOL[q.pid]}">${esc(q.name)}</b>`).join(', ') + '. ' + (room ? `Room code <b>${room}</b>, ${MAXP - 1 - MATES.length} more can join. ` : '') + 'The city keeps going while you’re in here.' : s === 'waiting' ? 'Room code <b>' + NET.code + '</b>. Up to three friends can join. They pick “Play with friends”, then “Join a game”.' : s === 'starting' ? 'Opening a room…' : s === 'error' ? esc(NET.err) : SLOT === 'online' ? 'Nobody else is here. Get a room code to play together.' : 'Online games have their own save, apart from your files.');
+  $('pgo').hidden = s !== 'live'; set($('pgo'), s === 'live' ? MATES.map(q => `<button data-q="${q.pid}">Go to ${esc(q.name)}</button>`).join(' ') : ''); $('ponl').textContent = s === 'live' ? 'Leave online game' : s === 'waiting' || s === 'starting' ? 'Close the room' : SLOT === 'online' ? 'Get a room code' : 'Play with friends';
 };
-$('pgo').onclick = () => { setMode('play'); NET.goTo(); };
+$('pgo').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; setMode('play'); NET.goTo(NET.pal(+b.dataset.q)); };
 $('ponl').onclick = () => { if (NET.state === 'live') NET.leave(); else if (NET.state === 'waiting' || NET.state === 'starting') NET.end(); else if (SLOT === 'online') NET.host(); else { save(); toTitle(); openOnline(); } hooks.net(); };
 setInterval(() => { if (NET.state === 'live') hooks.net(); else if (NET.state === 'error' && mode === 'play' && !NET.errT) { NET.errT = setTimeout(() => { NET.errT = 0; if (NET.state === 'error') { NET.state = ''; hooks.net(); } }, 7000); } }, 1000);
 hooks.net();

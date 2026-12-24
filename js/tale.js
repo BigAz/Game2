@@ -114,7 +114,7 @@ function taleDo(a) {
   if (a.w === 'ride') { RIDE.n = a.n; RIDE.t = 9; RIDE.away = 0; $('rider').innerHTML = faceOf(a.n) + '<b>' + a.n + '</b>'; hooks.toast(a.n + ' gets in when you do.'); snd.play('door'); return; }
   underDo(a);
 }
-/* online: both of you add to the same wall */
+/* online: everybody adds to the same wall */
 function mergeTale(a, b) {
   const o = { ...NEWTALE(), ...a }; for (const k of ['calls', 'clues']) o[k] = { ...b[k], ...a[k] }; for (const k of ['rep', 'had', 'rob', 'shut', 'talk']) { o[k] = { ...a[k] }; for (const q in b[k] || {}) o[k][q] = Math.max(o[k][q] || 0, b[k][q]); } for (const k of ['nickT', 'missed', 'solved', 'endT', 'door', 'out']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   o.nick = (b.nickT || 0) > (a.nickT || 0) ? b.nick : a.nick || b.nick || ''; o.end = a.end || b.end || ''; return o;

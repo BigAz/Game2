@@ -36,7 +36,7 @@ function cutOff() { // the spot the second car heads for: up the road from you, 
 function dodgeCars(c, g, v) { // go round whatever is in the way instead of through it
   const a = Math.atan2(g.y - c.y, g.x - c.x), ca = Math.cos(a), sa = Math.sin(a), far = Math.min(58 + v * .6, hyp(g.x - c.x, g.y - c.y)); let hit = null, hf = far;
   const test = (o, w) => { const dx = o.x - c.x, dy = o.y - c.y, f = dx * ca + dy * sa, l = -dx * sa + dy * ca; if (f > 14 && f < hf && Math.abs(l) < w && (o.vx || 0) * ca + (o.vy || 0) * sa < v - 25) { hf = f; hit = l || .01; } };
-  for (const o of cars) if (o !== c && o !== P.car && !(MATE && o === MATE.car)) test(o, 27); for (const p of people) if (!p.dead) test(p, 20); if (hit === null) return g;
+  for (const o of cars) if (o !== c && o !== P.car && !(MATE && ALL.some(q => q.car === o))) test(o, 27); for (const p of people) if (!p.dead) test(p, 20); if (hit === null) return g;
   const s = hit > 0 ? -1 : 1, at = s => ({ x: c.x + ca * hf - sa * (hit + s * 42), y: c.y + sa * hf + ca * (hit + s * 42) }); let q = at(s); if (!freeAt(q.x, q.y)) { q = at(-s); if (!freeAt(q.x, q.y)) return { ...g, want: Math.min(g.want === undefined ? 1e9 : g.want, 60) }; } return { ...g, x: q.x, y: q.y };
 }
 copCarAI = function (c, dt) {

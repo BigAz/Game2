@@ -19,7 +19,7 @@ function arrestAI(p, dt, D) {
   shout(p, ...pick([['stop', 'Police! Stop right there!'], ['hands', 'Hands up! Now!'], ['ground', 'Get on the ground!']]));
   if (p.zap > 0) { // lining up the taser. Get out of reach or behind something
     p.a += clamp(angd(p.a, to), -6 * dt, 6 * dt); p.zap -= dt; if (p.zap > 0) return;
-    zaps.push({ p, t: .35, q: P }); NET.ev('za', p.nid, P === ME ? 1 : 0); snd.play('zap', p.x, p.y); tazeT = 5.5; if (!c && D < 118 && clear && !(P.safe > 0)) { P.stun = 1.3; P.hurt = .6; if (P !== ME) NET.tell('st'); else cam.shake = Math.max(cam.shake, 4); if (!st.tips.taser) { st.tips.taser = 1; hooks.tip('That was a taser. Back off or get behind something when a cop raises one.'); } } return;
+    zaps.push({ p, t: .35, q: P }); NET.ev('za', p.nid, P.pid || 0); snd.play('zap', p.x, p.y); tazeT = 5.5; if (!c && D < 118 && clear && !(P.safe > 0)) { P.stun = 1.3; P.hurt = .6; if (P !== ME) NET.tell('st'); else cam.shake = Math.max(cam.shake, 4); if (!st.tips.taser) { st.tips.taser = 1; hooks.tip('That was a taser. Back off or get behind something when a cop raises one.'); } } return;
   }
   if (tazeT <= 0 && !c && !(P.stun > 0) && D < 104 && D > 30 && clear && !people.some(q => q.zap > 0)) { p.zap = .6; return; }
   if (c && v > 60) { // don't stand in front of a moving car
@@ -50,7 +50,7 @@ function busted() { P.bust = 1; P.dead = 1; P.stun = 0; P.cuff = 0; mini = null;
 
 /* ---------- they forget you ---------- */
 function forget() { // nobody remembers your face, your car, or the place you just robbed
-  const all = !split() || inOn(other()) || heatOf(root(other().cs)) <= 0, mine = o => all || !o.who || o.who === P; if (!split() || P === MATE || inOn(MATE)) NET.ev('fg');
+  const all = !split() || others().every(q => inOn(q) || heatOf(root(q.cs)) <= 0), mine = o => all || !o.who || o.who === P; if (!split()) NET.ev('fg'); else for (const q of MATES) if (q === P || inOn(q)) NET.evTo(q, 'fg');
   heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
   for (const c of cars) if (all || c === P.car) { c.hot = 0; c.spot0 = 0; }
   for (const p of people) if (mine(p)) { p.call = 0; p.at = null; p.told = 0; p.warn = p.zap = 0; if (p.kind === 'guard') p.mad = p.sus = 0; else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }

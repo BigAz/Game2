@@ -4,21 +4,23 @@ A gritty top-down open-world crime sandbox that runs in the browser. You just go
 
 **Play it here:** https://bigaz.github.io/Game2/
 
-Three save files, plus one online game you share with a friend, all kept in your browser.
+Three save files, plus one online game you share with friends, all kept in your browser.
 
 ## Playing online
-1. One person picks **Play with a friend**, then **Host a game**, and gets a 4-letter room code.
-2. The other person picks **Play with a friend**, then **Join a game**, and types the code. There's no save file to pick.
+Up to four people can play in the same city.
 
-- Online play is one save for the two of you, separate from the single player files. You share the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own, and so is your pocket cash.
-- Whatever either of you puts in the safe belongs to both of you, and either of you can take it out. That's how you save up for a home together.
+1. One person picks **Play with friends**, then **Host a game**, and gets a 4-letter room code.
+2. Everybody else picks **Play with friends**, then **Join a game**, and types the code. There's no save file to pick. People can join or leave at any time, and the code stays the same.
+
+- Online play is one save for all of you, separate from the single player files. You share the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own, and so is your pocket cash.
+- Whatever anybody puts in the safe belongs to everybody, and anybody can take it out. That's how you save up for a home together.
 - You can own several cars, but only one is out at a time.
-- Both devices keep a copy of the online save, so either of you can host next time.
+- Every device keeps a copy of the online save, so any of you can host next time. Your own cash, guns and bags are waiting for you when you come back.
 - Each player has their own wanted level. You only share it if you were in on the crime: next to each other, in the building being robbed, or seen in the same car. Going down clears yours.
 - Your own character, car and shooting run on your own device, so moving never waits on the internet, whether you host or join.
-- Press F at your friend's car to ride along. You can shoot from the passenger seat. Throw a bag at your friend and they catch it.
-- The pause menu can jump you to your friend. The city keeps going while you're in menus.
-- The two devices connect directly. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.
+- Press F at a friend's car to ride along. You can shoot from the passenger seat. Throw a bag at a friend and they catch it.
+- Everybody has their own color on the map. The pause menu can jump you to any friend. The city keeps going while you're in menus.
+- Everybody connects straight to the host. If the host leaves, the game ends for everybody. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.
 
 Online play uses [PeerJS](https://peerjs.com) (MIT license, in `js/peerjs-LICENSE.txt`). If you change the game, raise `BUILD` in `js/net.js` so old and new versions don't mix.
 

@@ -16,7 +16,7 @@ const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine), suMan
 /* ---------- finishing one ---------- */
 function setupDone(id) {
   const J = st.job, q = JOBS[J.id].setups.find(z => z.id === id); if (!q || (J.p || {})[id]) return; const p = { ...(J.p || {}), [id]: 1 }, l = JOBS[J.id].setups, ok = l.filter(z => z.must).every(z => p[z.id]), was = J.s; setJob({ p, s: ok ? 'ready' : 'prep' });
-  suBanner(q); NET.tell('su', 'ok', id); if (ok && was !== 'ready') msgs.push(['Gerald', JOBS[J.id].ready]); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
+  suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') msgs.push(['Gerald', JOBS[J.id].ready]); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
 }
 function suBanner(q) { snd.play('win'); hooks.stage(q.name, 'Done. ' + q.perk, 1); hooks.changed(); }
 
@@ -55,10 +55,10 @@ function markAI(p, dt) { // host: walks along and looks over his shoulder now an
 }
 function markTick(q, dt) { // each player: is he looking at you, and are you doing something you shouldn't?
   const p = suMan(); if (!p || P.dead || p.st === 'run' || p.st === 'run2' || p.st === 'up') { SU.ms = 0; return; } const D = hyp(p.x - P.x, p.y - P.y), f = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.15, busy = act && act.w === 'lift' && holdT > .08; SU.ms = clamp((SU.ms || 0) + (f && D < 80 && !P.car ? dt * (busy ? 9 : .55) : -dt * .3), 0, 1); p.sus = SU.ms;
-  if (SU.ms >= 1) { SU.ms = 0; snd.play('gasp'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); if (NET.guest) NET.tell('su', 'spook'); else spook(); }
+  if (SU.ms >= 1) { SU.ms = 0; snd.play('gasp'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); if (NET.guest) NET.all('su', 'spook'); else spook(); }
 }
 function spook() { const p = suMan(); if (!p) return; p.role = ''; p.st = 'run2'; p.t = 12; p.told = 1; p.name = ''; SU.mkB = time + 25; }
-function liftDone(q) { const p = suMan(); if (p) floatText(p.x, p.y - 14, 'Got it', '#9fe08a'); if (NET.guest) NET.tell('su', 'lift'); else if (p) { p.role = ''; p.name = ''; } snd.play('grab'); setupDone(q.id); }
+function liftDone(q) { const p = suMan(); if (p) floatText(p.x, p.y - 14, 'Got it', '#9fe08a'); if (NET.guest) NET.all('su', 'lift'); else if (p) { p.role = ''; p.name = ''; } snd.play('grab'); setupDone(q.id); }
 /* a truck to follow */
 function tailTick(q, dt) {
   const c = suCar(q); SU.td = 0; if (!c) return; const D = hyp(c.x - P.x, c.y - P.y); SU.td = D; if (SU.tw > 0) { SU.tw -= dt; return; } if (!P.car || P.dead) { SU.ts = Math.max(0, SU.ts - dt * .2); return; }

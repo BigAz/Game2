@@ -7,7 +7,7 @@ const SITES = {}, jobId = () => (st.job && JOBS[st.job.id] ? st.job.id : 'jewel'
 const H = { id: '', b: null, cams: [], box: null, back: null, front: null, vault: null, t: 0, seen: 0, prog: 0, sus: 0, ban: 0, on: null, was: '', away: 0, ph: -1, pt: 0, mul: 1, snap: null, pics: {} };
 const useSite = () => { const q = SITES[jobId()]; if (q && H.site !== q) Object.assign(H, { safe: null, inner: null, star: null, drain: null, b: null, cams: [], box: null, back: null, front: null, vault: null }, q, { site: q }); };
 const job = () => { useSite(); return st.job && st.job.s ? st.job : null; }, live = b => !!st.job && st.job.s === 'live' && (b === undefined || !!b && b === (SITES[jobId()] || H).b), jobRun = () => (st.job && st.job.run) || {}, setJob = o => { st.job = { ...(st.job || {}), ...o }; hooks.changed(); }, setRun = o => setJob({ run: { ...jobRun(), ...o } });
-const mergeRun = (a, b) => { const o = { ...a }; for (const k in b) o[k] = Array.isArray(b[k]) ? [0, 1, 2, 3].map(i => (a[k] || [])[i] || b[k][i] || 0) : typeof b[k] === 'number' ? Math.max(a[k] || 0, b[k]) : b[k]; return o; }; // two players, one night: whatever either of you did counts
+const mergeRun = (a, b) => { const o = { ...a }; for (const k in b) o[k] = Array.isArray(b[k]) ? [0, 1, 2, 3].map(i => (a[k] || [])[i] || b[k][i] || 0) : typeof b[k] === 'number' ? Math.max(a[k] || 0, b[k]) : b[k]; return o; }; // one night for everybody: whatever any of you did counts
 const crewWith = j => jobNow().solo ? undefined : st.crew.map(crewOf).filter(c => c.job === j).sort((a, b) => b.price - a.price)[0], hackT = () => { const c = crewWith('Hacker'); return c ? c.id === 'ines' ? 70 : 40 : 0; }, perk = id => !!((st.job && st.job.p) || {})[id];
 
 function setupSite(id) { // work out where the cameras, the alarm box and the doors are in this floor plan
@@ -47,7 +47,7 @@ function lookTick(dt) { // point at something and hold still long enough to reme
   if (H.prog >= 1) { H.prog = 0; takeSnap(q.l); st.job = { ...st.job, f: { ...f, [q.id]: 1 } }; const n = foundN(); if (n >= needN()) setupDone('case'); else hooks.toast(q.l + ' spotted. ' + n + ' of ' + needN() + '.'); hooks.changed(); save(); }
 }
 /* ---------- the money ---------- */
-const hot = l => l.reduce((s, b) => s + b.items.reduce((n, i) => n + (i.h ? i.v : 0), 0), 0), crewBag = () => live() ? jobRun().cv || 0 : 0, takeHere = () => hot(sellable()) + crewBag(), takeAll = () => hot([...st.bags, ...((st.mate && MATE && st.mate.bags) || []), ...st.trunk, ...st.stash.bags, ...cars.filter(c => !c.mine && c.trunk).flatMap(c => c.trunk), ...pickups.filter(k => k.k === 'bag').map(k => k.bag)]) + crewBag();
+const hot = l => l.reduce((s, b) => s + b.items.reduce((n, i) => n + (i.h ? i.v : 0), 0), 0), crewBag = () => live() ? jobRun().cv || 0 : 0, takeHere = () => hot(sellable()) + crewBag(), takeAll = () => hot([...st.bags, ...MATES.flatMap(q => (kitAt(q) || {}).bags || []), ...st.trunk, ...st.stash.bags, ...cars.filter(c => !c.mine && c.trunk).flatMap(c => c.trunk), ...pickups.filter(k => k.k === 'bag').map(k => k.bag)]) + crewBag();
 const lootMul = (o, L) => (o.t === 'X' ? jobNow().heap ? 9000 : 2340 : o.t === 'U' ? 3600 : L.cash ? (L.cash[0] + L.cash[1]) / 2 : L.val || 0); // how much of the job's money this thing is worth
 function countLoot() { // everything in the building adds up to what the job pays
   let n = 0; if (H.b) for (const o of objects) if (o.b === H.b.id && LOOT[o.t] && o.t !== 'Q' && !(o.t === 'X' && H.star)) n += lootMul(o, LOOT[o.t]); H.mul = n ? jobNow().pay * (1 - (jobNow().star || 0)) / n : 1;
@@ -58,7 +58,7 @@ const grace = () => GRACE[st.job.way || 'loud'] + (crewWith('Hacker') ? 12 : 0) 
 function heistAlarm(b) { // cops need longer to get to this one, and they come in force
   if (!live(b) || jobRun().alarm) return; setRun({ alarm: 1 }); b.alarm = 300; if (unseen) respond = grace(); heatGoal = Math.max(heatGoal, st.gear.crew ? 46 : 58); hooks.both('Alarm! Cops in ' + Math.round(respond) + ' seconds.');
 }
-function openVault() { const v = H.vault; if (!v || !v.lock) return; v.lock = 0; NET.ev('do', v.id, 0, 0); setRun({ vo: 1 }); snd.play('door', v.x, v.y); snd.play('win'); hooks.toast('The vault’s open.'); NET.tell('to', 'The vault’s open.'); }
+function openVault() { const v = H.vault; if (!v || !v.lock) return; v.lock = 0; NET.ev('do', v.id, 0, 0); setRun({ vo: 1 }); snd.play('door', v.x, v.y); snd.play('win'); hooks.toast('The vault’s open.'); NET.all('to', 'The vault’s open.'); }
 function goLive() { // host: get the building ready for the night
   const b = H.b; if (!b) return; resetB(b); people = people.filter(p => p.b !== b.id); b.live = false; b.closed = st.job.way === 'quiet' ? 1 : 0; if (b.closed) for (const d of doors) if (d.b === b.id && d.kind === 'D' && (d.y / T | 0) === b.y + b.h - 1) { d.lock = 1; if (d.open) { d.open = false; for (const k of d.tiles) solid[k] = S.DOOR; } NET.ev('do', d.id, 1, 0); }
   if (H.star) for (const o of objects) if (o.b === b.id && o.t === 'X') { o.got = true; NET.obj(o); } // the prize sits there instead
@@ -67,14 +67,14 @@ function goLive() { // host: get the building ready for the night
 function endLive() { nightOver(); if (H.b) { H.b.closed = 0; resetB(H.b); } people = people.filter(p => p.kind !== 'ally' && !p.job); for (const c of cars) if (c.ai === 'goon') c.gone = 1; }
 function heistTick(dt) {
   mobTick(dt); const J = job(), s = J ? J.s : ''; if (s !== H.was) { const w = H.was; H.was = s; H.t = H.seen = H.prog = H.sus = H.away = 0; H.ph = -1; H.on = null; if (s === 'live') { countLoot(); if (!NET.guest) goLive(); nightStart(); } else if (w === 'live') { if (!NET.guest) endLive(); else nightOver(); } if (s === 'done' && w === 'live') louNews(jobNow().news); hooks.changed(); gpsT = 0; }
-  if (H.snap && (H.snap.t += dt) > 2.4) H.snap = null; if (s === 'prep' || s === 'ready') setupsTick(dt); if (s === 'prep') { if (casing() && foundN() >= needN()) setupDone('case'); if (casing()) { openHouse(); lookTick(dt); } return; } shutHouse(); if (s !== 'live') return; if (MATE && ME.dead && MATE.dead && !NET.guest) { heistDown(); return; } H.t += dt; const r = jobRun();
+  if (H.snap && (H.snap.t += dt) > 2.4) H.snap = null; if (s === 'prep' || s === 'ready') setupsTick(dt); if (s === 'prep') { if (casing() && foundN() >= needN()) setupDone('case'); if (casing()) { openHouse(); lookTick(dt); } return; } shutHouse(); if (s !== 'live') return; if (MATE && ALL.every(q => q.dead) && !NET.guest) { heistDown(); return; } H.t += dt; const r = jobRun();
   if (H.b) {
     let eye = 0; if (!P.dead && !P.car) H.cams.forEach((c, i) => { if (!camOff(i) && camSees(c, i, P)) eye = 1; }); H.seen = clamp(H.seen + (eye ? dt / .75 : -dt * .8), 0, 1); if (H.seen >= 1 && !r.alarm) { H.seen = 0; alarm(H.b, 'A camera caught you.'); }
     H.cams.forEach((c, i) => { if ((r.off || [])[i]) return; let hit = bullets.some(b => b.team === 0 && !b.ghost && hyp(b.x - c.x, b.y - c.y) < 13); if (!hit && P.swing > .85 && P.gun === 'fists' && !P.car && hyp(P.x + Math.cos(P.a) * 14 - c.x, P.y + Math.sin(P.a) * 14 - c.y) < 20) hit = true; if (hit) { const off = [...(r.off || [0, 0, 0, 0])]; off[i] = 1; setRun({ off }); part(c.x, c.y, 9, { v: 90, c: '#bfe0e4', r: 1.3, life: .5, k: 1 }); snd.play('glass', c.x, c.y); } });
   }
   nightTick(dt);
 }
-function heistDown() { if (!live() || (MATE && !(ME.dead && MATE.dead))) return; if (NET.guest) return; setJob({ s: 'ready', over: jobRun().id, run: null }); setTimeout(() => hooks.tip('That one went bad. Everything you set up still counts, so talk to Gerald and go again.'), 3500); }
+function heistDown() { if (!live() || MATE && !ALL.every(q => q.dead)) return; if (NET.guest) return; setJob({ s: 'ready', over: jobRun().id, run: null }); setTimeout(() => hooks.tip('That one went bad. Everything you set up still counts, so talk to Gerald and go again.'), 3500); }
 /* ---------- your crew on the night ---------- */
 function crewTeam() { // who comes in with you
   const l = st.crew.map(crewOf).filter(c => c.job !== 'Driver').map(c => ({ name: c.name, gun: c.id === 'sloane' ? 'rifle' : 'pistol', dmg: c.id === 'sloane' ? 34 : c.job === 'Shooter' ? 24 : 12, shirt: c.shirt, hair: c.hair || '#1d1714', cap: c.cap, skin: c.skin })); if (jobNow().tino) l.push({ name: 'Tino', gun: 'rifle', dmg: 27, shirt: '#3f6a4a', hair: '#1d1714', skin: '#c99773' }); return jobNow().solo ? [] : l;
@@ -101,7 +101,7 @@ function allyAI(p, dt) { // your shooter: stays close, shoots whoever is shootin
   if (D > 34 && (!t || D > 150)) { if (los(p.x, p.y, P.x, P.y, blocksWalk)) move(p, P.x, P.y, Math.min(118, 40 + D), dt); else { const dr = doors.filter(d => !d.lock && hyp(d.x - p.x, d.y - p.y) < 200).sort((a, b) => hyp(a.x - p.x, a.y - p.y) + hyp(a.x - P.x, a.y - P.y) - hyp(b.x - p.x, b.y - p.y) - hyp(b.x - P.x, b.y - P.y))[0]; if (dr) move(p, dr.x, dr.y, 96, dt); } } else if (!t) p.a += clamp(angd(p.a, P.a), -3 * dt, 3 * dt);
 }
 /* ---------- getting paid ---------- */
-const mateHot = () => MATE && !MATE.dead && hyp(MATE.x - P.x, MATE.y - P.y) < 420 ? hot((st.mate && st.mate.bags) || []) : 0;
+const nearMates = () => MATES.filter(q => !q.dead && hyp(q.x - P.x, q.y - P.y) < 420), mateHot = () => nearMates().reduce((n, q) => n + hot((kitAt(q) || {}).bags || []), 0);
 function payAct(p) { if (!live()) { const v = hot(sellable()); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; } const N = nightNowPh(); if (!N || !N.pay) return null; const v = takeHere() + mateHot(); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; }
 function endJob(won, stars, prize) { if (won) rep(jobRun().alarm ? 'loud' : 'quiet', jobRun().alarm ? 6 : 9); const id = jobId(), d = didOf(id), n = (d.n || 0) + (won || 0), cool = st.played + 900; st.did = { ...(st.did || {}), [id]: { n, cool, s: Math.max(d.s || 0, stars || 0), p: d.p || prize ? 1 : 0 } }; setJob({ s: 'done', cool, n, f: {}, p: {}, c: 0, cg: 0, run: null }); }
 /* ---------- Gerald's side of it ---------- */

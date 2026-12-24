@@ -16,15 +16,15 @@ function doorSpots(b) { // places along a plain stretch of outside wall, with a 
 }
 world.radio = buildings.filter(b => b && b.tower && !b.street && !b.plain && distOf(b) === 'The Flats' && b.w * b.h >= 40).sort((a, b) => b.w * b.h - a.w * a.h).map(b => doorSpots(b)[0]).find(Boolean); world.radio.b.name = 'Redeye 88.1'; world.radio.b.radio = 1;
 let RSITE = null;
-function site() { // decided by the save, so it's never in the same place twice, and you both have the same one online
+function site() { // decided by the save, so it's never in the same place twice, and everybody has the same one online
   if (RSITE && RSITE.seed === st.seed) return RSITE; const l0 = {}; for (const b of buildings) { if (!b || b.street || b.home || b.shop || b.job || b.den || b.mob || b.safe || b.radio || b.deep || b.plain || ['jewelry', 'bank', 'museum', 'laundry', 'hideout', 'club', 'mansion'].includes(b.plan)) continue; const d = distOf(b); if (!DIST.includes(d)) continue; const o = doorSpots(b).filter(q => world.homes.every(h => hyp(q.x - h.park.x, q.y - h.park.y) > 420) && hyp(q.x - world.radio.x, q.y - world.radio.y) > 300); if (o.length) (l0[d] = l0[d] || []).push(o[mixN(st.seed || 1, b.id) % o.length]); }
   const D = DIST.filter(d => l0[d] && l0[d].length > 2), d = D[mixN(st.seed || 1, 4242) % D.length], q = l0[d][mixN(st.seed || 1, 4243) % l0[d].length]; return RSITE = { ...q, d, n: D.map(d => l0[d].length), seed: st.seed };
 }
 const tinoCell = () => { const l = marksOf(world.red, '4'); return l[mixN(st.seed || 1, 77) % l.length]; }, cellDoor = c => doors.filter(d => d.b === world.red.id && d.kind === 'J').sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0];
 function underReset() { Object.assign(RL, { s: 0, al: 0, key: 0, t: 0, n: 0, seen: 0, yell: 3, here: 0, late: 0, done: 0, up: 0, all: 0, out: 0, who: null, lift: 0, y1: 0, lost: 0 }); TL.fade = 0; TL.scene = null; }
-const tellRL = () => { if (NET.live) NET.tell('rl', { s: RL.s, al: RL.al, all: RL.all, key: RL.key }); };
+const tellRL = () => { if (NET.live) NET.all('rl', { s: RL.s, al: RL.al, all: RL.all, key: RL.key }); };
 function takeRL(m) { // from the other device
-  if (m.home) { homeScene(); return; } if (m.back) { redBack(1); return; } if (m.s === 1 && !RL.s) outCell(m.all, 1); if (m.al && !RL.al) RL.al = 1; RL.key = Math.max(RL.key, m.key || 0); if (m.s === 2 && RL.s < 2) RL.who = MATE; RL.s = Math.max(RL.s, m.s || 0); hooks.changed();
+  if (m.home) { homeScene(); return; } if (m.back) { redBack(1); return; } if (m.s === 1 && !RL.s) outCell(m.all, 1); if (m.al && !RL.al) RL.al = 1; RL.key = Math.max(RL.key, m.key || 0); if (m.s === 2 && RL.s < 2) RL.who = NET.from || MATE; RL.s = Math.max(RL.s, m.s || 0); hooks.changed();
 }
 function warp(q, words, a = Math.PI / 2) { if (ME.car) return; ME.x = q.x; ME.y = q.y; ME.vx = ME.vy = 0; ME.a = ME.w = a; cam.x = ME.x; cam.y = ME.y; cam.z = 2.6 * view.s; near.t = 1e9; TL.fade = 1.9; TL.fadeS = words; snd.play('lift'); hooks.changed(); }
 
@@ -50,7 +50,7 @@ function underDo(a) {
 
 /* ---------- inside Redline ---------- */
 function outCell(loud, told) { // his door opens. With the switch, so does everybody else's
-  if (RL.s) return; RL.s = 1; RL.who = told ? MATE : ME; if (loud) RL.all = 1; const cell = tinoCell(), D = cellDoor(cell); for (const d of doors) if (d.b === world.red.id && d.kind === 'J' && (loud || d === D)) { d.lock = 0; d.open = true; for (const k of d.tiles) solid[k] = S.OPEN; }
+  if (RL.s) return; RL.s = 1; RL.who = told ? NET.from || MATE : ME; if (loud) RL.all = 1; const cell = tinoCell(), D = cellDoor(cell); for (const d of doors) if (d.b === world.red.id && d.kind === 'J' && (loud || d === D)) { d.lock = 0; d.open = true; for (const k of d.tiles) solid[k] = S.OPEN; }
   snd.play(loud ? 'alarm' : 'door'); people = people.filter(p => p.buyer !== 'tino'); if (!NET.guest) mkTino(cell.x, cell.y); if (loud) wakeRed(); msgs.length = 0; msgT = Math.min(msgT, .01); msgs.push(['Tino', TINO_OUT.out]); if (!told) tellRL(); hooks.changed();
 }
 const mkTino = (x, y) => mkP('ally', x, y, { ...TINOK, name: 'Tino', gun: 'pistol', dmg: 24, hp: 999, cool: .6, tino: 1 });
@@ -71,13 +71,13 @@ function redHost(dt) { // the host runs the guards, the other prisoners and Tino
   } else if (people.some(p => p.tino)) people = people.filter(p => !p.tino);
   if (RL.s === 2 && !tale().out) { // home is where the one he's with lives. Whoever he's walking next to, or whose car he got into
     const p = people.find(p => p.tino && !p.gone); if (p) RL.who = duo().filter(q => !q.dead).sort((x, y) => hyp(x.x - p.x, x.y - p.y) - hyp(y.x - p.x, y.y - p.y))[0]; const q = RL.who; RL.out = (RL.out || 0) + dt;
-    if (q && !q.dead && RL.out > 5 && !as(q, hunted) && world.homes.slice(0, st.hm + 1).some(h => hyp(h.spot.x - q.x, h.spot.y - q.y) < 150 || hyp(h.park.x - q.x, h.park.y - q.y) < 90)) { if (NET.live) NET.tell('rl', { home: 1 }); homeScene(); }
+    if (q && !q.dead && RL.out > 5 && !as(q, hunted) && world.homes.slice(0, st.hm + 1).some(h => hyp(h.spot.x - q.x, h.spot.y - q.y) < 150 || hyp(h.park.x - q.x, h.park.y - q.y) < 90)) { if (NET.live) NET.all('rl', { home: 1 }); homeScene(); }
   }
   if (!near0 && RL.here && !duo().some(q => !q.dead && deepAt(q))) { RL.here = 0; b.cons = 0; if (RL.s < 2) redBack(); else resetB(b); }
   if (RL.s && duo().every(q => q.dead)) redBack();
 }
 function redBack(told) { // it didn't work out. He's back in there, and so is everybody else
-  const had = RL.s; if (!RL.done) underReset(); resetB(world.red); world.red.cons = 0; people = people.filter(p => p.b !== world.red.id && !p.tino && p.buyer !== 'tino'); world.red.live = false; if (had && !tale().out) hooks.toast('They put Tino back in his cell.'); if (!told && NET.live) NET.tell('rl', { back: 1 }); hooks.changed();
+  const had = RL.s; if (!RL.done) underReset(); resetB(world.red); world.red.cons = 0; people = people.filter(p => p.b !== world.red.id && !p.tino && p.buyer !== 'tino'); world.red.live = false; if (had && !tale().out) hooks.toast('They put Tino back in his cell.'); if (!told && NET.live) NET.all('rl', { back: 1 }); hooks.changed();
 }
 function conAI(p, dt) { // the other prisoners: once the doors open, they want out, and they've got opinions about the guards
   if (!RL.al) return; const b = world.red, g = people.find(q => q.kind === 'guard' && q.b === b.id && !q.dead && hyp(q.x - p.x, q.y - p.y) < 60); p.cool -= dt;
