@@ -4,11 +4,12 @@
 
 const INTRO = [
   ['You’re out', 'Four years inside. You walk out with a pistol, a junk car, and a garage that smells like oil and rain.'],
-  ['Tino', 'Your homeboy’s still locked up, somewhere in the inner city. You can’t even get in there yet. So start small, and work your way up.'],
+  ['Tino', 'Your homeboy didn’t get out. The night before they opened your gate, they moved him to a place called Redline.'],
+  ['Redline', 'It’s not on any map. Nobody will tell you where it is. Somebody in this city knows. Until then, start small, and work your way up.'],
 ];
 const ENDING = [
-  ['The inner city', 'You made it. Top floor, big windows, the whole thing. And Tino’s somewhere in these streets.'],
-  ['Getting him out', 'That takes a real heist and real gear. It’s coming. Until then, the whole city is yours.'],
+  ['The inner city', 'You made it. Top floor, big windows, the whole thing. You can see the entire city from up here.'],
+  ['The view', 'Every street, every roof. If there’s a prison under one of them, you’re looking right at it.'],
 ];
 
 // Every home you buy opens more of the city, and the places there are worth more.
@@ -157,6 +158,7 @@ const BLACK = [
 const GERALD_TEXT = 'Heard you moved up in the world. Name’s Gerald. I’m standing right outside your new place. Come talk to me.';
 const GERALD_MEET = [
   ['Gerald', 'There you are. I’m Gerald. I heard about your homeboy, Tino.'],
+  ['Gerald', 'Redline. Everybody’s heard of it, and nobody can tell you where it is. I’ve asked. People stop talking and pick up their coats.'],
   ['Gerald', 'Parking meters won’t get him out. A real job will, and nobody pulls off a real job alone.'],
   ['Gerald', 'I know people. Drivers, shooters, hackers, safecrackers. You pay them, I bring them. When it’s time for a heist, we all go together.'],
 ];

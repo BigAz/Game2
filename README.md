@@ -1,6 +1,6 @@
 # Redline
 
-A gritty top-down open-world crime sandbox that runs in the browser. You just got out of prison with a pistol, a junk car and a crummy garage. Rob small, sell it at the pawn shop, move up, and work your way to the inner city, where your homeboy Tino is locked up.
+A gritty top-down open-world crime sandbox that runs in the browser. You just got out of prison with a pistol, a junk car and a crummy garage. Your homeboy Tino didn't. He's in a place called Redline, it isn't on any map, and nobody will tell you where it is. Rob small, sell it at the pawn shop, move up, and find him.
 
 **Play it here:** https://bigaz.github.io/Game2/
 
@@ -48,6 +48,20 @@ There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapo
 - **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. The gun shop has a stun baton and a katana.
 - **Car upgrades:** drive your car onto either car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
 
+## The story
+There are no story missions, and nothing ever tells you to go do one. The story comes to you while you play, and you can ignore all of it.
+
+- **Payphones ring** when you walk or drive by. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
+- **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
+- **You work it out.** The game never marks Redline on the map or says which building it's under. It's in a different place in every save file. Read the wall, cross off the parts of town that don't fit, and go look.
+- **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
+- **Breaking Tino out** can be quiet or very loud.
+- **Your crew** rides along if you ask them outside your home. Each of them has things to say, and some of it matters.
+
+The city keeps track of you too. The radio and the newspaper give you a name based on how you play, and it can change. Wanted posters go up with your face on them, people paint the roofs after a big score, and a store you keep robbing closes down. What you've stolen fills up your place.
+
+All the words are in `js/story.js`.
+
 ## Controls
 | Key | What it does |
 |---|---|
@@ -75,7 +89,7 @@ Pick something up to look at it.
 - **Buyers** put your loot out on the table, sorted by type.
 - **The car lots** have a turntable and a speedometer, with a white mark for the car you drive now. Upgrades happen on the lift.
 - **Gerald's board** has a poster for every big score, your crew, and the list of things to do before the night.
-- **Home** has four rooms. The first one shows all six homes, and the lights in the next one come on as your safe fills up.
+- **Home** has five rooms. The first one shows all six homes, and the lights in the next one come on as your safe fills up. The last one is the wall, with everything you've found about Tino on it.
 - **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin.
 
 ## Bags

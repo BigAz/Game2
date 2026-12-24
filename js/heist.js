@@ -82,9 +82,9 @@ function crewTeam() { // who comes in with you
 function crewIn() { // host: they climb out with you
   if (P.dead || P.car) return; crewTeam().forEach((o, i) => { if (!people.some(p => p.kind === 'ally' && p.name === o.name)) mkP('ally', P.x - 14 - i % 2 * 12, P.y - 10 + i * 7, { ...o, hp: 999, cool: .4 + i * .2, job: 1 }); });
 }
-const cover = () => live() && people.some(p => p.kind === 'ally' && hyp(p.x - P.x, p.y - P.y) < 230) ? crewWith('Shooter') ? .5 : .68 : 1; // with your people around, not everybody is aiming at you
-function insidePath(p, x, y) { // the next step towards something in the same building
-  const b = H.b; if (!b) return null; const w = b.w + 4, h = b.h + 4, x0 = b.x - 2, y0 = b.y - 2, at = (X, Y) => (Y - y0) * w + (X - x0), tx = clamp(x / T | 0, x0, x0 + w - 1), ty = clamp(y / T | 0, y0, y0 + h - 1), sx = p.x / T | 0, sy = p.y / T | 0; if (sx < x0 || sy < y0 || sx >= x0 + w || sy >= y0 + h) return null;
+const cover = () => inRed(P) ? RL.s === 1 ? .5 : .7 : live() && people.some(p => p.kind === 'ally' && hyp(p.x - P.x, p.y - P.y) < 230) ? crewWith('Shooter') ? .5 : .68 : 1; // with your people around, not everybody is aiming at you
+function insidePath(p, x, y, b0) { // the next step towards something in the same building
+  const b = b0 || H.b; if (!b) return null; const w = b.w + 4, h = b.h + 4, x0 = b.x - 2, y0 = b.y - 2, at = (X, Y) => (Y - y0) * w + (X - x0), tx = clamp(x / T | 0, x0, x0 + w - 1), ty = clamp(y / T | 0, y0, y0 + h - 1), sx = p.x / T | 0, sy = p.y / T | 0; if (sx < x0 || sy < y0 || sx >= x0 + w || sy >= y0 + h) return null;
   const F = new Int16Array(w * h).fill(-1), Q = [[tx, ty]]; F[at(tx, ty)] = 0; for (let i = 0; i < Q.length; i++) { const [a, c] = Q[i], n = F[at(a, c)]; for (const [u, v] of DIRS) { const X = a + u, Y = c + v; if (X < x0 || Y < y0 || X >= x0 + w || Y >= y0 + h || F[at(X, Y)] >= 0) continue; const k = idx(X, Y), q = solid[k]; if (blocksWalk(q) && !(q === S.DOOR && !doorAt.get(k).lock)) continue; F[at(X, Y)] = n + 1; Q.push([X, Y]); } }
   let best = null, bd = 1e9; for (const [u, v] of DIRS) { const X = sx + u, Y = sy + v; if (X < x0 || Y < y0 || X >= x0 + w || Y >= y0 + h) continue; const f = F[at(X, Y)]; if (f >= 0 && f < bd) { bd = f; best = { x: (X + .5) * T, y: (Y + .5) * T, n: f }; } } return best;
 }
@@ -103,7 +103,7 @@ function allyAI(p, dt) { // your shooter: stays close, shoots whoever is shootin
 /* ---------- getting paid ---------- */
 const mateHot = () => MATE && !MATE.dead && hyp(MATE.x - P.x, MATE.y - P.y) < 420 ? hot((st.mate && st.mate.bags) || []) : 0;
 function payAct(p) { if (!live()) { const v = hot(sellable()); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; } const N = nightNowPh(); if (!N || !N.pay) return null; const v = takeHere() + mateHot(); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; }
-function endJob(won, stars, prize) { const id = jobId(), d = didOf(id), n = (d.n || 0) + (won || 0), cool = st.played + 900; st.did = { ...(st.did || {}), [id]: { n, cool, s: Math.max(d.s || 0, stars || 0), p: d.p || prize ? 1 : 0 } }; setJob({ s: 'done', cool, n, f: {}, p: {}, c: 0, cg: 0, run: null }); }
+function endJob(won, stars, prize) { if (won) rep(jobRun().alarm ? 'loud' : 'quiet', jobRun().alarm ? 6 : 9); const id = jobId(), d = didOf(id), n = (d.n || 0) + (won || 0), cool = st.played + 900; st.did = { ...(st.did || {}), [id]: { n, cool, s: Math.max(d.s || 0, stars || 0), p: d.p || prize ? 1 : 0 } }; setJob({ s: 'done', cool, n, f: {}, p: {}, c: 0, cg: 0, run: null }); }
 /* ---------- Gerald's side of it ---------- */
 const toJob = () => { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.job)); gpsT = 0; };
 function jobClick(w) {
@@ -115,6 +115,7 @@ function jobClick(w) {
   setJob({ way: b }); snd.play('click'); drawShop();
 }
 function heistGoal() { // what the corner of the screen says during a job: a title, a line, and maybe a list to tick off
+  const rg = redGoal(); if (rg) return rg;
   const J = job(), s = J ? J.s : ''; if (!s || s === 'done') return null; const q = jobNow(), p = J.p || {};
   if (s === 'prep') { const n = casing() && foundN() ? ' ' + foundN() + ' of ' + needN() : ''; return [q.title, '', q.setups.map(z => [z.name + (z.id === 'case' && !p.case ? n : '') + (z.must ? '' : ' (extra)'), !!p[z.id]])]; } if (s === 'ready') { const l = q.setups.filter(z => !p[z.id]); return ['Tonight: ' + q.title, 'Go see Gerald when you’re ready.' + (l.length ? ' You can still do: ' + l.map(z => z.name.toLowerCase()).join(', ') + '.' : '')]; }
   const N = nightNowPh(); return N ? [N.t, N.x ? N.x() : ''] : null;
@@ -133,7 +134,7 @@ function drawSite(on, Z) {
 }
 const mark2 = (x, y) => { g.strokeStyle = 'rgba(159,224,138,.95)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 11, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x - 4, y - 12); g.lineTo(x - 1, y - 9); g.lineTo(x + 5, y - 16); g.stroke(); };
 function heistHud(F) { // rings around the mouse while you look around, and a warning when a camera is on you
-  const J = job(); if (H.snap) drawSnap(F); if (!J) return; if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
+  const J = job(); if (H.snap) drawSnap(F); if (!J) { drawStage(F); return; } if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
   if (J.s === 'live' && H.seen > .02 && !jobRun().alarm) { const x = (P.x - cam.x) * cam.z + view.w / 2, y = (P.y - cam.y) * cam.z + view.h / 2; g.textAlign = 'center'; g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 46, y - 74, 92, 11); g.fillStyle = '#ff4a38'; g.fillRect(x - 44, y - 72, 88 * H.seen, 7); tx2('Camera', x, y - 82, F(17), '#ff8a78'); }
   if (J.s === 'live') nightHud(F); drawStage(F);
 }

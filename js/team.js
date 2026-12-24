@@ -10,7 +10,7 @@ function mergeJob(a, j) { // two players working on the same job: whatever eithe
 const TEAM = {
   base: null, kit: '', t: 0, mine: 0, got: 0, beat: 0, // mine and got: everything each of you did to the safe since you connected
   start() { // from here on, only send what changes
-    this.mine = this.got = this.beat = 0; this.base = { safe: st.stash.cash, hm: st.hm, met: st.met, crew: st.crew.join(), cars: JSON.stringify([st.cars, st.car]), lay: JSON.stringify(st.lay), mods: JSON.stringify(st.mods), job: JSON.stringify(st.job), did: JSON.stringify(st.did), dens: JSON.stringify(st.dens), trunk: new Set(st.trunk.map(bagId)), box: new Set(st.stash.bags.map(bagId)) }; for (const k of SETS) this.base[k] = { ...st[k] }; this.kit = '';
+    this.mine = this.got = this.beat = 0; this.base = { safe: st.stash.cash, hm: st.hm, met: st.met, crew: st.crew.join(), cars: JSON.stringify([st.cars, st.car]), lay: JSON.stringify(st.lay), mods: JSON.stringify(st.mods), job: JSON.stringify(st.job), did: JSON.stringify(st.did), dens: JSON.stringify(st.dens), tale: JSON.stringify(tale()), trunk: new Set(st.trunk.map(bagId)), box: new Set(st.stash.bags.map(bagId)) }; for (const k of SETS) this.base[k] = { ...st[k] }; this.kit = '';
   },
   lists: () => [['trunk', st.trunk], ['box', st.stash.bags]],
   tick(dt) { if (!NET.live || (this.t -= dt) > 0) return; this.t = .1; this.sync(); const k = JSON.stringify(kitOf(st)); if (k !== this.kit || this.beat === 10) { this.kit = k; NET.tell('kit', kitOf(st)); }
@@ -22,6 +22,7 @@ const TEAM = {
     const cw = st.crew.join(), cr = JSON.stringify([st.cars, st.car]), ly = JSON.stringify(st.lay); if (ly !== b.lay) { put('lay', st.lay); b.lay = ly; }
     for (const k of ['mods', 'job', 'did', 'dens']) { const j = JSON.stringify(st[k]); if (j !== b[k]) { put(k, st[k]); b[k] = j; } } if (cw !== b.crew) { put('crew', st.crew); b.crew = cw; } if (cr !== b.cars) { put('cars', [st.cars, st.car]); b.cars = cr; }
     for (const [k, l] of this.lists()) { for (let i = l.length - 1; i > 0; i--) if (l.findIndex(q => bagId(q) === bagId(l[i])) < i) l.splice(i, 1); const has = new Set(l.map(bagId)), add = l.filter(q => !b[k].has(q.id)), del = [...b[k]].filter(q => !has.has(q)); if (add.length || del.length) { put(k, [add, del]); b[k] = has; } }
+    { const j = JSON.stringify(tale()); if (j !== b.tale) { put('tale', tale()); b.tale = j; } }
     if (any) { NET.tell('sh', copyOf(m)); }
   },
   apply(m) { // the other one bought, sold, stashed or grabbed something
@@ -34,6 +35,7 @@ const TEAM = {
     if (m.mods) { const o = { ...st.mods }; for (const [k, l] of Object.entries(m.mods)) o[k] = [...new Set([...(o[k] || []), ...l])]; st.mods = o; b.mods = JSON.stringify(m.mods); }
     if (m.dens) { const o = { ...st.dens }; for (const [g, d] of Object.entries(m.dens)) { const q = o[g] || {}; o[g] = { f: q.f || d.f, n: Math.max(q.n || 0, d.n || 0), out: Math.max(q.out || 0, d.out || 0) }; } st.dens = o; b.dens = JSON.stringify(m.dens); }
     if (m.did) { const o = { ...st.did }; for (const [k, d] of Object.entries(m.did)) { const q = o[k] || {}; o[k] = { n: Math.max(q.n || 0, d.n || 0), cool: Math.max(q.cool || 0, d.cool || 0), s: Math.max(q.s || 0, d.s || 0), p: q.p || d.p || 0 }; } st.did = o; b.did = JSON.stringify(m.did); }
+    if (m.tale) { const was = tale(), o = mergeTale(was, m.tale), nw = Object.keys(o.clues).find(k => !was.clues[k]); st.tale = o; b.tale = JSON.stringify(o); if (nw) hooks.toast(MATE.name + ' found something. It’s on the wall at home.'); }
     if (m.job) { const a = st.job, j = m.job; st.job = mergeJob(a, j); b.job = JSON.stringify(j); }
     if (m.cars) retune(); if (!m.hm && n) hooks.toast(MATE.name + (n > 0 ? ' put $' : ' took $') + Math.abs(n).toLocaleString('en-US') + (n > 0 ? ' in the safe.' : ' out of the safe.'));
     if (m.hm > st.hm) { st.hm = b.hm = m.hm; applyGates(); palKey = ''; gpsT = 0; hooks.moved(HOMES[st.hm], MATE.name); } if (n || Object.keys(m).some(k => k !== 's')) { hooks.changed(); hooks.redraw(); }

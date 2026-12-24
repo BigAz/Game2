@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 27; // both players need the same version of the game
+const BUILD = 28; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -164,7 +164,7 @@ case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) 
   onAsk(k, a, b, c, d, x) {
     const h = !this.guest, me = f => as(MATE, f);
     switch (k) {
-      case 'su': suNet(a, b); break; case 'to': hooks.toast(a); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); break; }
+      case 'rl': takeRL(a); break; case 'su': suNet(a, b); break; case 'to': hooks.toast(a); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); break; }
       case 'sh': TEAM.apply(a); break; case 'kit': st.mate = a; break;
       case 'ow': hurtP(a, b); break;
       // asked by the host

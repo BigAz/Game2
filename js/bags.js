@@ -93,7 +93,7 @@ const sellable = () => [...st.bags, ...nearCars().flatMap(trunkOf)];
 /* ---------- older saves ---------- */
 function fixSave(s) {
   s.mods = s.mods || {}; s.mel = s.mel || (s.tools && s.tools.crowbar ? 'crowbar' : 'hands'); s.job = s.job || {}; s.dens = s.dens || {}; if (!s.did) { s.did = {}; if (s.job.s === 'done') s.did[s.job.id || 'jewel'] = { n: s.job.n || 1, cool: s.job.cool || 0 }; } if (['case', 'gear', 'plan'].includes(s.job.s) || s.job.s && s.job.s !== 'done' && !s.job.p) { const g = s.gear || {}, was = s.job.s, id = s.job.id || 'jewel'; s.job = { id, s: 'prep', f: was === 'case' ? s.job.f || {} : {}, p: { ...(was === 'case' ? {} : { case: 1 }), ...(id === 'laundry' && g.picks ? { picks: 1 } : {}) }, way: id === 'laundry' ? 'quiet' : s.job.way || 'loud', c: 0, cg: 0, run: null }; if (s.job.p.case && s.job.p.picks) s.job.s = 'ready'; } if (s.job.s === 'live') s.job = { ...s.job, s: 'ready', run: null };
-  s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
+  s.tale = { ...NEWTALE(), ...s.tale }; s.seed = s.seed || 1 + (Math.random() * 1e9 | 0); s.lay = s.lay || [];
   if (!s.carry) { s.carry = []; for (const g of GUNS) if (!g.melee && s.guns && s.guns[g.id]) { const l = isLong(g); if (s.carry.filter(q => isLong(gunOf(q)) === l).length < 2) s.carry.push(g.id); } }
   if (s.bag && s.bag.length) { s.bags = [{ items: s.bag.slice(0, BAGMAX) }]; } delete s.bag; s.bags = s.bags || []; s.trunk = s.trunk || []; s.stash = s.stash || { cash: 0, bags: [] }; s.tips = s.tips || {};
   if (s.tools) for (const [k, v] of [['bag2', 500], ['bag3', 2200]]) if (s.tools[k]) { s.cash += v; delete s.tools[k]; } // bag upgrades are gone, so you get the money back

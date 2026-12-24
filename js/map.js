@@ -2,12 +2,12 @@
 'use strict';
 const T = 16;                      // tile size in world pixels
 const NBX = 16, NBY = 13, MX = 14, PITCH = 52; // blocks across and down, the edge, and how far apart they are. A block is 30 tiles, the rest is street
-const BO = 3 + (PITCH - 30) / 2, MW = MX * 2 + NBX * PITCH + 6, MH = MX * 2 + NBY * PITCH + 6; // where a block starts, and the map size in tiles
+const BO = 3 + (PITCH - 30) / 2, MW = MX * 2 + NBX * PITCH + 6, CITYH = MX * 2 + NBY * PITCH + 6, MH = CITYH + 92; // where a block starts, and the map size in tiles. The rows below CITYH aren't part of the city, see under() in under.js
 
 // ground kinds
 const G = { GRASS: 0, ROAD: 1, WALK: 2, LOT: 3, WATER: 4, SAND: 5, MOON: 6, WOOD: 10, TILE: 11, RED: 12, MARBLE: 13, CONC: 14, BLUE: 15, STEEL: 16, OAK: 17, WHITE: 18, SLATE: 19 };
 // what stands on a tile
-const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TREE: 7, VAULT: 8, FENCE: 9, ROCK: 10, GATE: 11 }; // GATE = the barriers around parts of the city you haven't unlocked
+const S = { NONE: 0, WALL: 1, GLASS: 2, BROKEN: 3, DOOR: 4, OPEN: 5, PROP: 6, TREE: 7, VAULT: 8, FENCE: 9, ROCK: 10, GATE: 11, BARS: 12 }; // GATE = the barriers around parts of the city you haven't unlocked
 
 const ground = new Uint8Array(MW * MH), solid = new Uint8Array(MW * MH), furn = new Uint8Array(MW * MH), bmap = new Uint16Array(MW * MH);
 const treeAt = new Map(), props = []; // props: hydrants, bins, mailboxes, benches
@@ -26,7 +26,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
 
 const FLOORS = { // [run-down areas, nice areas]
   house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
-  garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC] };
+  redline: [G.STEEL, G.STEEL], studio: [G.BLUE, G.BLUE], garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC] };
 
 // what each lootable thing is worth, multiplied by the building's tier
 // smash = taps of F to break it open, grabs = taps to empty it, pull = taps to rip it loose
@@ -75,8 +75,8 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
     const cx = (tx + .5) * T, cy = (ty + .5) * T;
     if (c === '#') solid[i] = S.WALL;
     else if (c === 'W') { solid[i] = S.GLASS; if (!seen.has(key(x, y))) { const g = group(x, y).map(([a, d]) => idx(ox + a, oy + d)); const rec = { tiles: g, b: id }; g.forEach(k => glassAt.set(k, rec)); } }
-    else if ('DLKVH'.includes(c)) {
-      solid[i] = c === 'V' ? S.VAULT : S.DOOR;
+    else if ('DLKVHJ'.includes(c)) {
+      solid[i] = c === 'V' ? S.VAULT : c === 'J' ? S.BARS : S.DOOR;
       if (!seen.has(key(x, y))) {
         const g = group(x, y), xs = g.map(q => q[0]), ys = g.map(q => q[1]);
         const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -363,10 +363,11 @@ const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bi
   for (let i = parkSpots.length; i--;) if ([...world.buyers, ...world.hangs].some(q => Math.abs(q.x - parkSpots[i].x) < 78 && Math.abs(q.y - parkSpots[i].y) < 62)) parkSpots.splice(i, 1);
   { // trees and bushes in the space between the sidewalk and the buildings
     const keep = [...world.homes.map(h => h.park), world.usedOut, world.apexOut, world.chop, world.black, world.used, ...world.buyers, ...world.hangs].filter(Boolean), clear = (x, y) => !keep.some(q => Math.abs(q.x - x) < 96 && Math.abs(q.y - y) < 420 || Math.abs(q.y - y) < 60 && Math.abs(q.x - x) < 200);
-    for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = idx(x, y); if (under[k] !== 255 || solid[k] || bmap[k] || blockTile(x, y) >= 0) continue; const g = ground[k], e = edges[owner[k]], p = e && e.cut ? .055 : g === G.GRASS ? .034 : g === G.WALK ? .02 : g === G.SAND || g === G.LOT ? .008 : 0; if (rnd() < p && clear(x * T, y * T)) { let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (treeAt.has(k + a + b * MW) || Math.abs(a) < 2 && Math.abs(b) < 2 && ground[k + a + b * MW] === G.ROAD) { near = true; break; } if (!near) tree(x, y); } }
+    for (let y = 2; y < CITYH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = idx(x, y); if (under[k] !== 255 || solid[k] || bmap[k] || blockTile(x, y) >= 0) continue; const g = ground[k], e = edges[owner[k]], p = e && e.cut ? .055 : g === G.GRASS ? .034 : g === G.WALK ? .02 : g === G.SAND || g === G.LOT ? .008 : 0; if (rnd() < p && clear(x * T, y * T)) { let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (treeAt.has(k + a + b * MW) || Math.abs(a) < 2 && Math.abs(b) < 2 && ground[k + a + b * MW] === G.ROAD) { near = true; break; } if (!near) tree(x, y); } }
   }
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
+  world.red = stamp('redline', 60, CITYH + 46, {}); world.studio = stamp('studio', 220, CITYH + 46, {}); world.red.deep = world.studio.deep = 1;
 })();
 const allSpots = parkSpots.slice(), solid0 = solid.slice(), streetN = objects.length;
 /* ---------- which floor plan goes where: decided by the save file, so two people online see the same rooms ---------- */
@@ -379,7 +380,7 @@ function denSpots(b) { // where the front and back doors ended up in this floor 
 let layN = 0; // goes up every time the rooms change
 function layOut(seed, homesToo) {
   doors.length = 0; lasers.length = 0; objects.length = streetN; doorAt.clear(); glassAt.clear(); solid.set(solid0); const n = {}, real = buildings.filter(b => b && !b.tower);
-  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, mixN(seed, b.id + 5000) % 2); if (b.den) denSpots(b); } // neighbours never get the same one twice in a row
+  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, b.deep ? 0 : mixN(seed, b.id + 5000) % 2); if (b.den) denSpots(b); } // neighbours never get the same one twice in a row
   world.homes.forEach((h, k) => fillPlan(h.b, homesToo ? homeLay(k) : 0)); // homes go last, so changing one doesn't renumber the other doors
   settle(real);
 }
@@ -393,7 +394,7 @@ function settle(list) {
   parkSpots.length = 0; for (const p of allSpots) { const v = Math.abs(Math.sin(p.a)) > .5, a = v ? 1 : 2, b = v ? 2 : 1; let bad = false; for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) if (solid0[idx((p.x / T | 0) + x, (p.y / T | 0) + y)]) bad = true; for (const d of doors) if (Math.abs(d.x - p.x) < 52 && Math.abs(d.y - p.y) < 60) bad = true; if (!bad) parkSpots.push(p); } // no cars parked inside walls or in front of doors
 }
 layOut(1);
-for (const b of buildings) if (b && !b.street) { const t = tierAt((b.x - MX) / PITCH | 0, (b.y - MX) / PITCH | 0); b.tier = 1 + Math.min(t, WORTH.length - 1); } // richer the further you get
+for (const b of buildings) if (b && !b.street) { const t = tierAt((b.x - MX) / PITCH | 0, (b.y - MX) / PITCH | 0); b.tier = b.deep ? 3 : 1 + Math.min(t, WORTH.length - 1); } // richer the further you get
 
 /* ---------- geometry helpers ---------- */
 const tileAt = (x, y) => { const a = x / T | 0, b = y / T | 0; return x >= 0 && y >= 0 && a < MW && b < MH ? solid[b * MW + a] : S.WALL; };

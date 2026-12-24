@@ -114,7 +114,7 @@ const PLACE = {
   },
   /* home */
   home() {
-    const at = (inB() && inB().home || st.hm + 1) - 1, tabs = { home: ['home', 'Home'], cars: ['car', 'Garage'], guns: ['gun', 'Gun rack'], talk: ['talk', 'People'] }; if (!myCar().w && !cars.some(c => c.mine && !c.boom)) spawnHomeCar();
+    const at = (inB() && inB().home || st.hm + 1) - 1, tabs = { home: ['home', 'Home'], cars: ['car', 'Garage'], guns: ['gun', 'Gun rack'], talk: ['talk', 'People'], wall: ['pin', 'The wall'] }; if (!myCar().w && !cars.some(c => c.mine && !c.boom)) spawnHomeCar();
     return { t: HOMES[at].name, note: 'Chapter ' + chapN() + ', ' + chapT(st.hm) + '.', cls: 'at-' + homeTab, bg: surface(homeTab === 'cars' ? 'floor' : ['asphalt', 'panel', 'brick', 'panel', 'brick', 'steel'][at]), tabs: Object.entries(tabs).map(([k, [i, l]]) => `<button data-tab="${k}" class="${homeTab === k ? 'on' : ''}" aria-pressed="${homeTab === k}">${LOOK.icon(i)}${l}</button>`).join(''), html: HOMETAB[homeTab](at) };
   },
 };
@@ -216,7 +216,7 @@ function shopKeys(e) { // arrows or WASD move between things on the screen, whic
 /* ---------- what the buttons do ---------- */
 function buyClick(id) {
   const [a, b] = id.split(':'), pay = n => { if (st.cash < n) return false; st.cash -= n; snd.play('cash'); justDid = b || id; return true; };
-  if (a === 'jb') { jobClick(b); return; } if (a === 'crown') { st.tips.bare = st.tips.bare ? 0 : 1; snd.play('click'); drawShop(); return; } if (a === 'sl') { sellBags(world.buyers.find(q => q.id === shopK.slice(5)), b === 'all' ? '' : b); drawShop(); return; }
+  if (a === 'jb') { jobClick(b); return; } if (a === 'wall') { wallClick(b); return; } if (a === 'crown') { st.tips.bare = st.tips.bare ? 0 : 1; snd.play('click'); drawShop(); return; } if (a === 'sl') { sellBags(world.buyers.find(q => q.id === shopK.slice(5)), b === 'all' ? '' : b); drawShop(); return; }
   if (id === 'home') { buyHome(); return; } if (a === 'c') { buyCar(b, shopK === 'used' ? world.usedOut : world.apexOut); setMode('play'); return; } if (a === 'lay') { newRooms(+b); return; }
   if (a === 'ch' || a === 'cb' || a === 'cd') { crewClick(a, b); justDid = a === 'cd' ? '' : 'c:' + b; } else if (a === 'tu' || a === 'tp') { tuneClick(a, b); justDid = id; }
   else if (a === 'me') { st.mel = b; P.gun = 'fists'; snd.play('click'); } else if (a === 'mb') { const m = meleeOf(b); if (pay(m.price)) { st.tools[b] = 1; st.mel = b; } } else if (a === 'mo') { const [g, w] = b.split('-'), m = MODS.find(q => q.id === w); if (!modsOf(g).includes(w) && pay(modCost(gunOf(g), m))) { st.mods = { ...st.mods, [g]: [...modsOf(g), w] }; justDid = g; snd.play('reload'); } }

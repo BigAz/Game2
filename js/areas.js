@@ -9,6 +9,7 @@ function applyGates() { // put barriers around everything that isn't open yet
   for (const k of gates) if (solid[k] === S.GATE) solid[k] = gateWas.get(k) || 0; gates = []; gateWas.clear();
   const eo = edges.map(e => +(e.blocks.length > 0 && edgeOpen({ ...e, gone: 0 }))), no = nodes.map(n => n.arms.some(p => eo[p.e.id]));
   for (let k = 0, y = 0; y < MH; y++) for (let x = 0; x < MW; x++, k++) {
+    if (y >= CITYH) { allow[k] = 1; continue; }
     const b = blockTile(x, y); if (b >= 0) { allow[k] = +(blockTier[b] <= openTier()); continue; } const o = owner[k]; allow[k] = o < 0 ? 0 : eo[o]; if (o >= 0 && !eo[o]) { const e = edges[o]; for (const n of [e.a, e.b]) if (no[n] && hyp(nodes[n].x - x * T - 8, nodes[n].y - y * T - 8) < (nodes[n].ring ? RING + 44 : 118)) allow[k] = 1; }
   }
   tidyEdge(); for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = idx(x, y); if (allow[k] || solid[k] && solid[k] !== S.TREE && solid[k] !== S.FENCE) continue; for (let q = 0; q < 9; q++) if (allow[k + (q % 3 - 1) + ((q / 3 | 0) - 1) * MW]) { if (solid[k]) gateWas.set(k, solid[k]); solid[k] = S.GATE; gates.push(k); break; } }
