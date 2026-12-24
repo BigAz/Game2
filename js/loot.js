@@ -4,7 +4,7 @@ const KINDOF = {}; for (const [k, l] of Object.entries({
   jewel: ['watch', 'gold ring', 'necklace', 'bracelet', 'gold bar', 'jewelry', 'diamond tray', 'loose diamonds', 'pearls', 'gold chain', 'wallet'], tech: ['laptop', 'TV', 'boxed phone', 'tablet', 'game console', 'camera', 'headphones', 'server drive'],
   art: ['artwork', 'old coin', 'silver clock', 'vase', 'statue', 'crown'], hot: ['sealed package', 'taped-up box', 'smuggled cigars', 'bootleg bottles', 'forged papers', 'sealed box'], cash: ['damp cash', 'banded cash', 'stack of bills', 'bearer bonds', 'safe bundle'] })) for (const n of l) KINDOF[n] = k;
 const kindOf = i => i.k || KINDOF[i.n] || 'jewel';
-const ANYLOOT = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'watch'], m: ['boxed phone', 'game console', 'taped-up box'], X: ['stack of bills', 'gold bar'], E: ['damp cash'], U: ['banded cash'], atm: ['stack of bills'], stash: ['sealed package', 'taped-up box', 'smuggled cigars', 'forged papers'] };
+const ANYLOOT = { C: ['watch', 'gold ring', 'necklace', 'bracelet'], R: ['stack of bills'], S: ['stack of bills', 'gold bar', 'watch'], j: ['necklace', 'gold ring', 'watch'], m: ['boxed phone', 'game console', 'taped-up box'], X: ['stack of bills', 'gold bar'], E: ['damp cash'], U: ['banded cash'], M: ['banded cash', 'stack of bills'], Q: ['damp cash'], atm: ['stack of bills'], stash: ['sealed package', 'taped-up box', 'smuggled cigars', 'forged papers'] };
 const PLACELOOT = { // some places have their own taste
   trailer: { j: ['gold chain', 'sealed package', 'watch'] }, house: { S: ['stack of bills', 'gold ring', 'old coin'] }, motel: { j: ['sealed package', 'watch', 'forged papers'], S: ['stack of bills', 'sealed package'] },
   warehouse: { m: ['game console', 'sealed package', 'smuggled cigars', 'tablet'], S: ['stack of bills', 'forged papers'] }, street: { m: ['game console', 'sealed package', 'smuggled cigars'] }, liquor: { m: ['smuggled cigars', 'bootleg bottles'], X: ['sealed package', 'stack of bills'] }, club: { m: ['bootleg bottles', 'sealed package'], S: ['stack of bills', 'sealed package'] },
@@ -18,7 +18,7 @@ const pieceFor = (o, b) => pick((PLACELOOT[b.plan] || {})[o.t] || ANYLOOT[o.t]);
 
 /* ---------- buyers ---------- */
 const buyerAt = () => world.buyers.find(b => hyp(P.x - b.x, P.y - b.y) < 70);
-const rate = (B, k) => k === 'cash' ? 100 : (B.pays[k] || 50) + favUp(B.id); // percent. Do them favors and it goes up
+const rate = (B, k) => k === 'cash' ? 100 : (B.pays[k] || 50) + favUp(B.id) + (hasPrize('yacht') ? 10 : 0); // percent. Do them favors and it goes up
 const takes = (B, i) => i.h ? 0 : rate(B, kindOf(i)) / 100; // things from Gerald's job only go through Gerald
 const offer = (B, b, k) => b.items.reduce((s, i) => s + (!k || kindOf(i) === k ? i.v * takes(B, i) : 0), 0), offers = (B, k) => Math.round(sellable().reduce((s, b) => s + offer(B, b, k), 0)), piecesOf = k => sellable().reduce((n, b) => n + b.items.filter(i => !i.h && (!k || kindOf(i) === k)).length, 0);
 function sellAct(B) { // opens a list of what they pay for each type
@@ -33,12 +33,12 @@ function sellBags(B, k) { // k = just one type, or leave it out to sell everythi
 }
 const padShift = b => { // slide the painted sign sideways if a building is in the way
   if (b.ox === undefined) { let m = 1e9; for (const o of [0, 10, -10, 20, -20, 30, -30, 40, -40]) { let n = 0; for (let y = -22; y <= 38; y += 10) for (let x = -92; x <= 92; x += 8) if (bAt(b.x + o + x, b.y + y)) n++; if (n < m) { m = n; b.ox = o; } } } return b.ox; };
-const rateCol = n => n >= 125 ? '#9fe08a' : n >= 100 ? '#e6efc8' : n >= 75 ? '#e8c14f' : '#ff9684', kindsBy = B => Object.keys(B.pays).sort((a, b) => B.pays[b] - B.pays[a]), whereIs = B => (B.area === 5 ? '' : 'in ') + AREANAME[B.area];
+const rateCol = n => n >= 125 ? '#9fe08a' : n >= 100 ? '#e6efc8' : n >= 75 ? '#e8c14f' : '#ff9684', kindsBy = B => Object.keys(B.pays).sort((a, b) => B.pays[b] - B.pays[a]), whereIs = B => (B.area === 12 ? '' : 'in ') + AREANAME[B.area];
 const favorite = k => k === 'cash' ? null : [...BUYERS].sort((a, b) => b.pays[k] - a.pays[k])[0];
 function kindTip(i) { // the first time you pick up each kind, hear who wants it
-  const k = kindOf(i), B = favorite(k); if (!B || st.tips['k' + k]) return; st.tips['k' + k] = 1; const open = B.area <= openTier(); hooks.tip(KINDS[k].name + '. ' + (B.name[0].toUpperCase() + B.name.slice(1)) + (B.area === 5 ? ' ' : ' in ') + AREANAME[B.area] + ' pays the most for it, ' + rate(B, k) + '%' + (open ? '.' : ', once you can get there.'));
+  const k = kindOf(i), B = favorite(k); if (!B || st.tips['k' + k]) return; st.tips['k' + k] = 1; const open = B.area <= openTier(); hooks.tip(KINDS[k].name + '. ' + (B.name[0].toUpperCase() + B.name.slice(1)) + (B.area === 12 ? ' ' : ' in ') + AREANAME[B.area] + ' pays the most for it, ' + rate(B, k) + '%' + (open ? '.' : ', once you can get there.'));
 }
-const AREANAME = ['The Flats', 'Northside Yards', 'Southgate', 'the Lower East', 'Founders Hill or Eastbank', 'Downtown'];
+const AREANAME = ['The Flats', 'Northside Yards', 'Southgate', 'the Lower East', 'Millbrook', 'Founders Hill or Eastbank', 'Paper Row', 'the Strip', 'Silver Canyon', 'Harbor Point', 'the Civic Center', 'Skyport', 'Downtown', 'the Point'];
 function buyersTick() { // they stand next to their spot. Every device draws its own
   if (titleish()) return; for (const b of world.buyers) if (b.shirt) { const D = hyp(b.x - P.x, b.y - P.y), p = people.find(q => q.buyer === b.id); if (D < 900 && !p) mkP('pal', b.x, b.y - 13, { buyer: b.id, name: b.name[0].toUpperCase() + b.name.slice(1), hx: b.x, hy: b.y - 13, a: Math.PI / 2, shirt: b.shirt, hair: b.hair || '#1d1714', cap: b.cap, hood: b.hood, skin: b.skin }); else if (D > 1100 && p) people.splice(people.indexOf(p), 1); }
 }

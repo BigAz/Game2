@@ -31,13 +31,23 @@ const WORK = {
     { t: 'order', k: 'art', n: 3, name: 'A small collection', say: 'A client wants to look like he has taste. Sell me three pieces of art, quickly.', done: 'He’ll hate them. He’ll pay twice.' },
     { t: 'mark', name: 'The expert’s glasses', who: 'The expert', shirt: '#4d4a44', say: 'An art expert is walking around town. Without his glasses he can’t tell what’s real. You see where I’m going with this.', done: 'He just called my fake a masterpiece.' },
     { t: 'car', car: 'lux', col: '#58d0c8', name: 'The mint Regent', say: 'My Regent was taken from right outside. Mint green, cream seats. Do be gentle with it.', done: 'I’m not going to look at the bumper. Thank you.' }],
+  val: [
+    { t: 'mark', name: 'The lucky dice', who: 'The man with the dice', shirt: '#8a2f5a', say: 'A man keeps winning at my table. His dice only have sixes on them. Take them out of his pocket.', done: 'Six. Six. Six. Look at that. Six.' },
+    { t: 'order', k: 'jewel', n: 6, name: 'Prizes for the wheel', say: 'I need prizes for the big wheel, and glass isn’t fooling anybody. Sell me six pieces of jewelry.', done: 'Nobody’s ever going to win these. But they’re so pretty.' },
+    { t: 'car', car: 'muscle', col: '#ff4fa0', name: 'The hot pink Brawler', say: 'I put a hot pink Brawler up as a prize. Somebody drove it right out the front window. Bring it back.', done: 'Hello, sweetheart. Not you. The car.' },
+    { t: 'crate', n: 4, g: 2, name: 'A crate of chips', say: 'Nine Pins stole a crate of our chips, and they’re trying to cash them in. Go take it back.', done: 'You didn’t keep any, did you? Good answer.' }],
+  purser: [
+    { t: 'crate', n: 4, g: 1, name: 'Something off a ship', say: 'A crate fell off a ship. Tidewater picked it up before my guys did. It fell off my ship.', done: 'Don’t ask what’s ticking. It’s a clock. Probably.' },
+    { t: 'order', k: 'hot', n: 5, name: 'Room on the boat', say: 'My boat leaves tonight and it’s half empty. Sell me five pieces of contraband.', done: 'Full boat. Good night.' },
+    { t: 'mark', name: 'The harbor map', who: 'The harbor inspector', shirt: '#1f4a5a', say: 'The inspector writes down where all my boats go. He keeps it in his back pocket. I’d like it.', done: 'He drew a little boat on it. That’s nice. Shame.' },
+    { t: 'place', plans: ['warehouse', 'villa'], o: ['S', 'X'], name: 'A captain’s book', say: 'A captain I know wrote everything down. Everything. It’s in a safe near here, and I sleep badly.', done: 'I’m going to read it once, and then I’m going to eat it.' }],
   broker: [
     { t: 'car', car: 'super', col: '#c6f04a', name: 'The lime Comet', say: 'A client wants a lime Comet GT, and there’s one driving around right now. You know what to do.', done: 'He’ll crash it by Friday. Not our problem.' },
     { t: 'place', plans: ['office', 'store'], o: ['S', 'X', 'l'], name: 'The second set of books', say: 'A company downtown keeps two sets of books. I only need to see one. It’s locked up.', done: 'Well. Somebody’s going to have a very bad week.' },
     { t: 'crate', n: 5, g: 2, name: 'The Broker’s crate', say: 'Five men are guarding a crate that belongs to me. I don’t care about the five men.', done: 'On time, and nobody followed you. Good.' },
     { t: 'mark', name: 'The phone', who: 'The man on the phone', shirt: '#23262d', say: 'There’s a man walking around with a phone he shouldn’t have. I’d like to be the one who has it.', done: 'Forty missed calls. He knows.' }],
 };
-const WORKPAY = [250, 1000, 2400, 6500, 15000, 28000], WORKK = { mark: .9, car: 1.1, crate: 1.25, place: 1, order: .7 }, FAVS = 3, FAVPCT = 5, WORKREST = 150; // what a job pays in each chapter, and how it changes with the kind of job. Every favor up to the third one makes that buyer pay 5% more for good
+const WORKPAY = [250, 1000, 2400, 6000, 10500, 18000, 30000, 45000, 65000, 95000, 135000, 190000, 260000, 300000], WORKK = { mark: .9, car: 1.1, crate: 1.25, place: 1, order: .7 }, FAVS = 3, FAVPCT = 5, WORKREST = 150; // what a job pays in each chapter, and how it changes with the kind of job. Every favor up to the third one makes that buyer pay 5% more for good
 const KINDAT = { tech: 'Try houses, offices and stores.', jewel: 'Try houses, villas and stores.', hot: 'Try warehouses, motels and gang stashes.', art: 'Try villas and mansions.', cash: '' };
 
 /* ---------- more of you, more to pay for ---------- */
@@ -93,6 +103,7 @@ function workMarks() {
   if (w.s) add(B, 'Bring it to ' + B.name); else if (J.t === 'order') add(B, 'Sell them to ' + B.name); else if (J.t === 'place') { const b = buildings[w.bid]; if (b) add(bAt(P.x, P.y) === b.id ? objects[w.oi] : frontOf(b), J.name); } return o; // the rest comes from setupMarks
 }
 function workTick(dt) {
+  if (hasPrize('printer') && !NET.guest && !titleish() && (WK.pr = (WK.pr === undefined ? 60 : WK.pr) - dt) <= 0) { WK.pr = 60; const v = Math.round(WORKPAY[st.hm] * .12 / 10) * 10; st.stash.cash += v; hooks.changed(); if (!st.tips.press) { st.tips.press = 1; hooks.tip('Your press just put ' + usd(v) + ' in the safe. It does that every minute you play.'); } }
   const w = work().on, J = workJ(); if (WK.tip && (WK.tip.t -= dt) <= 0) { WK.tip = null; gpsT = 0; hooks.toast('Too late. The big delivery’s gone.'); }
   if ((WK.t -= dt) > 0) return; WK.t = .5; if (st.hm > 0 && !st.tips.work && quietNow() && !live()) { st.tips.work = 1; hooks.tip('The people who buy your stuff have work for you now. Look for the yellow marker over their heads. Do them a few favors and they pay you more for everything.'); } if (w && J && J.t === 'place' && !w.s && !guest()) { const o = objects[w.oi]; if (!o || o.b !== w.bid) setWork({ on: { ...w, ...(placeFor(J) || {}) } }); } // the city changed since you took it
   if (guest() || titleish()) return; if (!workOn().some(q => q.type === 'fetch')) for (const p of people.slice()) if (p.su && p.su.id === 'cwork' && nearD(p.x, p.y) > 900) people.splice(people.indexOf(p), 1);

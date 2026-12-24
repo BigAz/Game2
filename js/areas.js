@@ -1,6 +1,7 @@
 // REDLINE - which parts of the city are open, and buying homes and cars.
 'use strict';
 const blockTier = new Uint8Array(NBX * NBY); for (let j = 0; j < NBY; j++) for (let i = 0; i < NBX; i++) blockTier[j * NBX + i] = tierAt(i, j);
+const blockNice = blockTier.map(t => HOMES[t] ? HOMES[t].nice : 5);
 const openTier = () => st.hm; // online you all live in the same place
 const blockOpen = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY && blockTier[j * NBX + i] <= openTier();
 const tileTier = k => { const b = blockTile(k % MW, k / MW | 0), e = owner[k] >= 0 && edges[owner[k]]; return b >= 0 ? blockTier[b] : e ? Math.min(...e.blocks.map(([i, j]) => blockTier[j * NBX + i])) : 99; }; // which home opens this spot. A street is open if either side of it is
@@ -48,7 +49,7 @@ function offBlocks(o, r) { // the solid part of a barrier is the line you can se
   for (const b of l) { const dx = o.x - b.x, dy = o.y - b.y, R0 = b.l / 2 + r; if (dx > R0 || dx < -R0 || dy > R0 || dy < -R0) continue; const c = Math.cos(b.a), s = Math.sin(b.a), u = clamp(dx * c + dy * s, -b.l / 2, b.l / 2), nx = dx - u * c, ny = dy - u * s, d = hyp(nx, ny); if (d >= r || d < .01) continue; o.x += nx / d * (r - d); o.y += ny / d * (r - d); }
 }
 const isOpenAt = (x, y) => { const a = x / T | 0, b = y / T | 0; return inMap(a, b) && !!allow[idx(a, b)]; };
-const areaAt = (x, y) => clamp(blockTier[clamp((y / T - MX) / PITCH | 0, 0, NBY - 1) * NBX + clamp((x / T - MX) / PITCH | 0, 0, NBX - 1)], 0, TRAFFIC.length - 1);
+const areaAt = (x, y) => clamp(blockNice[clamp((y / T - MX) / PITCH | 0, 0, NBY - 1) * NBX + clamp((x / T - MX) / PITCH | 0, 0, NBX - 1)], 0, TRAFFIC.length - 1);
 const randType = (x, y) => pick(TRAFFIC[areaAt(x, y)]);
 
 let gateT = 0;

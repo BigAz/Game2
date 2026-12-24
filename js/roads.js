@@ -4,10 +4,11 @@
 const LANE = 23, KERB = 48, WALKW = 80, RDS = 8;  // pixels from the middle of the road: a lane, the kerb, the far side of the sidewalk. RDS = how far apart the points on a curve are
 const RING = 160, ISLE = 62;                      // roundabouts: the outside kerb, and the island in the middle
 const PI2 = Math.PI * 2, nodes = [], edges = [], nodeOf = new Map(); // a node: { x, y, e: [edges] }. an edge: { a, b, x, y, tx, ty (points along it), len }
-const hr = (a, b, k) => { let n = Math.imul(a + 11, 374761393) + Math.imul(b + 7, 668265263) + Math.imul(k + 3, 974711) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
-const ROUND = new Set(['3,5', '1,9', '10,2', '9,5', '12,7', '14,4', '10,10', '3,1']); // junctions that are roundabouts
-const NOBRIDGE = new Set([3, 6, 8, 11]);           // rows where the road stops at the river
-const THRU = [[3, 6, 'S'], [11, 1, 'S'], [7, 2, 'C'], [13, 2, 'S'], [10, 5, 'S'], [10, 8, 'C'], [2, 9, 'S'], [12, 4, 'S'], [1, 7, 'S']]; // blocks with a road winding through them. S goes top to bottom, C goes round a corner
+const hr = (a, b, k) => { b -= 10; let n = Math.imul(a + 11, 374761393) + Math.imul(b + 7, 668265263) + Math.imul(k + 3, 974711) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+const J0 = 10; // the first part of the city starts this many rows down. Everything above it, and everything past column 15, came later
+const ROUND = new Set(['3,15', '1,19', '10,12', '9,15', '12,17', '14,14', '10,20', '3,11', '10,4', '17,3', '23,3', '18,13', '24,11', '19,19', '23,19', '2,5']); // junctions that are roundabouts
+const NOBRIDGE = new Set([1, 3, 6, 8, 13, 16, 18, 21]);           // rows where the road stops at the river
+const THRU = [[3, 16, 'S'], [11, 11, 'S'], [7, 12, 'C'], [13, 12, 'S'], [10, 15, 'S'], [10, 18, 'C'], [2, 19, 'S'], [12, 14, 'S'], [1, 17, 'S'], [11, 6, 'S'], [13, 8, 'C'], [16, 5, 'S'], [19, 15, 'S'], [25, 17, 'S'], [18, 19, 'C'], [2, 1, 'S'], [4, 9, 'S']]; // blocks with a road winding through them. S goes top to bottom, C goes round a corner
 const WIND = [5, 5, 5, 4.6, 4.8, 2.6];             // how much the streets wander in each area. Downtown is the straightest
 
 function addNode(x, y, o) { const n = Object.assign({ id: nodes.length, x, y, e: [] }, o); nodes.push(n); return n; }
@@ -21,12 +22,12 @@ const smoothstep = (t, a, b) => a + (b - a) * t * t * (3 - 2 * t);
 function planRoads() { // where every street goes. It's the same city every time
   const W = PITCH * T, base = i => (MX + 3 + i * PITCH) * T, soft = d => { const L = 5.7 * T, q = Math.abs(d) / L; return d / Math.pow(1 + q * q * q * q, .25); }, bl = (i, j) => i >= 0 && j >= 0 && i < NBX && j < NBY ? [[i, j]] : [];
   for (let j = 0; j < NBY; j++) for (let i = 0; i <= NBX; i++) {
-    const river = i === 6 || i === 7, ring = ROUND.has(i + ',' + j), w = WIND[Math.min(5, tierAt(Math.min(i, NBX - 1), j))], jy = ring ? 0 : (hr(i === 7 ? 6 : i, j, 2) * 2 - 1) * w, jx = river || ring ? 0 : (hr(i, j, 1) * 2 - 1) * w;
+    const river = i === 6 || i === 7, ring = ROUND.has(i + ',' + j), w = WIND[niceAt(Math.min(i, NBX - 1), j)], jy = ring ? 0 : (hr(i === 7 ? 6 : i, j, 2) * 2 - 1) * w, jx = river || ring ? 0 : (hr(i, j, 1) * 2 - 1) * w;
     nodeOf.set(i + ',' + j, addNode(base(i) + jx * T, base(j) + jy * T, { i, j, ring, rot: river || ring ? 0 : Math.tan((hr(i, j, 3) * 2 - 1) * .34 * w / 5) }));
   }
   const N = (i, j) => nodeOf.get(i + ',' + j), herm = (a, b, m0, m1, t) => (2 * t * t * t - 3 * t * t + 1) * a + (t * t * t - 2 * t * t + t) * m0 + (3 * t * t - 2 * t * t * t) * b + (t * t * t - t * t) * m1;
   for (let j = 0; j < NBY; j++) for (let i = 0; i <= NBX; i++) for (const d of [0, 1]) { // d: 0 = goes right, 1 = goes down
-    const A = N(i, j), B = d ? N(i, j + 1) : N(i + 1, j); if (!A || !B) continue; const river = d ? i === 6 || i === 7 : i === 6, w = WIND[Math.min(5, tierAt(Math.min(i, NBX - 1), j))], k = hr(i, j, 5 + d), bump = river || k < .3 ? 0 : (k > .65 ? 1 : -1) * (.5 + hr(i, j, 8 + d) * .5) * w * T, px = [], py = [];
+    const A = N(i, j), B = d ? N(i, j + 1) : N(i + 1, j); if (!A || !B) continue; const river = d ? i === 6 || i === 7 : i === 6, w = WIND[niceAt(Math.min(i, NBX - 1), j)], k = hr(i, j, 5 + d), bump = river || k < .3 ? 0 : (k > .65 ? 1 : -1) * (.5 + hr(i, j, 8 + d) * .5) * w * T, px = [], py = [];
     const a0 = d ? A.x - base(i) : A.y - base(j), b0 = d ? B.x - base(i) : B.y - base(j), l = d ? B.y - A.y : B.x - A.x, s0 = (d ? -1 : 1) * A.rot * l, s1 = (d ? -1 : 1) * B.rot * l;
     for (let q = 0; q <= 120; q++) { const t = q / 120, u = (d ? A.y : A.x) + l * t, v = soft(herm(a0, b0, s0, s1, t) + bump * 16 * t * t * (1 - t) * (1 - t)) + (d ? base(i) : base(j)); px.push(d ? v : u); py.push(d ? u : v); }
     px[0] = A.x; py[0] = A.y; px[120] = B.x; py[120] = B.y; addEdge(A.id, B.id, px, py, { i, j, d, gone: !d && i === 6 && NOBRIDGE.has(j) ? 1 : 0, blocks: d ? [...bl(i - 1, j), ...bl(i, j)] : [...bl(i, j - 1), ...bl(i, j)] });
@@ -39,10 +40,12 @@ function planRoads() { // where every street goes. It's the same city every time
     keep.add(addEdge(P0.id, P1.id, px, py, { thru: 1, blocks: [[i, j]] }).id);
   }
   // take some streets out, so not every corner is a crossroads. What's left there is a footpath
-  const live = () => edges.filter(e => !e.gone && !e.cut), low = e => Math.min(...e.blocks.map(([a, b]) => tierAt(a, b))), whole = () => { // is every part of town still one piece, with no dead ends?
-    for (let t = 0; t <= 5; t++) { const l = live().filter(e => low(e) <= t), deg = new Map(), up = new Map(), root = n => { while (up.get(n) !== n) n = up.get(n); return n; }; for (const e of l) for (const n of [e.a, e.b]) { deg.set(n, (deg.get(n) || 0) + 1); if (!up.has(n)) up.set(n, n); } for (const e of l) up.set(root(e.a), root(e.b)); if (new Set([...up.keys()].map(root)).size > 1) return false; for (const [n, d] of deg) if (d < 2 && !(l.length < live().length)) return false; } return true; };
-  const used = {}, pickCut = edges.filter(e => !e.gone && !keep.has(e.id) && e.blocks.length === 2 && !(e.i === 6) && !(e.i === 7 && e.d)).map(e => [hr(e.i, e.j, 20 + e.d), e]).sort((a, b) => a[0] - b[0]);
-  for (const [, e] of pickCut) { if (live().length < edges.filter(q => !q.gone).length * .845) break; if (nodes[e.a].ring || nodes[e.b].ring || e.blocks.some(([a, b]) => (used[a + ',' + b] || 0) > 0)) continue; const deg = n => live().filter(q => q.a === n || q.b === n).length; if (deg(e.a) < 3 || deg(e.b) < 3) continue; e.cut = 1; if (!whole()) { e.cut = 0; continue; } for (const [a, b] of e.blocks) used[a + ',' + b] = 1; }
+  const low = e => Math.min(...e.blocks.map(([a, b]) => tierAt(a, b))), real = edges.filter(e => !e.gone), byLow = real.map(e => [low(e), e]).sort((a, b) => a[0] - b[0]), up = new Int32Array(nodes.length), dg = new Int32Array(nodes.length), root0 = n => { while (up[n] !== n) n = up[n] = up[up[n]]; return n; };
+  for (const e of real) { dg[e.a]++; dg[e.b]++; } let liveN = real.length;
+  const whole = () => { // is every part of town still one piece at every point in the story, with no dead ends?
+    for (let n = 0; n < up.length; n++) up[n] = -1; let parts = 0, t = -1; for (const [l, e] of byLow) { if (e.cut) continue; if (l !== t) { if (parts > 1) return false; t = l; } for (const n of [e.a, e.b]) if (up[n] < 0) { up[n] = n; parts++; } const a = root0(e.a), b = root0(e.b); if (a !== b) { up[a] = b; parts--; } } return parts <= 1; };
+  const used = {}, pickCut = real.filter(e => !keep.has(e.id) && e.blocks.length === 2 && !(e.i === 6) && !(e.i === 7 && e.d)).map(e => [hr(e.i, e.j, 20 + e.d), e]).sort((a, b) => a[0] - b[0]), full = real.length;
+  for (const [, e] of pickCut) { if (liveN < full * .845) break; if (nodes[e.a].ring || nodes[e.b].ring || e.blocks.some(([a, b]) => (used[a + ',' + b] || 0) > 0)) continue; if (dg[e.a] < 3 || dg[e.b] < 3) continue; e.cut = 1; if (!whole()) { e.cut = 0; continue; } liveN--; dg[e.a]--; dg[e.b]--; for (const [a, b] of e.blocks) used[a + ',' + b] = 1; }
   for (const e of edges) if (!e.gone && !e.cut) { nodes[e.a].e.push(e); nodes[e.b].e.push(e); }
   for (const n of nodes) { // in order around the junction, and how far from the middle each street's own part starts
     const out = e => { const k = Math.min(6, e.n), f = e.a === n.id; return f ? Math.atan2(e.y[k] - e.y[0], e.x[k] - e.x[0]) : Math.atan2(e.y[e.n - k] - e.y[e.n], e.x[e.n - k] - e.x[e.n]); };
@@ -80,9 +83,9 @@ function quadPts(ax, ay, cx, cy, bx, by) { const o = []; for (let i = 1; i <= 8;
 const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const blockTile = (x, y) => { const u = x - MX - BO, v = y - MX - BO; if (u < 0 || v < 0) return -1; const i = Math.floor(u / PITCH), j = Math.floor(v / PITCH); return i < NBX && j < NBY && u - i * PITCH < 30 && v - j * PITCH < 30 ? j * NBX + i : -1; }; // -1: a tile between the blocks
 function layRoads() { // after the blocks are built: put the streets, sidewalks and everything beside them on the ground
-  const N = MW * MH; owner = new Int16Array(N).fill(-1); under = new Uint8Array(N).fill(255); const rd = new Float32Array(N).fill(1e9), kind = new Uint8Array(N), T2 = T / 2; // kind: 1 road, 2 sidewalk
+  const N = MW * MH; owner = new Int16Array(N).fill(-1); under = new Uint8Array(N).fill(255); const rd = new Float64Array(N).fill(1e15), kind = new Uint8Array(N), T2 = T / 2; // kind: 1 road, 2 sidewalk
   for (const e of edges) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i <= e.n; i++) { a = Math.min(a, e.x[i]); b = Math.min(b, e.y[i]); c = Math.max(c, e.x[i]); d = Math.max(d, e.y[i]); } e.bb = [a, b, c, d]; }
-  for (const e of edges) if (!e.gone) for (let i = 0; i <= e.n; i += 2) { const cx = e.x[i] / T | 0, cy = e.y[i] / T | 0; for (let y = cy - 6; y <= cy + 6; y++) for (let x = cx - 6; x <= cx + 6; x++) { if (!inMap(x, y)) continue; const k = y * MW + x, d = Math.sqrt((x * T + T2 - e.x[i]) ** 2 + (y * T + T2 - e.y[i]) ** 2), w = e.cut ? d + 24 : d; if (w < rd[k]) { rd[k] = w; owner[k] = e.id; } const q = e.cut ? d <= 25 ? 2 : 0 : d <= KERB ? 1 : d <= WALKW ? 2 : 0; if (q && (!kind[k] || q < kind[k])) kind[k] = q; } }
+  const K2 = KERB * KERB, W2 = WALKW * WALKW; for (const e of edges) if (!e.gone) for (let i = 0; i <= e.n; i += 2) { const ex = e.x[i], ey = e.y[i], cx = ex / T | 0, cy = ey / T | 0, x0 = Math.max(0, cx - 6), x1 = Math.min(MW - 1, cx + 6), y1 = Math.min(MH - 1, cy + 6), cut = e.cut, id = e.id; for (let y = Math.max(0, cy - 6); y <= y1; y++) { const dy = y * T + T2 - ey, dy2 = dy * dy; for (let x = x0, k = y * MW + x0; x <= x1; x++, k++) { const dx = x * T + T2 - ex, d2 = dx * dx + dy2, w = cut ? (Math.sqrt(d2) + 24) ** 2 : d2; if (w < rd[k]) { rd[k] = w; owner[k] = id; } const q = cut ? d2 <= 625 ? 2 : 0 : d2 <= K2 ? 1 : d2 <= W2 ? 2 : 0; if (q && (!kind[k] || q < kind[k])) kind[k] = q; } } } // rd is squared, it's only for comparing
   for (const n of nodes) { if (!n.arms.length) continue; const cx = n.x / T | 0, cy = n.y / T | 0, r = 16, own = n.arms[0].e.id, hit = (l, x, y) => l.some(p => inPoly(p, x, y)), inR = n.arms.flatMap((_, k) => corner(n, k, KERB)), inW = n.arms.flatMap((_, k) => corner(n, k, WALKW));
     for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { if (!inMap(x, y)) continue; const k = y * MW + x, X = x * T + T2, Y = y * T + T2, d = Math.hypot(X - n.x, Y - n.y); if (d <= (n.ring ? RING : KERB) || hit(inR, X, Y)) kind[k] = 1; else if (kind[k] !== 1 && (d <= (n.ring ? RING + WALKW - KERB : WALKW) || hit(inW, X, Y))) kind[k] = 2; if (n.ring && d <= ISLE) kind[k] = 3; if (kind[k] && owner[k] < 0) owner[k] = own; } }
   // everything between the blocks belongs to the nearest street
@@ -93,13 +96,13 @@ function layRoads() { // after the blocks are built: put the streets, sidewalks 
   }
 }
 function apron(k, x, y) {
-  const e = owner[k] >= 0 && edges[owner[k]]; if (!e) return G.WATER; const X = (x + .5) * T, Y = (y + .5) * T; let n = 0, nd = 1e18; for (let i = 0; i <= e.n; i += 2) { const d = (e.x[i] - X) ** 2 + (e.y[i] - Y) ** 2; if (d < nd) { nd = d; n = i; } } if (n + 2 > e.n) n = e.n;
-  const by = MX + BO + (NBY - 1) * PITCH; if (y >= by) return ground[k]; // the beach has already been drawn
+  const e = owner[k] >= 0 && edges[owner[k]]; if (!e) return G.WATER; const by = MX + BO + (NBY - 1) * PITCH; if (y >= by) return ground[k]; // the beach has already been drawn
+  const X = (x + .5) * T, Y = (y + .5) * T, ex = e.x, ey = e.y, en = e.n; let n = 0, nd = 1e18; for (let i = 0; i <= en; i += 12) { const a = ex[i] - X, b = ey[i] - Y, d = a * a + b * b; if (d < nd) { nd = d; n = i; } } for (let i = Math.max(0, n - 10), m = Math.min(en, n + 10); i <= m; i += 2) { const a = ex[i] - X, b = ey[i] - Y, d = a * a + b * b; if (d < nd) { nd = d; n = i; } } if (n + 2 > en) n = en;
   if (blockTile(x, MX + BO) === 6) return G.WATER; const right = e.tx[n] * (Y - e.y[n]) - e.ty[n] * (X - e.x[n]) > 0, past = !e.thru && (!e.d && (e.i === 0 && n === 0 && X < e.x[0] || e.i === NBX - 1 && n === e.n && X > e.x[e.n]) || e.d && e.j === 0 && n === 0 && Y < e.y[0]);
   const i = e.thru ? e.blocks[0][0] : e.d ? right ? e.i - 1 : e.i : e.i, j = e.thru ? e.blocks[0][1] : e.d ? e.j : right ? e.j : e.j - 1;
   if (past || i < 0 || j < 0 || i >= NBX) return Math.sqrt(nd) < 150 + Math.sin(x * .23) * 14 + Math.sin(y * .19) * 14 ? G.SAND : G.WATER; // the edge of town
-  const c = CITY[j][i], bx = MX + BO + i * PITCH, b0 = MX + BO + j * PITCH; if (c === 'R') return G.WATER; if (c === 'b') return y < by - 2 ? G.SAND : G.WOOD; const m = Math.max(b0, Math.min(b0 + 29, y)) * MW + Math.max(bx, Math.min(bx + 29, x)), g = under[m] !== 255 ? under[m] : ground[m];
-  return bmap[m] || g === G.WATER || g === G.CONC || g === G.WOOD || g === G.MARBLE ? [G.LOT, G.SAND, G.LOT, G.GRASS, G.GRASS, G.WALK][Math.min(5, tierAt(i, j))] : g;
+  const c = CITY[j][i], bx = MX + BO + i * PITCH, b0 = MX + BO + j * PITCH; if (c === 'R') return G.WATER; if (c === 'b' || c === 'g') return y < by - 2 ? G.SAND : G.WOOD; const m = Math.max(b0, Math.min(b0 + 29, y)) * MW + Math.max(bx, Math.min(bx + 29, x)), g = under[m] !== 255 ? under[m] : ground[m];
+  return bmap[m] || g === G.WATER || g === G.CONC || g === G.WOOD || g === G.MARBLE ? districtAt(i, j) === 'Skyport' ? G.CONC : districtAt(i, j) === 'Silver Canyon' ? G.SAND : districtAt(i, j) === 'Millbrook' ? G.GRASS : [G.LOT, G.SAND, G.LOT, G.GRASS, G.GRASS, G.WALK][niceAt(i, j)] : g;
 }
 function clearTile(k, x, y) { if (bmap[k]) return; solid[k] = S.NONE; const t = treeAt.get(k); if (t) { trees.splice(trees.indexOf(t), 1); treeAt.delete(k); } } // a road goes through here now
 function clearRoadside() { // nothing left standing in the middle of a new road

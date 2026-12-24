@@ -36,15 +36,25 @@ The game is split into chapters, and buying a home starts the next one. Homes ar
 | Chapter | Home | Price | Opens | Heist |
 |---|---|---|---|---|
 | 1. Fresh out | Crummy garage | free | The Flats | |
-| 2. Dirty laundry | Trailer in the Yards | $3,500 | Northside Yards | Squeaky Clean Laundromat |
-| 3. All that glitters | Southgate apartment | $18,000 | Southgate | Sterling & Sons |
-| 4. Across the river | Lower East rowhouse | $60,000 | Lower East, Sundown Beach | The money truck |
-| 5. The good life | Hill house | $165,000 | Founders Hill, Eastbank | City Museum |
-| 6. The inner city | Inner city condo | $400,000 | Downtown | First Meridian Bank |
+| 2. Dirty laundry | Trailer in the Yards | $3,500 | Northside Yards | Dirty Money, the laundromat |
+| 3. All that glitters | Southgate apartment | $18,000 | Southgate | The Sterling Star, the jewelry store |
+| 4. Across the river | Lower East rowhouse | $60,000 | Lower East, Sundown Beach | The Money Truck |
+| 5. The night train | Millbrook farmhouse | $130,000 | Millbrook | The Night Train |
+| 6. The good life | Hill house | $230,000 | Founders Hill, Eastbank | The Crown, the museum |
+| 7. Fresh ink | Paper Row loft | $380,000 | Paper Row | Fresh Ink, the print works |
+| 8. House money | Suite on the Strip | $600,000 | The Strip | The House Always Wins, the casino |
+| 9. Lights, camera | Silver Canyon bungalow | $900,000 | Silver Canyon | Take One, the movie studio |
+| 10. Deep water | Harbor Point houseboat | $1,300,000 | Harbor Point | Going Down, the yacht |
+| 11. Borrowed badges | Civic Center flat | $1,900,000 | Civic Center | Lost and Found, the police evidence building |
+| 12. Final boarding | Skyport hangar | $2,700,000 | Skyport | Final Boarding, the airport |
+| 13. The inner city | Inner city condo | $3,800,000 | Downtown | First Meridian, the bank |
+| 14. Redline | Lighthouse | $6,000,000 | The Point | Breaking Tino out |
+
+If you played before there were 14 chapters, your save still works. You keep your home and everything in it, and the new heists are waiting on Gerald's board.
 
 You can keep doing the heists from earlier chapters. Online, homes from chapter 3 on cost more when there are more of you in the game (1.4 times for two players, 1.8 for three, 2.2 for four), and the heists pay more too.
 
-The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
+The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and the areas after it get cleaner, sunnier and more modern. There are cornfields and a railroad in Millbrook, casinos on the Strip, palm trees and a movie studio in Silver Canyon, boats at Harbor Point, a runway at Skyport, and glass towers downtown.
 
 The streets curve and bend, with roundabouts, T-junctions and a few roads that wind through parks. Traffic follows them and slows down for the turns.
 
@@ -61,9 +71,9 @@ There are no story missions, and nothing ever tells you to go do one. The story 
 
 - **Payphones ring** when you walk or drive by. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
 - **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
-- **Redline isn't anywhere until the last mission.** Until then Tino won't even talk about where he is, because the guard listening would hang up on him. Once you have all five numbers and the red card, the last job starts: he calls and tells you everything he's heard in there, and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
+- **Redline isn't anywhere until the last mission.** Until then Tino won't even talk about where he is, because the guard listening would hang up on him. Once you have all twelve numbers, the red card, and the last home, the last job starts: he calls and tells you everything he's heard in there, and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
 - **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
-- **Breaking Tino out is the last thing in the game.** The door needs a red card and five numbers, and each of the five big scores has one of them. Doing it can be quiet or very loud, and it's the end of the story. You can keep playing after.
+- **Breaking Tino out is the last thing in the game.** The door needs a red card and twelve numbers, and each of the twelve big scores has one of them. Behind it is a whole prison: the front desk, the yard, the cells, and an old wing that everybody forgot about. It can be quiet or very loud, and it's the longest job in the game. You can keep playing after.
 - **Your crew** rides along if you ask them outside your home. Each of them has things to say, and some of it matters.
 
 The city keeps track of you too. The radio and the newspaper give you a name based on how you play, and it can change. Wanted posters go up with your face on them, people paint the roofs after a big score, and a store you keep robbing closes down. What you've stolen fills up your place.
@@ -97,7 +107,7 @@ Pick something up to look at it.
 - **Buyers** put your loot out on the table, sorted by type.
 - **The car lots** have a turntable and a speedometer, with a white mark for the car you drive now. Upgrades happen on the lift.
 - **Gerald's board** has a poster for every big score, your crew, and the list of things to do before the night.
-- **Home** has five rooms. The first one shows all six homes, and the lights in the next one come on as your safe fills up. The last one is the wall, with everything you've found about Tino on it.
+- **Home** has five rooms. The first one shows the homes around yours, and the lights in the next one come on as your safe fills up. The last one is the wall, with everything you've found about Tino on it.
 - **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin.
 
 ## Bags
@@ -115,6 +125,8 @@ Every buyer takes everything, but each one pays a different percent of what it's
 | Opal | Southgate | 60% | **150%** | 90% | 55% |
 | Radio Ray | Lower East | **150%** | 70% | 55% | 85% |
 | Mr. Finch | Founders Hill | 65% | 115% | **150%** | 50% |
+| Val | The Strip | 85% | 140% | 100% | 120% |
+| The Purser | Harbor Point | 130% | 95% | 120% | 140% |
 | The Broker | Downtown | 120% | 125% | 125% | 130% |
 
 Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
@@ -128,7 +140,7 @@ From chapter 2 on, buyers have work for you. Look for the yellow marker over the
 - **Break into a place** and get one certain thing.
 - **Sell them a few pieces** of one kind of loot.
 
-There are 24 of them, 4 for each buyer. Every favor makes that buyer pay 5% more for everything, up to 15%, and the third one pays double.
+There are 32 of them, 4 for each buyer. Every favor makes that buyer pay 5% more for everything, up to 15%, and the third one pays double.
 
 ## Big deliveries
 Every few minutes some place in town gets a lot more in than usual. It shows up on your map, and everything in there is worth double for 4 minutes.
@@ -142,15 +154,22 @@ Going down costs half the cash you're carrying, so use it. It's also where the m
 Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
 
 ## The big scores
-Every home after the garage comes with one big heist. All five are up on Gerald's board from the start, with what they pay and a prize you can't buy anywhere. Each one pays for about half of the next home.
+Every home after the garage comes with one big heist. They're all up on Gerald's board, with what they pay and a prize you can't buy anywhere. Each one pays for a good part of the next home.
 
 | Chapter | Score | Worth about | Prize |
 |---|---|---|---|
 | 2 | Dirty Money, the laundromat | $10,500 | The laundry van, holds 8 bags |
 | 3 | The Sterling Star, the jewelry store | $36,000 | A solid gold pistol |
-| 4 | The Money Truck | $95,000 | The armored truck |
-| 5 | The Crown, the museum | $215,000 | You wear the crown |
-| 6 | First Meridian, the bank | $900,000 | A gold Redline R1 |
+| 4 | The Money Truck | $80,000 | The armored truck |
+| 5 | The Night Train | $130,000 | The Iron Horse, a pickup made of train parts |
+| 6 | The Crown, the museum | $215,000 | You wear the crown |
+| 7 | Fresh Ink, the print works | $330,000 | Your own press. It puts money in your safe while you play |
+| 8 | The House Always Wins, the casino | $500,000 | The High Roller, a red limo |
+| 9 | Take One, the movie studio | $700,000 | The stunt car |
+| 10 | Going Down, the yacht | $1,000,000 | The captain's card. Every buyer pays 10% more |
+| 11 | Lost and Found, the evidence building | $1,400,000 | A real badge. Cops lose you faster |
+| 12 | Final Boarding, the airport | $2,000,000 | The Runway GT |
+| 13 | First Meridian, the bank | $4,000,000 | A gold Redline R1 |
 
 1. **Get ready.** Each score has 3 or 4 setups on Gerald's list. The ones marked Must do have to be done, the extras make the night easier. Do them in any order, press Go to put one on your GPS.
    - **Look around:** walk in with your gun away, point at the cameras, the alarm box and a guard, and hold still. Every one you spot gets a photo.
@@ -161,6 +180,18 @@ Every home after the garage comes with one big heist. All five are up on Gerald'
    - **Cut the lines:** break every box before somebody fixes the first one.
 2. **Do it tonight.** Talk to Gerald and the night starts. You're in the van, it's 11 pm, and Gerald's in your ear.
 3. **Get paid.** Lose whoever is chasing you and hand the money to Gerald. It goes straight in your safe, minus the crew's cut. You get bonuses for doing it quietly, fast, unhurt, or with every setup done, and up to 3 stars.
+
+### What the night is like
+- **They're long.** Every score has several parts and several floors, like the basement of the museum, the vault under the casino, or the inside of the train. The first ones take a few minutes and the later ones take a lot longer.
+- **Something goes wrong halfway**, and it isn't always the same thing.
+- **There's a lot to do at once,** like three computers, four alarm boxes or two engines, so split up if you're with friends.
+- **The chute.** On the floors with money there's a chute with a green arrow. Send your bags down and Gerald has them, so you can fill up again.
+- **Acting normal.** In some places they think you belong there. Keep your gun away and don't run.
+- **Checkpoints.** If it goes wrong after one, you start again from there, with the money you've already sent out.
+- **Getting away.** The cops chase you when you come out. Hide from the helicopter under a roof, like a gas station. There's a clean car parked across town: switch when nobody's looking and they lose you.
+
+### The police on a heist
+Nobody comes until somebody sets off the alarm. Then everybody gets the same countdown. When it runs out they come in through the doors of whatever floor you're on, a few at a time, and more of them the longer you stay. They're waiting outside when you leave. The laundromat can't call the cops, so its own people come instead, and so do the prison's.
 
 If it goes wrong, everything you set up still counts. Talk to Gerald and go again. Each place needs 15 minutes to restock before you can hit it twice.
 
@@ -188,4 +219,4 @@ They drive along the streets, brake for corners, and send a second car around to
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/night.js` (the night itself), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

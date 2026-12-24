@@ -1393,5 +1393,465 @@ const VOICE = {
  "You should’ve seen their faces when that truck came through the window. That’s half a rowhouse across the river, friend. Now go get the other half.": [
   "ger-71.mp3",
   7.86
+ ],
+ "I was driving behind a train catching gold. At my age. That was the best night of my life, and I’m not telling my doctor.": [
+  "ger-72.mp3",
+  7.61
+ ],
+ "When you get to the gold, throw the bags off the side. I’ll be driving along behind you.": [
+  "ger-73.mp3",
+  5.34
+ ],
+ "It’s still warm. Feel that. It’s still warm! I’m keeping one of these forever.": [
+  "ger-74.mp3",
+  4.06
+ ],
+ "Three presses. They’re old, and they stop all the time. When one stops, somebody has to go hit it.": [
+  "ger-75.mp3",
+  5.68
+ ],
+ "I’ve lost so much money in that place. And tonight I got it all back, with a little extra. I might cry. Don’t look at me.": [
+  "ger-76.mp3",
+  6.78
+ ],
+ "Walk. Don’t run. People with money never run.": [
+  "ger-77.mp3",
+  2.96
+ ],
+ "They kept filming the whole time. The director told a newspaper it’s the best scene he’s ever shot. We’re in a movie!": [
+  "ger-78.mp3",
+  6.13
+ ],
+ "If somebody yells action, just go with it.": [
+  "ger-79.mp3",
+  2.9
+ ],
+ "The whole boat! You sank the whole boat! I asked you to steal some money, and you took away the ocean’s nicest boat!": [
+  "ger-80.mp3",
+  5.88
+ ],
+ "Smile. Eat something small. Don’t talk about boats, they’ll know.": [
+  "ger-81.mp3",
+  3.77
+ ],
+ "You found my watch. Thirty years. It’s still got the scratch. I don’t know what to say to you, friend. Thank you.": [
+  "ger-82.mp3",
+  6.0
+ ],
+ "Walk like you’re tired and your feet hurt. That’s how they walk.": [
+  "ger-83.mp3",
+  3.62
+ ],
+ "And if you see a gold watch with a scratch on it, bring me that watch.": [
+  "ger-84.mp3",
+  3.95
+ ],
+ "You drove a car into a plane. While it was moving. Then you jumped out of it! I need to sit down. Are you hurt? Sit down with me.": [
+  "ger-85.mp3",
+  6.18
+ ],
+ "Orange vest, bored face. You’re invisible.": [
+  "ger-86.mp3",
+  2.99
+ ],
+ "That’s everything. Twelve numbers and the card. There’s nothing left to plan. Find that door, and go get your boy.": [
+  "ger-87.mp3",
+  6.36
+ ],
+ "That’s Tidewater, they’re early! Get out, get out!": [
+  "ger-88.mp3",
+  2.69
+ ],
+ "The statue’s on its way up to the truck! Somebody’s going to feel that in their back tomorrow.": [
+  "ger-89.mp3",
+  5.1
+ ],
+ "You go in with the bags. You find the right crates, and you’re gone before they load them.": [
+  "ger-90.mp3",
+  4.6
+ ],
+ "One thing. To get into that room, you’ve got to stop the engines. And that boat’s old. It might not like that.": [
+  "ger-91.mp3",
+  6.13
+ ],
+ "You hear that, out past the corn? Every night, same time. That train’s got a car on it that isn’t on any list.": [
+  "ger-92.mp3",
+  6.38
+ ],
+ "You see that boat out there? The one with the band on it? That’s Victor Sable’s. He takes ten percent of everything that goes through this harbor.": [
+  "ger-93.mp3",
+  7.72
+ ],
+ "You drive next to it, and you jump. Don’t look down. I’m told that’s important.": [
+  "ger-94.mp3",
+  4.54
+ ],
+ "I see you! Throw them! I’ll catch what I can!": [
+  "ger-95.mp3",
+  2.76
+ ],
+ "Nice boat. Don’t touch anything. I mean, touch everything. But later.": [
+  "ger-96.mp3",
+  4.06
+ ],
+ "So here’s my idea. We don’t take what they’ve got. We walk in, turn everything on, and print our own. You just have to keep the machines running.": [
+  "ger-97.mp3",
+  8.22
+ ],
+ "And there’s a file in there about your friend Tino. Who called it in, what they said. I thought you might want to read it.": [
+  "ger-98.mp3",
+  6.18
+ ],
+ "Nobody’s behind you. I checked twice. Take him home.": [
+  "ger-99.mp3",
+  3.57
+ ],
+ "Harlan Print Works. Newspapers upstairs. Downstairs, something nicer.": [
+  "ger-100.mp3",
+  4.36
+ ],
+ "Tonight he’s having a party. Everybody’s upstairs, looking at each other’s watches. The money’s downstairs, next to the engines.": [
+  "ger-101.mp3",
+  7.61
+ ],
+ "Hold on. That safe was on top of something. There’s a whole other floor down there!": [
+  "ger-102.mp3",
+  4.47
+ ],
+ "Gold. It goes from one bank to another, and it never stops moving. So we don’t stop it. We get on.": [
+  "ger-103.mp3",
+  6.06
+ ],
+ "The Lucky Nine. I lost my car in there once. And my other car.": [
+  "ger-104.mp3",
+  4.02
+ ],
+ "Walk like your feet hurt. Sign the book. Write down whatever name you want.": [
+  "ger-105.mp3",
+  4.42
+ ],
+ "The vault’s under the building, behind a hallway full of lasers. And when you’re done, you leave with the dirty dishes.": [
+  "ger-106.mp3",
+  6.22
+ ],
+ "That’s a lot of money for a laundromat. Hurry up, somebody heard you.": [
+  "ger-107.mp3",
+  4.09
+ ],
+ "There’s a yard? Under the city? Somebody painted a sky on the ceiling. That’s the saddest thing I’ve ever seen.": [
+  "ger-108.mp3",
+  6.29
+ ],
+ "That’s where they keep the stuff nobody comes to see. There’s good things in there.": [
+  "ger-109.mp3",
+  4.6
+ ],
+ "There’s a string! Pull the string! Not yet! Pull it after!": [
+  "ger-110.mp3",
+  3.1
+ ],
+ "They’re clapping? They’re clapping! Keep going!": [
+  "ger-111.mp3",
+  2.63
+ ],
+ "Take a second. Look at it. Okay, that was a second. Go!": [
+  "ger-112.mp3",
+  3.39
+ ],
+ "You ever wonder where it all goes? When they catch somebody, and take everything they have? I do. I had a really nice watch once.": [
+  "ger-113.mp3",
+  7.12
+ ],
+ "And if they load them early... well. There’s a ramp at the back of the plane. And you’ve got a very fast car.": [
+  "ger-114.mp3",
+  5.75
+ ],
+ "Turn them on! All three! Listen to that. That’s the most beautiful sound in the world.": [
+  "ger-115.mp3",
+  4.67
+ ],
+ "So somebody did call it in. It’s all written down. Take it home and put it on that wall.": [
+  "ger-116.mp3",
+  5.03
+ ],
+ "I’m right behind you, friend. Get to the gold. It’s near the front.": [
+  "ger-117.mp3",
+  3.77
+ ],
+ "The star won’t wear fake ones. So the jewels are real, and they’re in a real vault, behind a fake bank.": [
+  "ger-118.mp3",
+  5.86
+ ],
+ "They’re making a movie down at Silverline. It’s about a crew that steals a bunch of jewels. You see where I’m going with this?": [
+  "ger-119.mp3",
+  7.03
+ ],
+ "I got two of the same bill last week. Same number on both. You know what that means? Somebody around here is an artist.": [
+  "ger-120.mp3",
+  6.8
+ ],
+ "Three managers, three keys. Upstairs. Go!": [
+  "ger-121.mp3",
+  2.9
+ ],
+ "It’s a straight line from here. Mostly. There’s rats. Don’t think about the rats.": [
+  "ger-122.mp3",
+  4.33
+ ],
+ "A gold watch with a scratch on it. If you see it. No pressure.": [
+  "ger-123.mp3",
+  3.75
+ ],
+ "They’re loading early! The plane’s moving! Get to your car!": [
+  "ger-124.mp3",
+  3.17
+ ],
+ "Look at you, working. How’s it feel? Terrible, right? Keep going.": [
+  "ger-125.mp3",
+  3.8
+ ],
+ "Nobody guards a flower shop. And it’s got the same wall as the vault.": [
+  "ger-126.mp3",
+  4.45
+ ],
+ "One building. Three floors of cages. Thirty years of other people’s stuff, and nobody ever comes back for it.": [
+  "ger-127.mp3",
+  6.74
+ ],
+ "So it’s real. Okay. Walk slow. You work there, and you hate it.": [
+  "ger-128.mp3",
+  3.73
+ ],
+ "Every month a plane leaves Skyport with two million dollars on it. The boxes say shoes. Nobody ships that many shoes.": [
+  "ger-129.mp3",
+  7.37
+ ],
+ "You walk in with a mask and a gun and everybody will clap. That’s the plan. That’s really the whole plan.": [
+  "ger-130.mp3",
+  5.93
+ ],
+ "Front door, nice suit, big smile. You play a little, so nobody wonders why you’re there. Then you go where the money goes.": [
+  "ger-131.mp3",
+  6.74
+ ],
+ "The director says it needs more energy. I think he’s still filming.": [
+  "ger-132.mp3",
+  4.24
+ ],
+ "Look at you. You’d never know. Play a couple of hands, and smile.": [
+  "ger-133.mp3",
+  3.75
+ ],
+ "It comes through Millbrook every night, and it never stops. Tonight you’re getting on.": [
+  "nar-22.mp3",
+  4.96
+ ],
+ "You’re not stealing the money tonight. You’re making it.": [
+  "nar-23.mp3",
+  3.02
+ ],
+ "The house always wins. Tonight, you’re the house.": [
+  "nar-24.mp3",
+  2.73
+ ],
+ "They’re shooting a movie about a heist. Nobody will even notice a real one.": [
+  "nar-25.mp3",
+  5.07
+ ],
+ "Nice boat. Shame about what’s going to happen to it.": [
+  "nar-26.mp3",
+  2.98
+ ],
+ "Everything they ever took from anybody is in one building. Let’s go get it back.": [
+  "nar-27.mp3",
+  5.29
+ ],
+ "The money’s on a plane. The plane is leaving. So are you.": [
+  "nar-28.mp3",
+  3.4
+ ],
+ "The last job. Tino’s in there somewhere.": [
+  "nar-29.mp3",
+  2.58
+ ],
+ "Chapter five. The night train.": [
+  "nar-30.mp3",
+  1.91
+ ],
+ "Chapter six. The good life.": [
+  "nar-31.mp3",
+  1.78
+ ],
+ "Chapter seven. Fresh ink.": [
+  "nar-32.mp3",
+  1.76
+ ],
+ "Chapter eight. House money.": [
+  "nar-33.mp3",
+  1.69
+ ],
+ "Chapter nine. Lights, camera.": [
+  "nar-34.mp3",
+  2.0
+ ],
+ "Chapter ten. Deep water.": [
+  "nar-35.mp3",
+  1.82
+ ],
+ "Chapter eleven. Borrowed badges.": [
+  "nar-36.mp3",
+  2.36
+ ],
+ "Chapter twelve. Final boarding.": [
+  "nar-37.mp3",
+  2.04
+ ],
+ "Chapter thirteen. The inner city.": [
+  "nar-38.mp3",
+  2.07
+ ],
+ "Chapter fourteen. Redline.": [
+  "nar-39.mp3",
+  1.96
+ ],
+ "There’s a train that goes through Millbrook every night and never stops. The railroad says it’s carrying corn. Corn doesn’t need that many guards.": [
+  "lou-93.mp3",
+  8.98
+ ],
+ "Somebody on Paper Row is printing at three in the morning. The newspaper says it isn’t them. It smells like money down there. I mean that exactly how it sounds.": [
+  "lou-94.mp3",
+  11.09
+ ],
+ "The Lucky Nine says somebody wins there every nine minutes. They didn’t say who. It’s them. It’s always them.": [
+  "lou-95.mp3",
+  7.27
+ ],
+ "They’re shooting a heist movie over at Silverline. They asked me to play a radio host. I said, is it hard? They said, for you it might be.": [
+  "lou-96.mp3",
+  9.44
+ ],
+ "Victor Sable’s having a party on his boat tonight. I wasn’t invited. I’m fine. I get seasick, and I hate him.": [
+  "lou-97.mp3",
+  7.71
+ ],
+ "The police have a building full of everything they ever took from anybody. I left an umbrella on a bus once. I think they’ve got my umbrella.": [
+  "lou-98.mp3",
+  9.67
+ ],
+ "Skyport would like to remind you to get there two hours early. For what? Nobody knows. That’s just what they say now.": [
+  "lou-99.mp3",
+  7.8
+ ],
+ "That night train pulled in this morning with nothing on it. The railroad says it was full when it left. Gold doesn’t fall off, folks.": [
+  "lou-100.mp3",
+  8.64
+ ],
+ "A farmer in Millbrook called in. He says a man jumped onto a moving train from a pickup truck. I said, sir, that’s the best call I’ve had all year.": [
+  "lou-101.mp3",
+  10.16
+ ],
+ "If somebody hands you a hundred dollar bill tonight and it’s still warm, don’t ask questions. And blow on it.": [
+  "lou-102.mp3",
+  7.07
+ ],
+ "The bank says there’s a lot of fake money going around. Then they said it’s nicer than the real money. They sounded jealous.": [
+  "lou-103.mp3",
+  7.87
+ ],
+ "Somebody robbed the Lucky Nine. The house always wins, they say. Well. Not at two in the morning, when the house is tied to a chair.": [
+  "lou-104.mp3",
+  8.8
+ ],
+ "The owner of the Lucky Nine says he’ll be open again tomorrow. He asked everybody to please bring money.": [
+  "lou-105.mp3",
+  6.87
+ ],
+ "There was a real robbery on a movie set tonight, and nobody noticed for forty minutes. They thought it was a really good second half.": [
+  "lou-106.mp3",
+  8.49
+ ],
+ "The director at Silverline says the robbers can’t leave town. He needs them for one more scene.": [
+  "lou-107.mp3",
+  6.27
+ ],
+ "Victor Sable’s boat is at the bottom of the harbor tonight. Everybody’s fine. The band kept playing. That’s what I heard. I like that band.": [
+  "lou-108.mp3",
+  9.07
+ ],
+ "If you find a yacht, call Victor Sable. It’s about a hundred feet long, and it’s about a hundred feet down.": [
+  "lou-109.mp3",
+  7.11
+ ],
+ "Somebody robbed the police. In police uniforms. So the police are looking for the police. I need to lie down.": [
+  "lou-110.mp3",
+  7.51
+ ],
+ "The evidence building got cleaned out. So if they ever took anything from you, go home and check your porch.": [
+  "lou-111.mp3",
+  6.71
+ ],
+ "A car drove into the back of a plane at Skyport tonight. While it was moving. The airport says your flight may be late.": [
+  "lou-112.mp3",
+  7.76
+ ],
+ "Pilots at Skyport say a man jumped out of their plane with a bag and waved. He waved, folks. Good manners.": [
+  "lou-113.mp3",
+  7.67
+ ],
+ "Black cars. No plates. Yeah, those are for me.": [
+  "tin-27.mp3",
+  2.65
+ ],
+ "They told us this part was closed. Smells like it’s closed.": [
+  "tin-28.mp3",
+  3.31
+ ],
+ "A bus! I came here on that bus! I hate that bus! Start the bus!": [
+  "tin-29.mp3",
+  3.33
+ ],
+ "There’s a keypad on the way in here. I heard it beep when they brought me in. Twelve numbers.": [
+  "tph-59.mp3",
+  4.86
+ ],
+ "One guard says nobody knows all twelve. Twelve rich places pay for this prison, and each one keeps one number. How paranoid is that?": [
+  "tph-60.mp3",
+  8.09
+ ],
+ "My list’s getting good. No, I’m not telling you. Have you got all twelve numbers yet? Then you’re not ready.": [
+  "tph-61.mp3",
+  5.72
+ ],
+ "Gerald got word to me. You’ve got everything? All twelve? Okay. The guard’s asleep. Here’s my whole list.": [
+  "tph-62.mp3",
+  5.93
+ ],
+ "You got on a moving train? On purpose? I used to be scared of escalators with you. What happened to us?": [
+  "tph-63.mp3",
+  5.74
+ ],
+ "You made your own money. You actually made it. Hey, can you make one with my face on it? Just one. For me.": [
+  "tph-64.mp3",
+  5.8
+ ],
+ "The guard who can’t play cards cried today. He had money at the Lucky Nine. I told him, the house always wins. Then I laughed for an hour.": [
+  "tph-65.mp3",
+  8.11
+ ],
+ "They showed us the movie in here. That’s you! In the mask! I yelled, that’s my friend, and I got two days of loaf for it. Worth it.": [
+  "tph-66.mp3",
+  6.63
+ ],
+ "Somebody in here used to work on that boat. He says it had a piano. You sank a piano, man.": [
+  "tph-67.mp3",
+  5.55
+ ],
+ "You robbed the police. The police. I don’t have a joke. I just wanted to say it out loud. You robbed the police.": [
+  "tph-68.mp3",
+  6.1
+ ],
+ "You jumped out of a plane. You wouldn’t even jump in the pool when we were kids. I’m proud of you. I’m so mad I missed it.": [
+  "tph-69.mp3",
+  6.46
  ]
 };

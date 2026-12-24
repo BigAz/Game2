@@ -38,7 +38,7 @@ function rideOut(q) {
   if (park) { const p = roadP(e.e, 1, clamp(e.s, 30, e.e.len - 30), 38); mkCar(q.car, p.x, p.y, Math.atan2(p.ty, p.tx), { col: rideCol(q.car), keep: 1 }); if (q.car === 'tow') { const G = { x: p.x + 20, y: p.y + 26, g: 0, id: 's' + q.id }; people = people.filter(z => !z.su || z.su.id !== G.id); for (const [i, r] of ['bat', 'std'].entries()) suGuard(G, p.x - p.ty * 30 + i * 26 - 13, p.y + p.tx * 30, r, '#8a5a24'); } return; }
   const c = mkCar(q.car, s.x, s.y, s.a, { col: q.col || rideCol(q.car), ai: 'traffic', sp: q.side ? 105 : q.car === 'armor' ? 118 : q.car === 'garbage' ? 66 : 88, keep: 1 }); takeLane(c);
 }
-const rideCol = t => ({ washvan: '#dfe7ea', tow: '#c9822b', garbage: '#4f7a4a', armor: '#6c747a', swat: '#1f252b', gold1: '#d9a93a' }[t] || '#3a3a40');
+const rideCol = t => ({ washvan: '#dfe7ea', tow: '#c9822b', garbage: '#4f7a4a', armor: '#6c747a', swat: '#1f252b', gold1: '#d9a93a', iron: '#23272b', limo: '#8a1420', bus: '#e4e0d4', stunt: '#e07a1f', jet: '#dfe5ea', sport: '#f0f0ea', police: '#22262b', sedan: '#4a5a6a' }[t] || '#3a3a40');
 function suGuard(G, x, y, role, shirt) { const k = ROLES[role], q = { x, y }; pushOut(q, 8, blocksWalk); return mkP('gang', q.x, q.y, { su: G, hx: q.x, hy: q.y, role, gun: k.gun, hp: k.hp - 10 + G.g * 12, shirt: shirt || pick(['#33302e', '#3a3a40', '#4a4138']), cap: GANGS[G.g].c, a: Math.atan2(G.y - y, G.x - x) }); }
 /* gear in a crate, with people around it */
 function crateGuards(q) {
@@ -93,7 +93,7 @@ function setupDo(a) {
 function setupMarks() {
   const o = [], add = (p, l, q) => { if (p && isOpenAt(p.x, p.y)) o.push({ x: p.x, y: p.y, c: q.side ? '#ffd24a' : '#ff6a58', l, job: q.side ? 0 : 1, su: q.id }); };
   for (const q of suOn()) {
-    if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
+    if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? q.mk || 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
     else if (q.type === 'steal') { const c = suCar(q), g0 = geraldAt(); if (c && duo().some(z => z.car === c)) add(q.side ? buyerOf(work().on.by) : g0, 'Bring it to ' + (q.side ? buyerOf(work().on.by).name : 'Gerald'), q); else add(c || suAt(q.id), q.side ? q.name : CARS[q.car].name, q); }
     else if (q.type === 'tail') add(suCar(q) || suAt(q.id), 'The money truck', q); else if (q.type === 'mark') add(suMan() || suAt(q.id), q.who, q); else if (q.type === 'cut') suAt(q.id).forEach((b, i) => { if (!(cutBits() & 1 << i)) add(b, q.name, q); });
   } return [...o, ...workMarks()];

@@ -2,16 +2,17 @@
 // at is where to go, go() happens once when the phase starts, tick() every frame, and end() says when to move on.
 // Both devices run the phases. Only the host makes people and cars. What happened so far lives in st.job.run.
 'use strict';
+const FAKES = ['#6c747b', '#6c747c']; // the two trucks with nothing in them look the same to you
 const guest = () => NET.live && NET.guest, toPh = n => { if ((jobRun().ph || 0) < n) setRun({ ph: n }); }, inside = q => !!H.b && !q.car && !q.dead && bAt(q.x, q.y) === H.b.id, anyIn = () => duo().some(inside), siteD = () => H.b ? Math.min(...duo().filter(q => !q.dead).map(q => hyp(q.x - H.cx, q.y - H.cy)), 1e9) : 1e9;
 const crewSay = (j, s, must) => { const c = j === 'Gerald' || j === 'Tino' ? { name: j } : crewWith(j) || (must ? { name: 'Gerald' } : null); if (c && !(j === 'Tino' && !jobNow().tino)) msgs.push([c.name, s]); }, urgent = (j, s) => { msgs.length = 0; msgT = Math.min(msgT, .01); crewSay(j, s, 1); };
-const cashIn = v => usd(gotAll()) + ' so far. ' + v, goons = () => cars.filter(c => c.ai === 'goon' && !c.boom), cTruck = () => cars.find(c => c.type === 'armor' && !c.mine && !c.boom), doorPt = d => ({ x: d.x, y: d.y + (d === H.back ? -26 : 26) });
+const cashIn = v => usd(gotAll()) + ' so far. ' + v, goons = () => cars.filter(c => c.ai === 'goon' && !c.boom), cTruck = () => cars.find(c => c.type === 'armor' && !c.mine && !c.boom && !FAKES.includes(c.col)), doorPt = d => ({ x: d.x, y: d.y + (d === H.back ? -26 : 26) });
 hooks.stage = (t, s, small) => { H.stage = { t, s, k: 0, small }; };
 
 /* ---------- starting it ---------- */
 function nightStart() {
   Object.assign(H, { ph: -1, pt: 0, cin: 0, gone: 0, dp: 0, hur: 0, sg: 0, wv: undefined, chaseT: 0, stop: undefined, fuse: 0, pw: 0, fade: 1.5, rode: 0, hush: 0, shut: null, hole: null, crewLoot: 0, trk: 0, low: MAXHP, jam: 0, pic: null, warned: 0, bt: 1.5, bi: 0 }); talkReset(); $('banner').classList.remove('on'); bannerT = 0; snd.score(1);
-  H.cdT = H.calling = 0; if (ME.car && guest()) exitCar(true); if (guest()) return; for (const q of MATES) if (heatOf(root(q.cs)) > 0) leaveCase(q); forget(); for (const c of cars) if (c.cop) c.gone = 1; if (MATE) NET.ev('fg'); st.clock = 23; people = people.filter(p => !p.su && p.role !== 'mark'); for (const c of cars) if (c.keep && !c.mine) c.gone = 1; cars = cars.filter(c => !(c.gone && c.keep));
-  const id = jobId(), g0 = geraldAt(), own = cars.find(c => c.mine && !c.boom), t = id === 'laundry' ? perk('ride') ? 'washvan' : own ? '' : 'van' : id === 'convoy' ? 'garbage' : 'van'; if (P.car) exitCar(true);
+  H.cdT = H.calling = 0; Object.assign(H, { cw: undefined, copIn: 0, wt: undefined, wn: 0, gp: 0, heli: null, wet: 0, al: 0 }); if (ME.car && guest()) exitCar(true); if (guest()) { if (jobRun().ph > 0) opResume(); else if (!jobRun().t0) { } return; } if (!jobRun().t0) setRun({ t0: NET.time() }); for (const q of MATES) if (heatOf(root(q.cs)) > 0) leaveCase(q); forget(); for (const c of cars) if (c.cop) c.gone = 1; if (MATE) NET.ev('fg'); st.clock = 23; people = people.filter(p => !p.su && p.role !== 'mark'); for (const c of cars) if (c.keep && !c.mine) c.gone = 1; cars = cars.filter(c => !(c.gone && c.keep));
+  if (jobRun().ph > 0) { if (P.car) exitCar(true); opResume(); return; } if (opNow().here) return; const id = jobId(), g0 = geraldAt(), own = cars.find(c => c.mine && !c.boom), t = id === 'laundry' ? perk('ride') ? 'washvan' : own ? '' : 'van' : id === 'convoy' ? 'garbage' : 'van'; if (P.car) exitCar(true);
   if (!t) { P.x = own.x; P.y = own.y; enterCar(own); return; } const o = onRoad(g0.x, g0.y), p = roadP(o.e, 1, clamp(o.s, 40, o.e.len - 40), LANE); for (const c of cars) if (!c.mine && hyp(c.x - p.x, c.y - p.y) < 70) c.gone = 1; cars = cars.filter(c => !c.gone);
   const c = mkCar(t, p.x, p.y, Math.atan2(p.ty, p.tx), { taken: 1, keep: 1, crewvan: 1, col: t === 'van' ? '#2b2e33' : rideCol(t), ...(t === 'van' ? { hp: 290 } : {}) }), dr = crewWith('Driver'); if (dr) { const k = dr.id === 'marcy' ? 1.6 : 1.3; c.acc *= k; c.max *= 1 + (k - 1) * .4; } P.x = c.x; P.y = c.y; enterCar(c); cam.x = P.x; cam.y = P.y;
 }
@@ -21,11 +22,11 @@ function rideAlong() { // your friend starts in the van with you
 }
 const nightNowPh = () => live() && H.ph >= 0 ? (NIGHT[jobId()] || [])[H.ph] : null;
 function nightTick(dt) {
-  const L = NIGHT[jobId()], r = jobRun(); H.fade = Math.max(0, (H.fade || 0) - dt); H.low = Math.min(H.low, P.hp); if (H.stage && (H.stage.k += dt) > 6.5) H.stage = null; rideAlong(); const n = Math.min(L.length - 1, r.ph || 0);
-  if (n !== H.ph) { H.ph = n; H.pt = 0; const N = L[n]; if (n === 0) { hooks.stage(jobNow().title, jobNow().say); snd.say(jobNow().say); H.bt = 7; } else { hooks.stage(N.t, '', 1); snd.play('go'); } snd.score(N.pay ? 3 : r.alarm ? 3 : n ? 2 : 1); gpsPick = 0; gpsT = 0; if (N.go) N.go(); hooks.changed(); save(); }
-  H.pt += dt; const N = L[H.ph]; if (H.ph === 0 && H.bi < jobNow().banter.length && (H.bt -= dt) < 0 && msgT <= 0 && !msgs.length) { const [w, s] = jobNow().banter[H.bi++]; H.bt = .6; crewSay(w, s); } if (N.tick) N.tick(dt); if ((H.gt = (H.gt || 0) - dt) < 0) { H.gt = .5; setGoal(); }
+  const L = NIGHT[jobId()], r = jobRun(); H.fade = Math.max(0, (H.fade || 0) - dt); H.low = Math.min(H.low, P.hp); if (H.stage && (H.stage.k += dt) > 6.5) H.stage = null; rideAlong(); let n = Math.min(L.length - 1, r.ph || 0); if (n !== H.ph && !guest()) { while (n < L.length - 1 && L[n].skip && L[n].skip()) n++; if (n !== (r.ph || 0)) toPh(n); }
+  if (n !== H.ph) { H.ph = n; H.pt = 0; H.wt = undefined; H.wn = 0; const N = L[n]; if (N.cp && !guest() && !(cpNow() && cpNow().ph >= n)) checkpoint(n); if (n === 0) { hooks.stage(jobNow().title, jobNow().say); snd.say(jobNow().say); H.bt = 7; } else { hooks.stage(N.t, '', 1); snd.play('go'); } snd.score(N.pay ? 3 : r.alarm ? 3 : n ? 2 : 1); gpsPick = 0; gpsT = 0; if (N.go) N.go(); hooks.changed(); save(); }
+  H.pt += dt; const N = L[H.ph]; if (H.ph === 0 && H.bi < jobNow().banter.length && (H.bt -= dt) < 0 && msgT <= 0 && !msgs.length) { const [w, s] = jobNow().banter[H.bi++]; H.bt = .6; crewSay(w, s); } if (N.tick) N.tick(dt); opTick(dt); crewTick(dt); if ((H.gt = (H.gt || 0) - dt) < 0) { H.gt = .5; setGoal(); }
   if (r.alarm && !H.warned) { H.warned = 1; snd.score(3); if (jobNow().place && H.ph > 0 && H.ph < L.length - 1 && jobId() !== 'laundry') crewSay('Shooter', pick(['There it goes. Keep grabbing.', 'Here we go.', 'Clock’s running.'])); }
-  if (r.br && !H.hole) breach(); if (r.out && !H.gone) drainOut(); lasersTick(); if (N.end && N.end()) toPh(H.ph + 1); else if (H.b && H.ph > 1 && !N.pay && takeHere() > 0 && siteD() > 560 && !r.out) toPh(L.length - 1);
+  if (r.br && !H.hole) breach(); if (r.out && !H.gone) drainOut(); lasersTick(); if (N.end && N.end()) toPh(H.ph + 1); else if (H.b && H.ph > 1 && !N.pay && !N.flee && !N.away && !anyOp() && takeHere() > 0 && siteD() > 560 && !r.out) toPh(Math.max(H.ph + 1, L.findIndex(q => q.flee || q.pay)));
 }
 function nightOver() { shutters(0); if (H.hole) { for (const [k, s] of H.hole) solid0[k] = solid[k] = s; dirty(H.hole[0][0] % MW, H.hole[0][0] / MW | 0); H.hole = null; } H.ph = -1; H.stage = H.stage && H.stage.small ? null : H.stage; H.gone = 0; H.trk = 0; H.fade = 0; for (const c of cars) if (c.crewvan || c.cvoy) c.keep = 0; snd.score(0); if (mini && mini.k === 'lift') mini = null; }
 
@@ -68,13 +69,13 @@ const NIGHT = {
 };
 /* ---------- your people ---------- */
 function crewGo() { } function crewTick(dt) { if (guest() || jobNow().solo || H.cin) return; const q = duo().find(q => !q.dead && !q.car && siteOk(q)); if (q) { H.cin = 1; as(q, crewIn); } }
-const siteOk = q => { const c = cTruck(); return H.b ? hyp(q.x - H.cx, q.y - H.cy) < 420 : c && hyp(q.x - c.x, q.y - c.y) < 420; };
+const siteOk = q => { if (lvAt(q)) return true; const c = cTruck(); return H.b ? hyp(q.x - H.cx, q.y - H.cy) < 420 : c && hyp(q.x - c.x, q.y - c.y) < 420; };
 /* ---------- things to press on the night ---------- */
 function heistAct() {
-  const J = job(); if (!J || J.s !== 'live') return setupAct(); if (J.s !== 'live' || P.car) return null; const r = jobRun(), at = (q, d) => q && hyp(P.x - q.x, P.y - q.y) < d, id = jobId();
+  const J = job(); if (!J || J.s !== 'live') return setupAct(); const oa = opAct(); if (oa) return oa; if (P.car) return null; const r = jobRun(), at = (q, d) => q && hyp(P.x - q.x, P.y - q.y) < d, id = jobId();
   if (id === 'convoy') { const b = truckBack(); if (!r.stop || !cTruck() || !at(b, 34)) return null; if (!r.dr) return H.fuse > 0 ? { k: 'heist', w: 'wait', ...b, hold: 0, label: 'Get back!' } : perk('boom') || st.gear.charges ? { k: 'heist', w: 'plant', ...b, hold: 1.1, label: 'Plant the charges' } : { k: 'heist', w: 'pry', ...b, hold: 7, label: 'Pry the doors open' }; return cashLeft() > 0 ? { k: 'cash', ...b, mash: 1, phase: 'grab', n: CASHN, done: CASHN - cashLeft(), label: 'Grab the money' } : null; }
-  if (!H.b) return null; if (H.ph > 0 && !r.cut && !r.alarm && at(H.box, 27)) return { k: 'heist', w: 'cut', x: H.box.x, y: H.box.y, hold: id === 'museum' ? 1.6 : 2.2, label: jobNow().cut };
-  if (id === 'laundry' && H.ph === 2 && !(H.hush > time)) { const o = objects.find(o => o.b === H.b.id && o.t === 'Q' && at(o, 26)); if (o) return { k: 'heist', w: 'wash', o, x: o.x, y: o.y, hold: .5, label: 'Start the washers' }; }
+  if (!H.b) return null; if (H.ph > 0 && !r.cut && (!r.alarm || id === 'museum') && at(H.box, 27)) return { k: 'heist', w: 'cut', x: H.box.x, y: H.box.y, hold: id === 'museum' ? 1.6 : 2.2, label: jobNow().cut };
+  if (id === 'laundry' && (nightNowPh() || {}).t === 'Open the safe' && !(H.hush > time)) { const o = objects.find(o => o.b === H.b.id && o.t === 'Q' && at(o, 26)); if (o) return { k: 'heist', w: 'wash', o, x: o.x, y: o.y, hold: .5, label: 'Start the washers' }; }
   if (H.star && !r.star && at(H.star, 36) && H.ph > 1) return id === 'museum' ? { k: 'heist', w: 'lift0', ...H.star, hold: 0, label: perk('fake') ? 'Swap it for the fake' : 'Lift the crown' } : { k: 'heist', w: 'star', ...H.star, hold: 1.3, label: 'Take the Sterling Star' };
   if (id === 'bank' && r.vo && H.drain && at(H.drain, 24) && takeHere() > 0) return { k: 'heist', w: 'drain', ...H.drain, hold: 1.2, label: 'Drop into the storm drain with ' + usd(takeHere()) };
   const v = H.vault; if (v && v.lock && at(v, 34) && H.ph > 0) {
@@ -83,7 +84,7 @@ function heistAct() {
   } return null;
 }
 function heistDo(a) {
-  const w = a.w; if (['ride', 'crate', 'line', 'lift'].includes(w)) { setupDo(a); return; } if (w === 'pay') { payDay(); return; } if (!live()) return;
+  const w = a.w; if (['ride', 'crate', 'line', 'lift'].includes(w)) { setupDo(a); return; } if (w === 'pay') { payDay(); return; } if (!live()) return; if (opDo(a)) return;
   if (w === 'cut') { setRun({ cut: 1 }); snd.play('zap', a.x, a.y); snd.play('up'); hooks.both(jobId() === 'museum' ? 'Lights out.' : H.b.mob ? 'Phone’s dead. Nobody’s calling for help now.' : 'Alarm’s dead. The cameras can’t do anything now.'); }
   else if (w === 'wash') { H.hush = time + 70; NET.all('su', 'hush'); snd.play('thud', a.x, a.y); hooks.toast('Nobody can hear a thing over these.'); hooks.others('made some noise. Nobody can hear a thing over it.'); }
   else if (w === 'key') openVault(); else if (w === 'man') { const c = crewWith('Safecracker'); setRun({ vAt: H.t + (c.id === 'fitz' ? 8 : 16) }); hooks.both(c.name + ' starts on the vault.'); }
@@ -128,8 +129,9 @@ function breach() { // both devices knock the same hole in the wall
 }
 /* ---------- the convoy ---------- */
 const truckBack = () => { const c = cTruck(); return c ? { x: c.x - Math.cos(c.a) * (c.L / 2 + 13), y: c.y - Math.sin(c.a) * (c.L / 2 + 13) } : MATE ? { x: MATE.x, y: MATE.y } : { x: P.x, y: P.y }; }, CASHN = 60, cashLeft = () => { const r = jobRun(); return Math.max(0, CASHN - (r.g0 || 0) - (r.g1 || 0) - (r.g2 || 0) - (r.g3 || 0) - (r.gc || 0)); }, stackV = () => Math.round(jobNow().pay / CASHN * (.9 + R() * .2));
-function convoyOut() {
-  const s = suSpot(77, LANE, 1100, 2600), T0 = mkCar('armor', s.x, s.y, s.a, { col: rideCol('armor'), ai: 'traffic', sp: 135, keep: 1, cvoy: 1, stop: 100 }); T0.hp = T0.max0 = 1500; takeLane(T0); for (const k of [-1, 1]) { const q = { x: s.x - s.tx * (k < 0 ? 78 : 150), y: s.y - s.ty * (k < 0 ? 78 : 150) }; mkCar('suv', q.x, q.y, s.a, { col: '#23262a', ai: 'goon', keep: 1, esc: k, calm: 1 }); }
+function convoyOut(solo) {
+  if (!solo) FAKES.forEach((c, i) => { const s = suSpot(120 + i * 31 + tw(50), LANE, 900, 3400), t = mkCar('armor', s.x, s.y, s.a, { col: c, ai: 'traffic', sp: 120, keep: 1 }); takeLane(t); });
+  const s = suSpot(77, LANE, 1100, 2600), T0 = mkCar('armor', s.x, s.y, s.a, { col: rideCol('armor'), ai: 'traffic', sp: 135, keep: 1, cvoy: 1, stop: 100 }); T0.hp = T0.max0 = 1500; takeLane(T0); if (solo) for (const k of [-1, 1]) { const q = { x: s.x - s.tx * (k < 0 ? 78 : 150), y: s.y - s.ty * (k < 0 ? 78 : 150) }; mkCar('suv', q.x, q.y, s.a, { col: '#23262a', ai: 'goon', keep: 1, esc: k, calm: 1 }); }
 }
 function convoyTick() { // host: the escorts and the truck wake up once you hit it
   if (guest()) return; const c = cTruck(); if (!c) { setJob({ s: 'ready', run: null }); hooks.line('Tip', 'The truck got away. Talk to Gerald and try again.'); return; } const near0 = duo().some(q => !q.dead && hyp(q.x - c.x, q.y - c.y) < 210); H.ct = near0 ? (H.ct || 0) + 1 / 60 : 0; if (!c.hot0 && (c.stop < 99 || H.ct > 4)) { c.hot0 = 1; c.panic = 999; hooks.both('They know. Stop it before it gets away!'); snd.score(3); for (const e of cars) if (e.esc) { e.calm = 0; e.crew0 = 2; e.g = 3; } }
@@ -182,7 +184,7 @@ function rivals() { // five of them, through the front door
 }
 /* messages from the other device */
 function suNet(a, b) {
-  if (a === 'ok') { const q = jobNow().setups.find(z => z.id === b); if (q) suBanner(q); } else if (a === 'spook') spook(); else if (a === 'lift') { const p = suMan(); if (p) { p.role = ''; p.name = ''; } } else if (a === 'hush') H.hush = time + 70; else if (a === 'fuse') H.fuse = 3; else if (a === 'ram') { const c = cTruck(); if (c) { c.stop -= b; } } else if (a === 'pay') payScene(b); else if (a === 'strip') strip(st.bags, i => !!i.h);
+  if (a === 'ok') { const q = jobNow().setups.find(z => z.id === b); if (q) suBanner(q); } else if (a === 'spook') spook(); else if (a === 'lift') { const p = suMan(); if (p) { p.role = ''; p.name = ''; } } else if (a === 'hush') H.hush = time + 70; else if (a === 'fuse') H.fuse = 3; else if (a === 'ram') { const c = cTruck(); if (c) { c.stop -= b; } } else if (a === 'pay') payScene(b); else if (a === 'strip') strip(st.bags, i => !!i.h); else if (a === 'lose') loseThem(NET.from || MATE);
 }
 /* ---------- drawing the night ---------- */
 function drawStar(on) { // on its stand, until somebody takes it
@@ -190,20 +192,23 @@ function drawStar(on) { // on its stand, until somebody takes it
   g.restore(); g.strokeStyle = `rgba(190,225,240,.55)`; g.lineWidth = 1; g.strokeRect(s.x - 15, s.y - 15, 30, 30); g.strokeStyle = `rgba(255,255,255,${.35 + .3 * k})`; g.lineWidth = 1.1; const R0 = 7 + k * 3; g.beginPath(); g.moveTo(s.x + 7 - R0, s.y - 8); g.lineTo(s.x + 7 + R0, s.y - 8); g.moveTo(s.x + 7, s.y - 8 - R0); g.lineTo(s.x + 7, s.y - 8 + R0); g.stroke();
 }
 function drawNight(on) {
+  drawOps(on); drawYard();
   if (H.shut) { H.shT = Math.min(1, (H.shT || 0) + .05); for (const [k] of H.shut) { if (!solid0[k]) continue; const x = (k % MW) * T, y = (k / MW | 0) * T; if (!on(x, y, 20)) continue; g.fillStyle = '#5d666b'; g.fillRect(x, y, T, T * H.shT); g.fillStyle = 'rgba(20,24,28,.55)'; for (let i = 2; i < T * H.shT; i += 4) g.fillRect(x, y + i, T, 1.4); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, y, T, 1); } }
   if (H.hole) for (const [k] of H.hole) { const x = (k % MW) * T, y = (k / MW | 0) * T; g.fillStyle = '#6d655a'; for (let i = 0; i < 4; i++) { const a = h2(k % MW, i) * T, b = h2(i, k % MW) * 26 - 8; g.fillRect(x + a - 3, y + b, 3 + h2(i, 3) * 4, 3); } }
   if (H.drain && jobRun().vo) { const d = H.drain, p = .5 + .5 * Math.sin(blink * 4); g.fillStyle = '#0a0b0c'; g.beginPath(); g.arc(d.x, d.y, 10, 0, TAU); g.fill(); g.strokeStyle = '#6a7074'; g.lineWidth = 2.2; g.stroke(); g.strokeStyle = `rgba(159,224,138,${.4 + p * .5})`; g.lineWidth = 1.6; g.beginPath(); g.arc(d.x, d.y, 14 + p * 2, 0, TAU); g.stroke(); }
   if (jobId() === 'bank' && jobRun().drill && !jobRun().vo) { const v = H.vault, z = Math.sin(blink * 50) * .7; g.save(); g.translate(v.x + z, v.y); g.fillStyle = '#c9822b'; g.fillRect(-9, -9, 18, 18); g.fillStyle = '#23262a'; g.fillRect(-5, -5, 10, 10); g.fillStyle = (jobRun().j || 0) > (jobRun().jf || 0) ? Math.sin(blink * 14) > 0 ? '#ff3b2a' : '#4a1712' : '#6fdc7a'; g.fillRect(-2, -8, 4, 2.4); g.restore(); }
   const c = cTruck(); if (c && jobId() === 'convoy') { const b = truckBack(); if (jobRun().dr) { g.save(); g.translate(c.x, c.y); g.rotate(c.a); g.fillStyle = '#101214'; g.fillRect(-c.L / 2 - 1, -8, 6, 16); g.fillStyle = '#7fae74'; const n = Math.ceil(cashLeft() / 6); for (let i = 0; i < n; i++) g.fillRect(-c.L / 2 + .5 + i % 2 * 2.4, -7 + (i >> 1) * 2.8, 2, 2.2); g.fillStyle = '#5b6369'; g.fillRect(-c.L / 2 - 9, -12, 9, 2.4); g.fillRect(-c.L / 2 - 9, 9.6, 9, 2.4); g.restore(); } else if (jobRun().stop) { g.strokeStyle = `rgba(255,140,90,${.5 + Math.sin(blink * 4) * .35})`; g.lineWidth = 1.8; g.beginPath(); g.arc(b.x, b.y, 13, 0, TAU); g.stroke(); if (H.fuse > 0) { g.fillStyle = Math.sin(blink * 30) > 0 ? '#ff3b2a' : '#fff'; g.beginPath(); g.arc(b.x, b.y, 4, 0, TAU); g.fill(); } } }
+  { const v = lvAt(P); if (v && opNow().lasers && opNow().lasers(v.key)) for (const l of lasers) if (l.b === v.id) { const up = beamOn(l); g.fillStyle = '#23262a'; g.fillRect(l.x0 - 2, l.y - 3, 4, 6); g.fillRect(l.x1 - 2, l.y - 3, 4, 6); g.strokeStyle = up ? '#ff5a4a' : 'rgba(255,70,60,.16)'; g.lineWidth = up ? 2 : 1; g.beginPath(); g.moveTo(l.x0, l.y); g.lineTo(l.x1, l.y); g.stroke(); if (up) { g.strokeStyle = 'rgba(255,40,40,.3)'; g.lineWidth = 6; g.stroke(); } } }
   if (lasersOn()) for (const l of lasers) if (l.b === H.b.id) { const up = beamOn(l); g.fillStyle = '#23262a'; g.fillRect(l.x0 - 2, l.y - 3, 4, 6); g.fillRect(l.x1 - 2, l.y - 3, 4, 6); if (up) { g.strokeStyle = 'rgba(255,40,40,.3)'; g.lineWidth = 5; g.beginPath(); g.moveTo(l.x0, l.y); g.lineTo(l.x1, l.y); g.stroke(); g.strokeStyle = '#ff5a4a'; g.lineWidth = 1.3; g.stroke(); } else { g.strokeStyle = 'rgba(255,70,60,.16)'; g.lineWidth = 1; g.setLineDash([2, 7]); g.beginPath(); g.moveTo(l.x0, l.y); g.lineTo(l.x1, l.y); g.stroke(); g.setLineDash([]); } }
 }
 function nightHud(F) {
+  opHud(F);
   { const l = gotList(), all = gotAll(); if (all > 0 && l.length > 1) { // who's bagged how much, on the right
     const X = view.w - 22, h = 21, H0 = (l.length + 1) * h + 15; let y = Math.min(Math.max(204, (HUD.ry || 0) + 8), view.h - 272 - H0), w = 0; g.font = F(17, 700); for (const [n, v] of l) w = Math.max(w, g.measureText(n + '   ' + usd(v)).width); w = Math.max(w, g.measureText('Everyone   ' + usd(all)).width + 14) + 26; g.fillStyle = 'rgba(14,13,16,.74)'; g.beginPath(); g.roundRect(X - w, y, w + 4, H0, 6); g.fill(); y += 20;
     for (const [n, v, c] of l) { g.font = F(17, 700); g.textAlign = 'left'; g.fillStyle = c; g.fillText(n, X - w + 11, y); g.textAlign = 'right'; g.fillStyle = v ? '#e8dfc9' : '#8b8377'; g.fillText(usd(v), X - 7, y); y += h; }
     g.fillStyle = 'rgba(232,223,201,.25)'; g.fillRect(X - w + 11, y - 14, w - 18, 1); y += 4; g.font = F(18, 800); g.textAlign = 'left'; g.fillStyle = '#f3ead4'; g.fillText('Everyone', X - w + 11, y); g.textAlign = 'right'; g.fillStyle = '#9fe08a'; g.fillText(usd(all), X - 7, y); } }
-  const r = jobRun(); if (mini && mini.k === 'lift') drawLift(F); if (jobId() === 'convoy' && H.ph === 1) { const c = cTruck(), k = c && c.stop !== undefined ? c.stop : H.stop; if (k !== undefined) barHud(F, 96, Math.max(0, k) / 100, k < 35 ? '#ff5a44' : '#e8c14f', 'The money truck'); }
-  if (jobId() === 'bank' && H.ph === 3) { const j = (r.j || 0) > (r.jf || 0); barHud(F, 96, (r.dp || 0) / 100, j ? '#ff5a44' : '#9fe08a', j ? 'Jammed! Fix the drill' : 'The drill'); } if (H.trk > 0 && H.ph === 4) barHud(F, 96, H.trk / 42, '#ff5a44', 'Tracker'); if (jobId() === 'museum' && dim(H.b) && H.pw > 0) barHud(F, 96, H.pw / 110, H.pw < 15 ? '#ff5a44' : '#8fb8ff', 'Backup power');
+  const r = jobRun(); if (mini && mini.k === 'lift') drawLift(F); if (jobId() === 'convoy' && (nightNowPh() || {}).t === 'Stop that truck') { const c = cTruck(), k = c && c.stop !== undefined ? c.stop : H.stop; if (k !== undefined) barHud(F, 96, Math.max(0, k) / 100, k < 35 ? '#ff5a44' : '#e8c14f', 'The money truck'); }
+  if (jobId() === 'bank' && (nightNowPh() || {}).t === 'Drill it') { const j = (r.j || 0) > (r.jf || 0); barHud(F, 96, (r.dp || 0) / 100, j ? '#ff5a44' : '#9fe08a', j ? 'Jammed! Fix the drill' : 'The drill'); } if (H.trk > 0) barHud(F, 96, H.trk / 42, '#ff5a44', 'Tracker'); if (jobId() === 'museum' && dim(H.b) && H.pw > 0) barHud(F, 96, H.pw / 110, H.pw < 15 ? '#ff5a44' : '#8fb8ff', 'Backup power');
 }
 function drawStage(F) { // the big title, and the little ones when something's done
   const q = H.stage; if (H.fade > 0) { g.fillStyle = `rgba(5,5,8,${clamp(H.fade / 1.1, 0, 1)})`; g.fillRect(0, 0, view.w, view.h); if (H.fadeS && H.fade > .5) { g.textAlign = 'center'; g.globalAlpha = clamp((H.fade - .5) * 2, 0, 1); g.font = '400 44px "Sedgwick Ave Display",cursive'; g.fillStyle = '#f3ead4'; g.fillText(H.fadeS, view.w / 2, view.h / 2); g.globalAlpha = 1; } } else H.fadeS = ''; if (!q) return; const k = q.k, len = q.small ? 3.2 : 6.2, a = clamp(Math.min(k * 4, (len - k) * 2), 0, 1); if (a <= 0) return; g.textAlign = 'center';

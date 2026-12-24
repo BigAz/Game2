@@ -14,13 +14,21 @@ const ENDING = [
 
 // Every home you buy opens more of the city, and the places there are worth more.
 // opens = neighbourhoods it unlocks (names come from districtAt in map.js)
-const HOMES = [
-  { name: 'Crummy garage', price: 0, opens: ['The Flats'], text: 'It leaks. It’s yours.', hits: 'Trailers, corner shops, parking meters' },
-  { name: 'Trailer in the Yards', price: 3500, opens: ['Northside Yards'], text: 'Two rooms and a door that locks.', hits: 'Warehouses, the docks, the black market' },
-  { name: 'Southgate apartment', price: 18000, opens: ['Southgate'], text: 'Real walls. Loud neighbors.', hits: 'Houses, the motel, liquor stores, offices' },
-  { name: 'Lower East rowhouse', price: 60000, opens: ['The Cut', 'Lower East', 'Sundown Beach'], text: 'Across the river. Things look different over here.', hits: 'Better houses, Zippy Mart, ATMs' },
-  { name: 'Hill house', price: 165000, opens: ['Founders Hill', 'Eastbank'], text: 'A driveway, a view, and neighbors with alarms.', hits: 'The manor, the museum, the nightclub' },
-  { name: 'Inner city condo', price: 400000, opens: ['Downtown'], text: 'Top floor, right in the middle of it all.', hits: 'Jewelers, big offices, the bank' },
+const HOMES = [ // nice: how nice that part of town is, from 0 (The Flats) to 5 (Downtown)
+  { name: 'Crummy garage', price: 0, nice: 0, opens: ['The Flats'], text: 'It leaks. It’s yours.', hits: 'Trailers, corner shops, parking meters' },
+  { name: 'Trailer in the Yards', price: 3500, nice: 1, opens: ['Northside Yards'], text: 'Two rooms and a door that locks.', hits: 'Warehouses, the docks, the black market' },
+  { name: 'Southgate apartment', price: 18000, nice: 2, opens: ['Southgate'], text: 'Real walls. Loud neighbors.', hits: 'Houses, the motel, liquor stores, offices' },
+  { name: 'Lower East rowhouse', price: 60000, nice: 3, opens: ['The Cut', 'Lower East', 'Sundown Beach'], text: 'Across the river. Things look different over here.', hits: 'Better houses, Zippy Mart, ATMs' },
+  { name: 'Millbrook farmhouse', price: 130000, nice: 2, opens: ['Millbrook'], text: 'Corn, quiet, and a train that goes by every night.', hits: 'Farms, country stores, the railroad' },
+  { name: 'Hill house', price: 230000, nice: 4, opens: ['Founders Hill', 'Eastbank'], text: 'A driveway, a view, and neighbors with alarms.', hits: 'The manor, the museum, the nightclub' },
+  { name: 'Paper Row loft', price: 380000, nice: 2, opens: ['Paper Row'], text: 'An old print shop with a bed in it. It still smells like ink.', hits: 'Mills, warehouses, the print works' },
+  { name: 'Suite on the Strip', price: 600000, nice: 5, opens: ['The Strip'], text: 'The lights never go off. You’ll need curtains.', hits: 'Hotels, big stores, the casino' },
+  { name: 'Silver Canyon bungalow', price: 900000, nice: 3, opens: ['Silver Canyon'], text: 'A movie star used to live here. There’s a star on the door.', hits: 'Villas, the drive-in, the movie studio' },
+  { name: 'Harbor Point houseboat', price: 1300000, nice: 4, opens: ['Harbor Point'], text: 'It rocks a little. You get used to it.', hits: 'Waterfront villas, the docks, the yachts' },
+  { name: 'Civic Center flat', price: 1900000, nice: 4, opens: ['Civic Center'], text: 'Right across from the police. Nobody would ever look here.', hits: 'Offices, big stores, city hall' },
+  { name: 'Skyport hangar', price: 2700000, nice: 3, opens: ['Skyport'], text: 'Room for a plane, or a lot of cars.', hits: 'Cargo warehouses, hotels, the airport' },
+  { name: 'Inner city condo', price: 3800000, nice: 5, opens: ['Downtown'], text: 'Top floor, right in the middle of it all.', hits: 'Jewelers, big offices, the bank' },
+  { name: 'Lighthouse', price: 6000000, nice: 4, opens: ['The Point'], text: 'The end of the road. From up there you can see the whole city.', hits: 'There’s only one thing left to do' },
 ];
 // Every home starts a new chapter. say = what the narrator reads out
 const CHAPTERS = [
@@ -28,10 +36,18 @@ const CHAPTERS = [
   { t: 'Dirty laundry', say: 'Chapter two. Dirty laundry.' },
   { t: 'All that glitters', say: 'Chapter three. All that glitters.' },
   { t: 'Across the river', say: 'Chapter four. Across the river.' },
-  { t: 'The good life', say: 'Chapter five. The good life.' },
-  { t: 'The inner city', say: 'Chapter six. The inner city.' },
+  { t: 'The night train', say: 'Chapter five. The night train.' },
+  { t: 'The good life', say: 'Chapter six. The good life.' },
+  { t: 'Fresh ink', say: 'Chapter seven. Fresh ink.' },
+  { t: 'House money', say: 'Chapter eight. House money.' },
+  { t: 'Lights, camera', say: 'Chapter nine. Lights, camera.' },
+  { t: 'Deep water', say: 'Chapter ten. Deep water.' },
+  { t: 'Borrowed badges', say: 'Chapter eleven. Borrowed badges.' },
+  { t: 'Final boarding', say: 'Chapter twelve. Final boarding.' },
+  { t: 'The inner city', say: 'Chapter thirteen. The inner city.' },
+  { t: 'Redline', say: 'Chapter fourteen. Redline.' },
 ];
-const WORTH = [1, 2.2, 3.4, 6.5, 12, 20]; // how much richer loot gets with each home
+const WORTH = [1, 2.2, 3.4, 6, 9, 13, 18, 25, 34, 45, 60, 78, 100, 120]; // how much richer loot gets with each home
 
 // Cars. max = top speed (rolling drag takes a bit off it), acc = pickup, turn = steering, trunk = bags it holds, val = what the chop shop pays for a stolen one
 const CARS = {
@@ -54,6 +70,11 @@ const CARS = {
   armor: { name: 'Money truck', L: 56, W: 25, acc: 150, max: 270, turn: 2.1, hp: 900, trunk: 8, val: 2000, price: 0, text: 'Slow, ugly, nearly impossible to stop.' },
   swat: { name: 'SWAT van', L: 54, W: 25, acc: 215, max: 325, turn: 2.35, hp: 600, trunk: 8, val: 0, price: 0, text: 'Everybody gets out of its way.' },
   gold1: { name: 'Gold Redline', L: 46, W: 22, acc: 570, max: 610, turn: 3.5, hp: 150, trunk: 2, val: 15000, price: 0, text: 'There’s only one.' },
+  iron: { name: 'The Iron Horse', L: 52, W: 24, acc: 260, max: 330, turn: 2.6, hp: 700, trunk: 6, val: 4000, price: 0, text: 'Built out of train parts. It drives through almost anything.' },
+  limo: { name: 'The High Roller', L: 66, W: 22, acc: 300, max: 400, turn: 2.4, hp: 520, trunk: 8, val: 9000, price: 0, text: 'Long, red, and very hard to hurt.' },
+  stunt: { name: 'The stunt car', L: 46, W: 21, acc: 440, max: 470, turn: 3.4, hp: 600, trunk: 3, val: 8000, price: 0, text: 'Made to be crashed for a living.' },
+  jet: { name: 'The Runway GT', L: 50, W: 22, acc: 660, max: 690, turn: 3.3, hp: 180, trunk: 2, val: 20000, price: 0, text: 'Somebody put part of a plane in a car.' },
+  bus: { name: 'Prison bus', L: 84, W: 27, acc: 235, max: 318, turn: 2, hp: 1300, trunk: 6, val: 1500, price: 0, text: 'It hasn’t moved since before you went away.' },
   police: { name: 'Police car', L: 45, W: 20, acc: 225, max: 262, turn: 2.9, hp: 130, trunk: 2, val: 0, price: 0 },
 };
 const topSpeed = k => 1 / (1 / k.max + .15 / k.acc); // what it really reaches on the road
@@ -132,8 +153,10 @@ const BUYERS = [
   { id: 'moth', name: 'Moth', l: 'Moth (contraband)', sign: 'MOTH', area: 1, on: 'YwIyC', pays: { hot: 150, tech: 80, jewel: 65, art: 50 }, text: 'Pays the most for contraband.', shirt: '#3a3f36', hood: true, skin: '#a87050' },
   { id: 'opal', name: 'Opal', l: 'Opal (jewelry)', sign: 'OPAL', area: 2, on: 'DOPcf', pays: { jewel: 150, art: 90, tech: 60, hot: 55 }, text: 'Pays the most for jewelry and gold.', shirt: '#7a3b6c', hair: '#d8d3c6', skin: '#c99773' },
   { id: 'ray', name: 'Radio Ray', l: 'Radio Ray (electronics)', sign: 'RADIO RAY', area: 3, on: 'DOZEH', pays: { tech: 150, hot: 85, jewel: 70, art: 55 }, text: 'Pays the most for electronics.', shirt: '#c18a3a', cap: '#2f4d78', skin: '#8d5a3c' },
-  { id: 'finch', name: 'Mr. Finch', l: 'Mr. Finch (art)', sign: 'MR. FINCH', area: 4, on: 'PlaDH', pays: { art: 150, jewel: 115, tech: 65, hot: 50 }, text: 'Pays the most for art and antiques.', shirt: '#2c3440', hair: '#8c8478', skin: '#e0b48f' },
-  { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER', area: 5, on: 'PVOD', pays: { hot: 130, jewel: 125, art: 125, tech: 120 }, text: 'Good money for everything, in one stop.', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
+  { id: 'finch', name: 'Mr. Finch', l: 'Mr. Finch (art)', sign: 'MR. FINCH', area: 5, on: 'PlaDH', pays: { art: 150, jewel: 115, tech: 65, hot: 50 }, text: 'Pays the most for art and antiques.', shirt: '#2c3440', hair: '#8c8478', skin: '#e0b48f' },
+  { id: 'val', name: 'Val', l: 'Val (everything)', sign: 'VAL', area: 7, on: 'jNGDV', pays: { jewel: 140, hot: 120, art: 100, tech: 85 }, text: 'Works out of the back of a casino. Pays best for jewelry.', shirt: '#b3202c', hair: '#6d2f1c', skin: '#e0b48f' },
+  { id: 'purser', name: 'the Purser', l: 'The Purser', sign: 'THE PURSER', area: 9, on: 'YwDGl', pays: { hot: 140, tech: 130, art: 120, jewel: 95 }, text: 'If it can go on a boat, he’ll take it.', shirt: '#e8e4da', cap: '#1f2f4a', skin: '#8d5a3c' },
+  { id: 'broker', name: 'the Broker', l: 'The Broker', sign: 'THE BROKER', area: 12, on: 'PVOD', pays: { hot: 130, jewel: 125, art: 125, tech: 120 }, text: 'Good money for everything, in one stop.', shirt: '#17181c', hair: '#0f0f12', skin: '#8d5a3c' },
 ];
 // Gangs hold small spots in the rough areas, with a stash worth taking
 const GANGS = [{ name: 'Dogtooth', c: '#a8352b', l: '#ff8370', boss: 'Fang', prize: 'fang' }, { name: 'Tidewater', c: '#2a8791', l: '#62d6e2', boss: 'Riptide', prize: 'harpoon' }, { name: 'Nine Pins', c: '#7d4fa8', l: '#c39bff', boss: 'The Kingpin', prize: 'pin' }]; // one gang for each of the first three areas
@@ -169,10 +192,10 @@ const CREW = [
   { id: 'otis', name: 'Big Otis', job: 'Shooter', price: 3000, cut: 8, text: 'Loud, slow, hard to knock down.', shirt: '#3d4a38', cap: '#23261f', skin: '#6b4329' },
   { id: 'wren', name: 'Wren', job: 'Hacker', price: 4000, cut: 9, text: 'Learned it all from library computers.', shirt: '#46506e', hood: true, skin: '#e0b48f' },
   { id: 'walt', name: 'Old Walt', job: 'Safecracker', price: 5000, cut: 10, text: 'Bad knees, steady hands.', shirt: '#6b6152', hair: '#b9b4a8', skin: '#c99773' },
-  { id: 'marcy', name: 'Marcy', job: 'Driver', price: 28000, cut: 14, text: 'Has never been caught. Not once.', shirt: '#8a6a2c', hair: '#6d2f1c', skin: '#e0b48f', home: 3 },
-  { id: 'sloane', name: 'Sloane', job: 'Shooter', price: 34000, cut: 15, text: 'Doesn’t miss. Doesn’t smile.', shirt: '#232529', hair: '#0f0f12', skin: '#a87050', home: 3 },
-  { id: 'ines', name: 'Ines', job: 'Hacker', price: 48000, cut: 16, text: 'Can turn off a whole street from a phone.', shirt: '#2f6a70', hair: '#1d1714', skin: '#c99773', home: 4 },
-  { id: 'fitz', name: 'Fitz', job: 'Safecracker', price: 60000, cut: 18, text: 'Opens vaults for fun. Will do it for money.', shirt: '#54344e', hair: '#8c8478', skin: '#e0b48f', home: 4 },
+  { id: 'marcy', name: 'Marcy', job: 'Driver', price: 28000, cut: 14, text: 'Has never been caught. Not once.', shirt: '#8a6a2c', hair: '#6d2f1c', skin: '#e0b48f', home: 4 },
+  { id: 'sloane', name: 'Sloane', job: 'Shooter', price: 34000, cut: 15, text: 'Doesn’t miss. Doesn’t smile.', shirt: '#232529', hair: '#0f0f12', skin: '#a87050', home: 4 },
+  { id: 'ines', name: 'Ines', job: 'Hacker', price: 48000, cut: 16, text: 'Can turn off a whole street from a phone.', shirt: '#2f6a70', hair: '#1d1714', skin: '#c99773', home: 7 },
+  { id: 'fitz', name: 'Fitz', job: 'Safecracker', price: 60000, cut: 18, text: 'Opens vaults for fun. Will do it for money.', shirt: '#54344e', hair: '#8c8478', skin: '#e0b48f', home: 7 },
 ];
 
 // Gerald's first job
@@ -248,12 +271,26 @@ const RADIO_TEASE = { // what everybody's talking about, until you've robbed it
   jewel: ['Sterling and Sons just put the Sterling Star on display. Biggest diamond in the city. They say it’s very safe. They said it four times.'],
   convoy: ['If you’re driving on the Lower East tonight, watch out for the money truck. Nine tons, never stops, never signals. I respect that a little.'],
   museum: ['The City Museum just got a crown in. A real one. The king doesn’t need it back. He’s been dead for nine hundred years.'],
+  train: ['There’s a train that goes through Millbrook every night and never stops. The railroad says it’s carrying corn. Corn doesn’t need that many guards.'],
+  printer: ['Somebody on Paper Row is printing at three in the morning. The newspaper says it isn’t them. It smells like money down there. I mean that exactly how it sounds.'],
+  casino: ['The Lucky Nine says somebody wins there every nine minutes. They didn’t say who. It’s them. It’s always them.'],
+  movie: ['They’re shooting a heist movie over at Silverline. They asked me to play a radio host. I said, is it hard? They said, for you it might be.'],
+  yacht: ['Victor Sable’s having a party on his boat tonight. I wasn’t invited. I’m fine. I get seasick, and I hate him.'],
+  evidence: ['The police have a building full of everything they ever took from anybody. I left an umbrella on a bus once. I think they’ve got my umbrella.'],
+  airport: ['Skyport would like to remind you to get there two hours early. For what? Nobody knows. That’s just what they say now.'],
   bank: ['First Meridian says nobody can break into its new vault. That’s a funny thing to say out loud, on the radio, in this city.'],
 };
 const RADIO_NEWS = { // things he heard you did
   heist: ['Sterling and Sons got cleaned out tonight. The sons are upset. Sterling’s just impressed.', 'That jewelry store job? No masks, no prints, nothing. Gary, was it you? Gary’s not answering.'],
   convoy: ['Somebody hit the money truck tonight. With a garbage truck. I’ve been doing this for thirty years and I’ve never been this happy.', 'Police found the money truck with its doors blown off. The driver’s fine. He asked if this means he gets tomorrow off.'],
   museum: ['The crown’s gone, folks. The museum says they had lasers, guards and cameras. What they don’t have, as of tonight, is a crown.', 'The City Museum is asking whoever took the crown to please bring it back. They said please twice. I’d at least think about it.'],
+  train: ['That night train pulled in this morning with nothing on it. The railroad says it was full when it left. Gold doesn’t fall off, folks.', 'A farmer in Millbrook called in. He says a man jumped onto a moving train from a pickup truck. I said, sir, that’s the best call I’ve had all year.'],
+  printer: ['If somebody hands you a hundred dollar bill tonight and it’s still warm, don’t ask questions. And blow on it.', 'The bank says there’s a lot of fake money going around. Then they said it’s nicer than the real money. They sounded jealous.'],
+  casino: ['Somebody robbed the Lucky Nine. The house always wins, they say. Well. Not at two in the morning, when the house is tied to a chair.', 'The owner of the Lucky Nine says he’ll be open again tomorrow. He asked everybody to please bring money.'],
+  movie: ['There was a real robbery on a movie set tonight, and nobody noticed for forty minutes. They thought it was a really good second half.', 'The director at Silverline says the robbers can’t leave town. He needs them for one more scene.'],
+  yacht: ['Victor Sable’s boat is at the bottom of the harbor tonight. Everybody’s fine. The band kept playing. That’s what I heard. I like that band.', 'If you find a yacht, call Victor Sable. It’s about a hundred feet long, and it’s about a hundred feet down.'],
+  evidence: ['Somebody robbed the police. In police uniforms. So the police are looking for the police. I need to lie down.', 'The evidence building got cleaned out. So if they ever took anything from you, go home and check your porch.'],
+  airport: ['A car drove into the back of a plane at Skyport tonight. While it was moving. The airport says your flight may be late.', 'Pilots at Skyport say a man jumped out of their plane with a bag and waved. He waved, folks. Good manners.'],
   bank: ['First Meridian got robbed. First Meridian. I need a minute. I’m going to play a song and just sit here.', 'Police say the First Meridian crew went down the drain. That’s not a joke about the case. They went down an actual drain.'],
   bust: ['Somebody just made bail. Welcome back. The city missed you. The city has a very short memory.'],
   kia: ['Somebody had a rough night in the emergency room. Drink some water. Buy a vest. Not necessarily in that order.'],

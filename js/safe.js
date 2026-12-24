@@ -1,7 +1,7 @@
 // REDLINE - the safe at home. What's in it is yours even if you go down or get busted.
 // It's one safe: it moves with you, and every home you own opens the same one.
 'use strict';
-const SAFEBAGS = [4, 6, 8, 12, 16, 24]; // how many bags fit, from the garage to the condo
+const SAFEBAGS = [4, 6, 8, 10, 12, 14, 16, 16, 18, 20, 20, 22, 24, 24]; // how many bags fit, one for each home
 const riches = () => st.cash + st.stash.cash, safeCap = () => SAFEBAGS[st.hm];
 function payHome(n) { // things you pay for at home can use the cash in the safe too
   if (riches() < n) return false; const a = Math.min(st.cash, n); st.cash -= a; st.stash.cash -= n - a; return true;
