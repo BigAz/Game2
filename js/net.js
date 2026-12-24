@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. The two games find each other
 // with a 4-letter room code through the free PeerJS server, then talk directly.
 'use strict';
-const BUILD = 31; // both players need the same version of the game
+const BUILD = 32; // both players need the same version of the game
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
@@ -220,7 +220,7 @@ hurt = function (p, d, a, mine, x) { // you see your hit land right away, then t
 };
 
 /* ---------- keep the city going when the window is in the background ---------- */
-{
+{ // from the moment there's a room: whoever opened it often switches tabs to send the code, and a friend can walk in while they're gone
   let W = null, t0 = 0; const bg = () => { const t = now(); if (document.hidden && NET.live) tick(Math.min(.1, (t - t0) / 1000)); t0 = t; };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && NET.live && !W) try { W = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)']))); W.onmessage = bg; t0 = now(); } catch (e) { } else if (!document.hidden && W) { W.terminate(); W = null; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && NET.role && !W) try { W = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)']))); W.onmessage = bg; t0 = now(); } catch (e) { } else if (!document.hidden && W) { W.terminate(); W = null; } });
 }
