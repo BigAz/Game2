@@ -71,7 +71,7 @@ function ramGlass(k, c, sp) {
 }
 function ramDoor(d, c, sp) {
   const b = buildings[d.b]; if (d.kind === 'V' || b.home) return false; d.down = 1; d.open = true; d.lock = 0; d.sm = 0; d.s = 1; d.a = Math.atan2(c.vy, c.vx); d.bits = [0, 1, 2, 3].map(() => [(R() - .5) * 26, 8 + R() * 26, R() * TAU]);
-  NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('crash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
+  NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('smash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
 }
 function ramHit(c, sp, k, d) { c.vx *= k; c.vy *= k; hurtCar(c, d + sp * .012); if (c === P.car) cam.shake = Math.max(cam.shake, 7); }
 function ramIn(b) { b.trespass = 1; b_hot(b); noise(P.x, P.y, 260); if (b.safe) return; if (/^(house|villa|trailer)/.test(b.plan)) { if (heat <= 0 || copEyes()) { crime(12); if (!holding()) hooks.toast('The whole street heard that. Somebody called the police.'); } } else if (b.den) { for (const p of people) if (p.den === b.den && !p.dead) { p.mad = 1; p.madT = time + 14; } } else alarm(b); }

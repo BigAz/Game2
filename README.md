@@ -244,6 +244,15 @@ They drive along the streets, brake for corners, and send a second car around to
 
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
+## Sound
+
+- **Guns** are built from real gunshots. Every gun sounds different, and you hear the reload, the shells hitting the floor, and shots hitting walls, cars and people.
+- **Engines** change gears and get louder as you push them. There are six kinds, from a small four-cylinder to a truck and an electric car, and you hear other cars drive past.
+- **Where you are matters.** Things far away or behind a wall sound muffled, rooms echo, and your steps change on wood, tile, carpet, grass, sand and metal.
+- **The city** has rain, thunder, wind, waves by the water, crickets at night, birds, dogs and crowds.
+
+The recordings come from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
+
 ## Tweaking it
 Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 

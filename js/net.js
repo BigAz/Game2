@@ -3,10 +3,10 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 43; // everybody needs the same version of the game
+const BUILD = 44; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
-const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
+const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
 const mkLink = c => ({ c, fast: null, sure: null, held: [], m: null, info: null, pid: null, uid: '', name: '', live: false, evq: [], fxq: [], known: new Set(), offs: [], off: null, rxT: -1, rxL: 0, rxAt: now(), rtt: 0, gap: 1000 / NETHZ, jit: 60, snapN: 0, team: null }); // one connection. The host has one for every friend, a friend only has the one to the host
 const NET = {
@@ -23,7 +23,7 @@ const NET = {
   fx(x, y, d, ...a) { if (this.live) for (const L of this.links) if (L.live && L.fxq.length < 60 && (this.guest ? MATES : [L.m]).map(q => this.eye(q)).some(q => Math.abs(x - q.x) < d && Math.abs(y - q.y) < d)) L.fxq.push(a); }, // sounds and sparks, fine to lose
   obj(o) { if (this.live && !this.rx) this.ev('ob', objects.indexOf(o), +!!o.got, +!!o.cracked, o.sm || 0, +!!o.open, o.gr || 0, o.val || 0, o.tile && solid[o.tile] !== S.PROP ? 1 : 0); },
   trunk(c) { if (!c.mine) this.ev('ct', c.nid, c.trunk || []); },
-  shot(b, o, g) { if (g && g.fx === 'flame' && R() < .7) return; if (this.live && !b.ghost && (b.team === 0 || !this.guest)) this.ev('sh0', Math.round(b.x), Math.round(b.y), +Math.atan2(b.vy, b.vx).toFixed(3), +b.t.toFixed(2), b.dmg, b.team, o.car && b.team === 0 ? o.car.nid : o.nid || 0, b.team === 0 ? g.snd || g.id : '', ME.pid || 0, g ? GUNS.findIndex(q => q.id === g.id) : 0); },
+  shot(b, o, g) { if (g && g.fx === 'flame' && R() < .7) return; if (this.live && !b.ghost && (b.team === 0 || !this.guest)) this.ev('sh0', Math.round(b.x), Math.round(b.y), +Math.atan2(b.vy, b.vx).toFixed(3), +b.t.toFixed(2), b.dmg, b.team, o.car && b.team === 0 ? o.car.nid : o.nid || 0, b.team === 0 ? gunSound(g) : '', ME.pid || 0, g ? GUNS.findIndex(q => q.id === g.id) : 0); },
   car(id) { return id ? cars.find(c => c.nid === id) : null; }, who(id) { return people.find(p => p.nid === id); }, pal(pid) { return ALL.find(q => (q.pid || 0) === pid); },
 
   eye(q) { return q.wat && this.pal(q.wat - 1) || q; }, // where they're looking from: themselves, or the friend they're watching
