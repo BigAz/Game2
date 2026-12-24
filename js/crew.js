@@ -25,9 +25,9 @@ function palAI(p, dt, D) { // stand around, look at whoever is talking
 function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 34 ? payAct(p) || { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
 hooks.gerald = () => {
   if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { hooks.shop('crew'); return; }
-  talkReset(); cards(GERALD_MEET, () => { st.met = 1; gpsPick = 0; gpsT = 0; save(); hooks.changed(); setMode('play'); hooks.shop('crew'); });
+  talkReset(); cards(GERALD_MEET, () => { if (!st.met) hooks.others('met Gerald. He has work for all of you.'); st.met = 1; gpsPick = 0; gpsT = 0; save(); hooks.changed(); setMode('play'); hooks.shop('crew'); });
 };
 function crewClick(what, id) { // hire, bring along, or leave at home
-  const c = crewOf(id); if (what === 'ch') { if (st.cash < c.price || st.paid[id]) return; st.cash -= c.price; st.paid[id] = 1; snd.play('win'); if (st.crew.length < CREWMAX) st.crew.push(id); }
-  else if (what === 'cb') { if (st.crew.length < CREWMAX && !st.crew.includes(id)) st.crew.push(id); snd.play('click'); } else { st.crew = st.crew.filter(q => q !== id); snd.play('click'); }
+  const c = crewOf(id); if (what === 'ch') { if (st.cash < c.price || st.paid[id]) return; st.cash -= c.price; st.paid[id] = 1; snd.play('win'); hooks.others('hired ' + c.name + '.'); if (st.crew.length < CREWMAX) st.crew.push(id); }
+  else if (what === 'cb') { if (st.crew.length < CREWMAX && !st.crew.includes(id)) { st.crew.push(id); hooks.others('put ' + c.name + ' on the crew.'); } snd.play('click'); } else { if (st.crew.includes(id)) hooks.others('took ' + c.name + ' off the crew.'); st.crew = st.crew.filter(q => q !== id); snd.play('click'); }
 }

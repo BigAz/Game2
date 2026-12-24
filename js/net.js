@@ -3,14 +3,14 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 33; // everybody needs the same version of the game
+const BUILD = 34; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
 const mkLink = c => ({ c, fast: null, sure: null, held: [], m: null, info: null, pid: null, uid: '', name: '', live: false, evq: [], fxq: [], known: new Set(), offs: [], off: null, rxT: -1, rxL: 0, rxAt: now(), rtt: 0, gap: 1000 / NETHZ, jit: 60, snapN: 0, team: null }); // one connection. The host has one for every friend, a friend only has the one to the host
 const NET = {
-  dead: new Set(), defs: new Map(), live: false, guest: false, role: null, rx: false, noPart: false, state: '', code: '', n: 1, peer: null, links: [], lag: 0, uid: '', from: null,
+  dead: new Set(), defs: new Map(), live: false, guest: false, role: null, as: '', rx: false, noPart: false, state: '', code: '', n: 1, peer: null, links: [], lag: 0, uid: '', from: null,
   get up() { return this.links[0]; }, get rtt() { return Math.max(0, ...this.links.filter(L => L.live).map(L => L.rtt)); },
   id() { return this.n++ + (this.guest ? ME.pid * 1e6 : 0); },
   on() { return this.links.filter(L => L.live); },
@@ -29,7 +29,8 @@ const NET = {
   /* ---------- connecting ---------- */
   lib() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); },
   opts() { return Object.assign({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }], sdpSemantics: 'unified-plan' } }, window.NETCFG || {}); },
-  myName() { return this.name() || 'Player ' + ((ME.pid || 0) + 1); },
+  time() { const L = this.guest && this.links[0]; return L && L.off !== null ? now() - L.off + L.rtt / 2 : now(); }, // the host's clock, so the radio plays the same thing everywhere at once
+  myName() { return this.as || this.name() || 'Player ' + ((ME.pid || 0) + 1); },
   name() { let n = ''; try { n = localStorage.getItem('redline-name') || ''; } catch (e) { } return n.trim().slice(0, 12); },
   myId() { // the same on this browser every time, so your cash and guns are waiting for you in a friend's game
     let n = ''; try { n = localStorage.getItem('redline-id') || ''; if (!n) localStorage.setItem('redline-id', n = Math.floor(R() * 2 ** 48).toString(36)); } catch (e) { } return n || Math.floor(R() * 2 ** 48).toString(36);
@@ -73,18 +74,18 @@ const NET = {
     if (this.role === 'guest') { clearTimeout(this.timer); L.info = h; hooks.join(h); return; } if (L.info) return; L.info = h;
     L.pid = [1, 2, 3].find(n => !this.links.some(q => q.pid === n)); let u = h.uid || Math.floor(R() * 2 ** 48).toString(36); while (u === this.uid || this.links.some(q => q !== L && q.uid === u)) u += '+'; L.uid = u; { const n = h.name || 'Player ' + (L.pid + 1), used = [this.myName(), ...this.links.filter(q => q !== L).map(q => q.name)]; let k = 1; L.name = n; while (used.includes(L.name)) L.name = n + ' ' + ++k; } // two tabs in one browser still count as two people
     if (!this.live && h.sv && st.id && h.sv.id === st.id && h.sv.played > st.played + 30) hooks.newer(h, u); // you played further on their device, so carry on from there
-    const sv = TEAM.hosted(L); this.put(L, 'sure', { hi: { v: BUILD, name: this.myName(), uid: this.uid, pid: L.pid, you: L.uid, all: this.list(L), sv } }); hooks.toast(L.name + ' is connecting.');
+    const sv = TEAM.hosted(L); this.put(L, 'sure', { hi: { v: BUILD, name: this.myName(), uid: this.uid, pid: L.pid, you: L.uid, nm: L.name, all: this.list(L), sv } }); hooks.toast(L.name + ' is connecting.');
   },
   list(L) { return MATES.filter(q => q.L !== L).map(q => ({ pid: q.pid, uid: q.uid, name: q.name })); }, // who else is playing
   mate(h, L) { return { pid: h.pid, uid: h.uid, L, x: ME.x, y: ME.y, a: 0, vx: 0, vy: 0, w: 0, ad: 90, hp: MAXHP, gun: 'fists', walk: 0, swing: 0, flash: 0, car: null, dead: 0, player: 1, name: h.name || 'Player ' + (h.pid + 1), vr: 700, bagv: [], shirt: '#4d4636', stripe: PCOL[h.pid], hair: ['#1d1714', '#3b2a1c', '#6d5a3a', '#241a14'][h.pid], skin: ['#8d5a3c', '#c99773', '#a87050', '#e0b48f'][h.pid], cuff: 0, stun: 0, safe: 1 }; },
   add(h, L) { const q = this.mate(h, L); MATES = [...MATES.filter(z => z.pid !== h.pid), q].sort((a, b) => a.pid - b.pid); setAll(); return q; },
   enter() { // the friend steps into the host's city, with the character they have there
-    const L = this.up, h = L.info; this.guest = true; this.reset(); ME.pid = h.pid; ME.stripe = PCOL[h.pid]; this.uid = h.you; MATES = []; L.m = this.add({ pid: 0, uid: h.uid, name: h.name }, L); for (const q of h.all) this.add(q, L); people = []; pickups = []; bullets = []; cars = []; L.team = mkTeam(L); L.team.start(); heat = heatGoal = respond = onWay = 0; if (!blocksWalk(tileAt(ME.x + 26 * h.pid, ME.y))) ME.x += 26 * h.pid; L.live = this.live = true; this.state = 'live'; palKey = ''; this.put(L, 'sure', { go: 1 }); this.flush(); gpsPick = GPSTO().findIndex(m => m && m.pal); gpsT = 0; hooks.net(); hooks.toast('You’re in ' + MATE.name + '’s city.'); save();
+    const L = this.up, h = L.info; this.guest = true; this.reset(); ME.pid = h.pid; ME.stripe = PCOL[h.pid]; this.uid = h.you; this.as = h.nm; MATES = []; L.m = this.add({ pid: 0, uid: h.uid, name: h.name }, L); for (const q of h.all) this.add(q, L); people = []; pickups = []; bullets = []; cars = []; L.team = mkTeam(L); L.team.start(); heat = heatGoal = respond = onWay = 0; if (!blocksWalk(tileAt(ME.x + 26 * h.pid, ME.y))) ME.x += 26 * h.pid; L.live = this.live = true; this.state = 'live'; palKey = ''; this.put(L, 'sure', { go: 1 }); this.flush(); gpsPick = GPSTO().findIndex(m => m && m.pal); gpsT = 0; hooks.net(); hooks.toast('You’re in ' + MATE.name + '’s city.'); save();
   },
   welcome(L) { // host side of the same moment
     if (L.live || !L.info) return; const one = !this.live; if (one) { this.guest = false; this.reset(); ME.pid = 0; ME.stripe = PCOL[0]; } for (const q of MATES) this.evTo(q, 'pj', { pid: L.pid, uid: L.uid, name: L.name });
     const m = L.m = this.add({ pid: L.pid, uid: L.uid, name: L.name }, L), s = homeNow().spot; m.x = s.x; m.y = s.y; this.live = L.live = true; L.rxAt = now(); this.state = 'live'; if (one) { twoCases(); for (const c of cars) c.own = c.own || 0; } else newCase(m); this.bfs = ''; this.bfT = 0; this.put(L, 'sure', { city: this.city(), all: this.list(L) }); TEAM.kit = ''; for (const q of MATES) if (q !== m && kitAt(q)) this.to(m, 'kt', q.uid, kitAt(q));
-    hooks.net(); hooks.toast(m.name + ' joined your city.'); snd.play('win');
+    hooks.net(); hooks.toast(m.name + ' joined your city.'); snd.play('win'); hooks.onAirNow(m);
   },
   reset() { Object.assign(this, { acc: 0, tick: 0, defs: new Map(), bfs: '', bfT: 0, rx: false, from: null }); this.dead.clear(); mark = ME; },
   city() { // everything that is broken, open or lying around, for someone who just arrived
@@ -112,7 +113,7 @@ const NET = {
     if (ME.car && !cars.includes(ME.car)) ME.car = null; ME.pass = 0; if (titleish()) { hooks.net(); return; } applyGates(); palKey = ''; gpsPick = 0; gpsT = 0; if (!ME.dead && !isOpenAt(ME.x, ME.y)) { ME.car = null; this.home(); } if (!cars.some(c => c.mine) && !ME.dead) spawnHomeCar(); hooks.net(); save();
   },
   end(quiet) { // close everything
-    clearTimeout(this.timer); const p = this.peer, l = this.links, was = this.live; if (!this.guest) for (const m of [...MATES]) this.lose(m); oneCase(); MATES = []; setAll(); this.peer = null; this.links = []; this.live = this.guest = false; this.role = null; this.state = ''; this.code = ''; ME.pid = 0; delete ME.stripe; mark = ME; for (const c of cars) c.own = 0; for (const L of l) L.live = false; setTimeout(() => { for (const L of l) try { L.c.close(); } catch (e) { } try { p && p.destroy(); } catch (e) { } }, was ? 300 : 0); if (!quiet) hooks.net();
+    clearTimeout(this.timer); const p = this.peer, l = this.links, was = this.live; if (!this.guest) for (const m of [...MATES]) this.lose(m); oneCase(); MATES = []; setAll(); this.peer = null; this.links = []; this.live = this.guest = false; this.role = null; this.as = ''; this.state = ''; this.code = ''; ME.pid = 0; delete ME.stripe; mark = ME; for (const c of cars) c.own = 0; for (const L of l) L.live = false; setTimeout(() => { for (const L of l) try { L.c.close(); } catch (e) { } try { p && p.destroy(); } catch (e) { } }, was ? 300 : 0); if (!quiet) hooks.net();
   },
   home() { const h = homeNow().spot; ME.x = h.x; ME.y = h.y; cam.x = ME.x; cam.y = ME.y; },
   respawn() { // the city keeps going while you're down, so only you start over
@@ -150,7 +151,7 @@ const NET = {
     if (this.guest) this.onSnap(L, m); else this.onGuestCars(L, m.c || []); for (const [q, u] of l) q.car = this.car(u[9]) || null; if (m.x) this.onFx(L, m.x);
   },
   setMate(M, u, t) { // where a friend is and what they're holding
-    const f = u[6], d0 = M.dead; M.n = { t, x: u[0] / 4, y: u[1] / 4, vx: u[3], vy: u[4] }; M.na = u[2] / 100; M.vx = u[3]; M.vy = u[4]; M.gun = (GUNS[u[5]] || GUNS[0]).id; M.dead = f & 1; M.bust = f & 2 ? 1 : 0; M.pass = f & 4 ? 1 : 0; M.safe = f & 8 ? 1 : 0; M.stun = f & 16 ? 1 : 0; M.mel = u[13] || 0; if (f & 64 && !(M.swing > .3)) M.swing = 1; if (!M.dead) M.fall = 0; if (M.dead && !d0) { hooks.toast(M.name + (M.bust ? ' got busted.' : ' went down.')); if (!this.guest) leaveCase(M); } M.hp = u[7]; M.cuff = u[8] / 100; M.vr = u[11]; M.bagv = u[12];
+    const f = u[6], d0 = M.dead; M.n = { t, x: u[0] / 4, y: u[1] / 4, vx: u[3], vy: u[4] }; M.na = u[2] / 100; M.vx = u[3]; M.vy = u[4]; M.gun = (GUNS[u[5]] || GUNS[0]).id; M.dead = f & 1; M.bust = f & 2 ? 1 : 0; M.pass = f & 4 ? 1 : 0; M.safe = f & 8 ? 1 : 0; M.stun = f & 16 ? 1 : 0; M.mel = u[13] || 0; if (f & 64 && !(M.swing > .3)) M.swing = 1; if (!M.dead) M.fall = 0; if (M.dead && !d0) { hooks.feed(M.pid, M.bust ? 'got busted.' : 'went down.'); if (!this.guest) leaveCase(M); } M.hp = u[7]; M.cuff = u[8] / 100; M.vr = u[11]; M.bagv = u[12];
   },
   setCar(c, r, t, L) { const w = c.n && t > c.n.t ? clamp(angd(c.n.a, r[3] / 200) / Math.max(.02, (t - c.n.t) / 1000), -4, 4) : 0; c.n = { t, x: r[1] / 4, y: r[2] / 4, a: r[3] / 200, vx: r[4], vy: r[5], w }; const f = r[6]; c.vx = r[4]; c.vy = r[5]; c.cop = f & 1 ? 1 : 0; c.patrol = f & 2 ? 1 : 0; c.block = f & 4 ? 1 : 0; c.fire = f & 16 ? 1 : 0; c.ai = f & 32 ? f & 1 && !(f & 2) ? 'cop' : 'traffic' : null; { const was = c.mine; c.mine = f & 64 ? 1 : 0; if (c.mine && !was) tune(c); } c.crew = f & 128 ? 1 : 0; c.dent = r[7] / 100; c.hp = c.max0 * (1 - c.dent); c.steer = r[8] / 9; c.sn = (L || this.up).snapN; if (f & 8 && !c.boom) { c.boom = 1; c.t = 60; if (ME.car === c) { exitCar(true); hurtP(95, 'The car blew up.'); } } },
   newCar(id, type, col, r, o) { const c = mkCar(type, r[1] / 4, r[2] / 4, r[3] / 200, { nid: id, col, ...o }); return c; },
@@ -195,6 +196,7 @@ case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) 
     const h = !this.guest, me = f => as(L.m, f), pass = () => { if (h) for (const K of this.on()) if (K !== L) K.evq.push(['@', k, a, b, c, d, x]); };
     switch (k) {
       case '>': if (h) { const q = this.pal(a); if (q === ME) this.onAsk(L, b, c, d, x); else if (q) this.to(q, b, c, d, x); } break; // from one friend to another
+      case 'fd': case 'ms': case 'cl': case 'ca': case 'ra': case 'nw': case 'sg': hooks.heard(k, a, b, c); pass(); break; // things everybody gets to know
       case 'rl': takeRL(a); pass(); break; case 'su': suNet(a, b); if (['ok', 'hush', 'fuse', 'pay'].includes(a)) pass(); break; case 'to': hooks.toast(a); pass(); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); else if (q && h) this.to(this.pal(q.own), 'hc', a, b); break; }
       case 'sh': if (L.team) L.team.apply(a); break; case 'kt': setKit(a === 'me' ? L.uid : a, b); if (h) for (const K of this.on()) if (K !== L) K.evq.push(['@', 'kt', L.uid, b]); break;
       case 'ow': hurtP(a, b); break;

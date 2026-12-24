@@ -9,6 +9,6 @@ const retune = () => { for (const c of cars) if (c.mine && !c.boom) tune(c); };
 const canTune = () => P.car && P.car.mine && !P.pass && (hyp(P.x - world.used.x, P.y - world.used.y) < 70 || hyp(P.x - world.apex.x, P.y - world.apex.y) < 70 || (world.chop && hyp(P.x - world.chop.x, P.y - world.chop.y) < 60));
 function tuneClick(a, b) {
   st.cars = st.cars.slice(); const q = st.cars[st.car] = { ...myCar(), u: { ...(myCar().u || {}) } };
-  if (a === 'tu') { const t = TUNES.find(t => t.id === b), n = lvl(q, b); if (n >= t.cost.length || st.cash < tuneCost(q, t)) return; st.cash -= tuneCost(q, t); q.u[b] = n + 1; snd.play('win'); if (b === 'eng') louNews('engine'); } else { if (st.cash < paintCost(q)) return; st.cash -= paintCost(q); q.c = PAINTS[+b]; snd.play('up'); }
+  if (a === 'tu') { const t = TUNES.find(t => t.id === b), n = lvl(q, b); if (n >= t.cost.length || st.cash < tuneCost(q, t)) return; st.cash -= tuneCost(q, t); q.u[b] = n + 1; snd.play('win'); hooks.others('upgraded the car: ' + t.name.toLowerCase() + '.'); if (b === 'eng') louNews('engine'); } else { if (st.cash < paintCost(q)) return; st.cash -= paintCost(q); q.c = PAINTS[+b]; snd.play('up'); hooks.others('painted the car.'); }
   if (P.car && P.car.mine && a === 'tu' && b === 'arm') P.car.hp = P.car.max0; retune();
 }

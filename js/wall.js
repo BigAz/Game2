@@ -19,10 +19,10 @@ const BIT = { // a little picture for each thing you can find
   card: '<rect x="8" y="26" width="84" height="50" rx="6" fill="#c22a1e"/><rect x="8" y="36" width="84" height="10" fill="#3a0d0a"/><rect x="16" y="56" width="16" height="12" rx="2" fill="#e8c14f"/><path d="M40 62h42" stroke="#7a1a12" stroke-width="3"/>',
 };
 const bitArt = id => `<svg viewBox="0 0 100 100" aria-hidden="true">${BIT[id]}</svg>`;
-let clueT = 0; hooks.clue = (id, words) => { // what you just found slides in on the side
-  const e = $('clue'); e.innerHTML = bitArt(id) + `<div><small>${CLUES[id].th === 'who' || id === 'card' || id === 'code' ? 'You found something' : 'Good to know'}</small><b>${CLUES[id].n}</b><p>${words || clueText(id)}</p><em>${id === 'card' ? 'You keep this one on you.' : 'It’s on the wall at home.'}</em></div>`; e.classList.add('on'); clueT = 9;
+let clueT = 0; const clueQ = []; hooks.clue = (id, words, who) => { // what you just found slides in on the side. Online, everybody sees it
+  if (clueT > 0) { clueQ.push([id, words, who]); return; } const e = $('clue'); e.innerHTML = bitArt(id) + `<div><small>${who ? esc(who) + ' found something' : CLUES[id].th === 'who' || id === 'card' || id === 'code' ? 'You found something' : 'Good to know'}</small><b>${CLUES[id].n}</b><p>${words || clueText(id)}</p><em>${id === 'card' ? 'You keep this one on you.' : 'It’s on the wall at home.'}</em></div>`; e.classList.add('on'); clueT = 9;
 };
-const wallTick = dt => { if (clueT > 0 && (clueT -= dt) <= 0) $('clue').classList.remove('on'); };
+const wallTick = dt => { if (clueT > 0) { if ((clueT -= dt) <= 0) { $('clue').classList.remove('on'); clueT = -.6; } } else if (clueT < 0) { if ((clueT += dt) >= 0) { clueT = 0; if (clueQ.length) { hooks.clue(...clueQ.shift()); snd.play('paper'); } } } };
 const LAB = { 'Northside Yards': [17, 12], 'The Flats': [17, 43], Southgate: [18, 78], 'Founders Hill': [70, 11], Downtown: [59, 47], Eastbank: [91, 50], 'Lower East': [59, 79] }; let wallMap = { k: '' };
 function cityPic() { // the map on the wall. You cross things off as you rule them out
   const x0 = cleared(), k = st.seed + x0.join() + tale().out; if (wallMap.k === k) return wallMap.u; const s = .72, c = mk(MW * s | 0, CITYH * s | 0), x = c.getContext('2d'); x.fillStyle = '#e6dabb'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = .4; x.drawImage(mapC, 0, 0, MW * s, MH * s); x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = '#ecdcb2'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; x.lineCap = 'round';
@@ -43,7 +43,7 @@ HOMETAB.wall = () => {
 const louState = () => ({ '': 'He’s on the air right now. The station’s in The Flats, if you ever want to talk to him.', go: 'You let him walk. He still does the show.', scare: 'Gone. Somebody named Kevin does the show now.', work: 'He works for you now.', kill: 'He’s dead.' })[tale().end];
 function wallClick(w) {
   const t = tale(); if (w === 'play') { snd.play('hang'); snd.talk = 1; setTimeout(() => { if (!snd.say(CLUES.tape.say)) hooks.toast('“' + CLUES.tape.say + '”'); }, 350); setTimeout(() => { snd.talk = 0; }, 6000); return; }
-  const q = SUSPECT[w]; if (!q || t.solved || whoN() < 4) return; if (q.yes) { t.solved = 1; snd.play('win'); save(); hooks.changed(); cards([['It was Lou', ITSLOU]], () => { setMode('play'); hooks.tip('Lou’s radio station is in The Flats. You can go see him. You don’t have to.'); }); return; }
+  const q = SUSPECT[w]; if (!q || t.solved || whoN() < 4) return; if (q.yes) { t.solved = 1; snd.play('win'); hooks.others('figured out who the snitch is.'); NET.all('ms', 'It was Lou', ITSLOU); NET.all('ms', 'Tip', 'Lou’s radio station is in The Flats. You can go see him. You don’t have to.'); save(); hooks.changed(); cards([['It was Lou', ITSLOU]], () => { setMode('play'); hooks.tip('Lou’s radio station is in The Flats. You can go see him. You don’t have to.'); }); return; }
   snd.play('fail'); cards([[q.n, q.deny]], () => { setMode('play'); hooks.shop('home'); homeTab = 'wall'; drawShop(); });
 }
 $('clist').onclick = e => { const b = e.target.closest('button'); if (b) louPick(b.dataset.end); };

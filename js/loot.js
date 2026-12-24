@@ -29,7 +29,7 @@ const strip = (l, ok) => { for (let i = l.length; i--;) { const left = l[i].item
 function sellBags(B, k) { // k = just one type, or leave it out to sell everything
   const sum = B ? offers(B, k) : 0; if (!sum) return 0; if (hunted()) { hooks.toast('Lose the cops first'); return 0; } const ok = i => takes(B, i) > 0 && (!k || kindOf(i) === k); strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
   st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe. It’s also where the money for your next home has to be.'); }
-  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.changed(); save(); return sum;
+  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.others('sold loot for $' + sum.toLocaleString('en-US') + '.'); hooks.changed(); save(); return sum;
 }
 const padShift = b => { // slide the painted sign sideways if a building is in the way
   if (b.ox === undefined) { let m = 1e9; for (const o of [0, 10, -10, 20, -20, 30, -30, 40, -40]) { let n = 0; for (let y = -22; y <= 38; y += 10) for (let x = -92; x <= 92; x += 8) if (bAt(b.x + o + x, b.y + y)) n++; if (n < m) { m = n; b.ox = o; } } } return b.ox; };

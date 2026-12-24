@@ -44,7 +44,7 @@ function lookTick(dt) { // point at something and hold still long enough to reme
   H.on = q; if (P.gun !== 'fists') { H.prog = 0; return; } if (H.last !== q.id) { H.last = q.id; H.prog = 0; } H.prog += dt / .85;
   if (people.some(p => p.b === H.b.id && p !== q.who && !p.dead && p.sees && hyp(p.x - P.x, p.y - P.y) < 180 && Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1)) H.sus += dt * .55;
   if (H.sus >= 1) { H.sus = H.prog = 0; H.ban = time + 14; snd.play('gasp'); hooks.toast('They noticed you staring. Act normal for a bit.'); return; }
-  if (H.prog >= 1) { H.prog = 0; takeSnap(q.l); st.job = { ...st.job, f: { ...f, [q.id]: 1 } }; const n = foundN(); if (n >= needN()) setupDone('case'); else hooks.toast(q.l + ' spotted. ' + n + ' of ' + needN() + '.'); hooks.changed(); save(); }
+  if (H.prog >= 1) { H.prog = 0; takeSnap(q.l); st.job = { ...st.job, f: { ...f, [q.id]: 1 } }; const n = foundN(); if (n >= needN()) setupDone('case'); else { hooks.toast(q.l + ' spotted. ' + n + ' of ' + needN() + '.'); hooks.others('spotted this: ' + q.l + '. ' + n + ' of ' + needN() + '.'); } hooks.changed(); save(); }
 }
 /* ---------- the money ---------- */
 const hot = l => l.reduce((s, b) => s + b.items.reduce((n, i) => n + (i.h ? i.v : 0), 0), 0), crewBag = () => live() ? jobRun().cv || 0 : 0, takeHere = () => hot(sellable()) + crewBag(), takeAll = () => hot([...st.bags, ...MATES.flatMap(q => (kitAt(q) || {}).bags || []), ...st.trunk, ...st.stash.bags, ...cars.filter(c => !c.mine && c.trunk).flatMap(c => c.trunk), ...pickups.filter(k => k.k === 'bag').map(k => k.bag)]) + crewBag();
@@ -74,7 +74,7 @@ function heistTick(dt) {
   }
   nightTick(dt);
 }
-function heistDown() { if (!live() || MATE && !ALL.every(q => q.dead)) return; if (NET.guest) return; setJob({ s: 'ready', over: jobRun().id, run: null }); setTimeout(() => hooks.tip('That one went bad. Everything you set up still counts, so talk to Gerald and go again.'), 3500); }
+function heistDown() { if (!live() || MATE && !ALL.every(q => q.dead)) return; if (NET.guest) return; setJob({ s: 'ready', over: jobRun().id, run: null }); setTimeout(() => hooks.line('Tip', 'That one went bad. Everything you set up still counts, so talk to Gerald and go again.'), 3500); }
 /* ---------- your crew on the night ---------- */
 function crewTeam() { // who comes in with you
   const l = st.crew.map(crewOf).filter(c => c.job !== 'Driver').map(c => ({ name: c.name, gun: c.id === 'sloane' ? 'rifle' : 'pistol', dmg: c.id === 'sloane' ? 34 : c.job === 'Shooter' ? 24 : 12, shirt: c.shirt, hair: c.hair || '#1d1714', cap: c.cap, skin: c.skin })); if (jobNow().tino) l.push({ name: 'Tino', gun: 'rifle', dmg: 27, shirt: '#3f6a4a', hair: '#1d1714', skin: '#c99773' }); return jobNow().solo ? [] : l;
@@ -108,11 +108,11 @@ function endJob(won, stars, prize) { if (won) rep(jobRun().alarm ? 'loud' : 'qui
 const toJob = () => { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.job)); gpsT = 0; };
 function jobClick(w) {
   const [b, id] = w.split('-');
-  if (b === 'start') { const q = id || scoreNow(), J = JOBS[q], p = {}, again = didOf(q).n || 0; for (const s of J.setups) if (s.type === 'fetch' && st.gear[s.gear] || s.type === 'case' && again) p[s.id] = 1; setJob({ id: q, s: 'prep', f: {}, p, c: 0, cg: 0, way: J.ways ? 'loud' : { laundry: 'quiet', museum: 'quiet' }[q] || 'loud', run: null }); H.was = ''; useSite(); suReset(); save(); cards(again ? GO_AGAIN : J.pitch, () => { setMode('play'); toJob(); hooks.stage(J.title, 'Get ready for it'); }); return; }
-  if (b === 'drop') { for (const l of [st.bags, st.trunk, st.stash.bags]) for (const q of l) for (const i of q.items) if (i.h) delete i.h; setJob({ s: '', run: null, p: {}, f: {} }); save(); setMode('play'); return; }
+  if (b === 'start') { const q = id || scoreNow(), J = JOBS[q], p = {}, again = didOf(q).n || 0; for (const s of J.setups) if (s.type === 'fetch' && st.gear[s.gear] || s.type === 'case' && again) p[s.id] = 1; setJob({ id: q, s: 'prep', f: {}, p, c: 0, cg: 0, way: J.ways ? 'loud' : { laundry: 'quiet', museum: 'quiet' }[q] || 'loud', run: null }); H.was = ''; useSite(); suReset(); save(); hooks.others('started on the next score: ' + J.title + '.'); NET.all('sg', J.title, 'Get ready for it'); cards(again ? GO_AGAIN : J.pitch, () => { setMode('play'); toJob(); hooks.stage(J.title, 'Get ready for it'); }); return; }
+  if (b === 'drop') { for (const l of [st.bags, st.trunk, st.stash.bags]) for (const q of l) for (const i of q.items) if (i.h) delete i.h; setJob({ s: '', run: null, p: {}, f: {} }); hooks.others('called off the job.'); save(); setMode('play'); return; }
   if (b === 'gps') { const k = GPSTO().findIndex(m => m && m.su === id); if (k >= 0) { gpsPick = k; gpsT = 0; snd.play('click'); setMode('play'); } return; }
   if (b === 'night') { if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (st.bags.length) { hooks.toast('You’re already carrying ' + (st.bags.length > 1 ? 'bags' : 'a bag') + '. Put ' + (st.bags.length > 1 ? 'them' : 'it') + ' away first, you’ll need your hands.'); return; } setJob({ s: 'live', run: { id: 1 + (R() * 1e9 | 0), ph: 0, off: [0, 0, 0, 0] } }); save(); setMode('play'); return; }
-  setJob({ way: b }); snd.play('click'); drawShop();
+  setJob({ way: b }); hooks.others('picked the ' + b + ' way in.'); snd.play('click'); drawShop();
 }
 function heistGoal() { // what the corner of the screen says during a job: a title, a line, and maybe a list to tick off
   const rg = redGoal(); if (rg) return rg;

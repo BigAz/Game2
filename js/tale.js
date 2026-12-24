@@ -29,16 +29,16 @@ function ringTick(dt) {
   const p = PHONES.filter(p => { const d = hyp(p.x - ME.x, p.y - ME.y); return !p.down && d > 40 && d < 290 && isOpenAt(p.x, p.y); }).sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; if (!p) return; const c = nextCall(); if (!c) { TL.next = st.played + 60; return; }
   TL.ring = { p, c, t: 19, s: 0 }; if (!st.tips.ring) { st.tips.ring = 1; hooks.tip('A payphone is ringing. You can go pick it up, or leave it.'); }
 }
-function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.next = st.played + 90; msgs.length = 0; msgT = Math.min(msgT, .01); snd.hush(); hooks.toast(why); }
+function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.next = st.played + 90; msgs.length = 0; msgT = Math.min(msgT, .01); snd.hush(); hooks.toast(why); hooks.others('hung up.'); }
 function callTick() {
   const c = TL.call; if (!c) return; if (hyp(c.p.x - ME.x, c.p.y - ME.y) > 80 || ME.car) { hangUp('You hung up.'); return; } if (c.p.down) { hangUp('The line’s dead.'); return; } if (hunted() || ME.dead) { hangUp('You had to hang up.'); return; }
-  if (msgT > 0 || msgs.length) return; if (c.i < c.l.length) { msgs.push(['Tino', c.l[c.i++]]); return; }
+  if (msgT > 0 || msgs.length) return; if (c.i < c.l.length) { hooks.line('Tino', c.l[c.i++]); return; }
   const t = tale(), q = c.c; TL.call = null; TL.did = st.played; TL.last = q.hm === undefined ? 'r' : 's'; TL.next = st.played + (q.hm === undefined ? 200 : 230); if (q.id) t.calls[q.id] = 1; snd.play('hang'); if (q.clue) addClue(q.clue, 'Tino, on the phone'); save();
 }
 
 /* ---------- clues ---------- */
 const clueText = id => { const c = CLUES[id]; return typeof c.t === 'function' ? c.t(siteDist()) : c.t; }, hasClue = id => !!tale().clues[id], nOf = l => l.filter(hasClue).length;
-function addClue(id, from) { const t = tale(); if (t.clues[id]) return; t.clues[id] = from || 'Found'; snd.play('paper'); hooks.clue(id); hooks.changed(); save(); }
+function addClue(id, from) { const t = tale(); if (t.clues[id]) return; t.clues[id] = from || 'Found'; snd.play('paper'); hooks.clue(id); NET.all('cl', ME.pid || 0, id); hooks.changed(); save(); }
 function nextClue() { // whichever side of the wall is emptier
   const t = tale(), l = FOUND.map(q => q.find(id => !t.clues[id])).map((id, i) => id && CLUES[id].hm <= st.hm ? [id, FOUND[i].filter(q => t.clues[q]).length / FOUND[i].length] : null).filter(Boolean).sort((a, b) => a[1] - b[1]); if (l.length) return l[0][0];
   return !t.clues.card && !t.out && st.hm >= CLUES.card.hm && nOf(WHERES) >= 5 ? 'card' : null; // never had it out with him? The card turns up on its own
@@ -59,10 +59,10 @@ const cleared = () => { // the parts of town he can't be in, from what's on the 
 /* ---------- what they call you ---------- */
 function repTick(dt) {
   const t = tale(), h = hunted(), c = ME.car, v = c && !ME.pass ? hyp(c.vx, c.vy) : 0; TL.crashT -= dt; if (TL.v - v > 85 && TL.crashT < 0 && c) { TL.crashT = .8; rep('crash', .9); riderCrash(); } TL.v = v;
-  if (h) TL.max = Math.max(TL.max, level()); if (!h && TL.was && !ME.dead && TL.max >= 2) rep('slip', TL.max * 2 - 1); if (h && !TL.was) { TL.max = level(); riderCops(); } if (h && TL.max >= 3 && !TL.big) { TL.big = 1; rep('loud', 4); } if (!h) TL.big = TL.max = 0; TL.was = h ? 1 : 0;
+  if (h) TL.max = Math.max(TL.max, level()); if (h) TL.hotT = time; if (h && !TL.was) hooks.others('is wanted.', 1); if (!h && TL.was && !ME.dead) hooks.others('lost the cops.', 1); if (!h && TL.was && !ME.dead && TL.max >= 2) rep('slip', TL.max * 2 - 1); if (h && !TL.was) { TL.max = level(); riderCops(); } if (h && TL.max >= 3 && !TL.big) { TL.big = 1; rep('loud', 4); } if (!h) TL.big = TL.max = 0; TL.was = h ? 1 : 0;
   if (ME.dead && !TL.dead) rep('lives', 4); TL.dead = ME.dead ? 1 : 0; if ((TL.nickC -= dt) > 0) return; TL.nickC = 3; if (st.played < 420 || h || live()) return;
   const [k, n] = Object.entries(t.rep).sort((a, b) => b[1] - a[1])[0]; if (n < 16 || k === t.nick || t.nick && (n < t.rep[t.nick] * 1.35 + 4 || st.played - t.nickT < 600)) return;
-  t.nick = k; t.nickT = st.played; louNews('nick_' + k); hooks.tip('People have a name for you now: ' + NICKS[k].n + '.'); save(); hooks.changed();
+  t.nick = k; t.nickT = st.played; louNews('nick_' + k); hooks.line('Tip', 'People have a name for ' + (MATE ? 'all of you' : 'you') + ' now: ' + NICKS[k].n + '.'); save(); hooks.changed();
 }
 function taleKill(p) { if (P !== ME || p.kind === 'ped') return; if (P.gun === 'fists' && !P.car) rep('fists', 2); else if (!P.car) rep('loud', 1); }
 const nickName = () => tale().nick ? NICKS[tale().nick].n : '';
@@ -85,9 +85,10 @@ function riderAct() { if (live() || RIDE.n || NET.live && MATE && inUse(teamCar(
 const riding = p => p.kind === 'pal' && !p.buyer && p.name === RIDE.n;
 function riderTick(dt) {
   if (!RIDE.n) { if (!$('rider').hidden) $('rider').hidden = true; return; } if (ME.dead || live()) { RIDE.n = ''; return; } const c = ME.car; if ($('rider').hidden !== !c) $('rider').hidden = !c; if (!c) { const h = homeNow().spot; if (hyp(h.x - ME.x, h.y - ME.y) > 600 && (RIDE.away += dt) > 100) { hooks.toast(RIDE.n + ' got bored and went home.'); RIDE.n = ''; } return; } RIDE.away = 0; RIDE.crashT -= dt;
-  if (hunted() || !quietNow() || TL.hissing || (RIDE.t -= dt) > 0) return; const q = CARTALK[RIDE.n], t = tale(), i = t.talk[RIDE.n] || 0; if (i >= q.l.length) return; for (const s of q.l[i]) msgs.push([RIDE.n, s]); t.talk[RIDE.n] = i + 1; RIDE.t = 50 + R() * 25; radioT = Math.max(radioT, 6 + q.l[i].length * 5);
+  if (hunted() || !quietNow() || TL.hissing || (RIDE.t -= dt) > 0) return; const q = CARTALK[RIDE.n], t = tale(), i = t.talk[RIDE.n] || 0; if (i >= q.l.length) return; for (const s of q.l[i]) { msgs.push([RIDE.n, s]); carTalk(RIDE.n, s); } t.talk[RIDE.n] = i + 1; RIDE.t = 50 + R() * 25; radioT = Math.max(radioT, 6 + q.l[i].length * 5);
 }
-const riderSay = s => { if (quietNow()) { msgs.push([RIDE.n, s]); radioT = Math.max(radioT, 6); } };
+const carTalk = (w, s) => { for (const q of MATES) if (ME.car && q.car === ME.car) NET.to(q, 'ms', w, s); }; // whoever's in the car hears it
+const riderSay = s => { if (quietNow()) { msgs.push([RIDE.n, s]); carTalk(RIDE.n, s); radioT = Math.max(radioT, 6); } };
 function riderCrash() { if (RIDE.n && RIDE.crashT <= 0 && TL.v > 150) { RIDE.crashT = 70; riderSay(CARTALK[RIDE.n].crash); } }
 function riderCops() { if (RIDE.n && ME.car && time > RIDE.cops) { RIDE.cops = time + 90; riderSay(CARTALK[RIDE.n].cops); } }
 
@@ -110,7 +111,7 @@ function taleAct() {
   if (P !== ME) return null; const r = TL.ring; if (r && !P.car && hyp(r.p.x - P.x, r.p.y - P.y) < 30) return { k: 'tale', w: 'phone', x: r.p.x, y: r.p.y, hold: 0, label: 'Pick up the phone' }; return underAct();
 }
 function taleDo(a) {
-  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.play('pick'); return; }
+  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
   if (a.w === 'ride') { RIDE.n = a.n; RIDE.t = 9; RIDE.away = 0; $('rider').innerHTML = faceOf(a.n) + '<b>' + a.n + '</b>'; hooks.toast(a.n + ' gets in when you do.'); snd.play('door'); return; }
   underDo(a);
 }

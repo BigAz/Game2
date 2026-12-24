@@ -16,7 +16,7 @@ const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine), suMan
 /* ---------- finishing one ---------- */
 function setupDone(id) {
   const J = st.job, q = JOBS[J.id].setups.find(z => z.id === id); if (!q || (J.p || {})[id]) return; const p = { ...(J.p || {}), [id]: 1 }, l = JOBS[J.id].setups, ok = l.filter(z => z.must).every(z => p[z.id]), was = J.s; setJob({ p, s: ok ? 'ready' : 'prep' });
-  suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') msgs.push(['Gerald', JOBS[J.id].ready]); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
+  suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') hooks.line('Gerald', JOBS[J.id].ready); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
 }
 function suBanner(q) { snd.play('win'); hooks.stage(q.name, 'Done. ' + q.perk, 1); hooks.changed(); }
 
@@ -55,7 +55,7 @@ function markAI(p, dt) { // host: walks along and looks over his shoulder now an
 }
 function markTick(q, dt) { // each player: is he looking at you, and are you doing something you shouldn't?
   const p = suMan(); if (!p || P.dead || p.st === 'run' || p.st === 'run2' || p.st === 'up') { SU.ms = 0; return; } const D = hyp(p.x - P.x, p.y - P.y), f = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.15, busy = act && act.w === 'lift' && holdT > .08; SU.ms = clamp((SU.ms || 0) + (f && D < 80 && !P.car ? dt * (busy ? 9 : .55) : -dt * .3), 0, 1); p.sus = SU.ms;
-  if (SU.ms >= 1) { SU.ms = 0; snd.play('gasp'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); if (NET.guest) NET.all('su', 'spook'); else spook(); }
+  if (SU.ms >= 1) { SU.ms = 0; snd.play('gasp'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); hooks.others('got noticed. The mark took off, so give it a minute.'); if (NET.guest) NET.all('su', 'spook'); else spook(); }
 }
 function spook() { const p = suMan(); if (!p) return; p.role = ''; p.st = 'run2'; p.t = 12; p.told = 1; p.name = ''; SU.mkB = time + 25; }
 function liftDone(q) { const p = suMan(); if (p) floatText(p.x, p.y - 14, 'Got it', '#9fe08a'); if (NET.guest) NET.all('su', 'lift'); else if (p) { p.role = ''; p.name = ''; } snd.play('grab'); setupDone(q.id); }
@@ -63,7 +63,7 @@ function liftDone(q) { const p = suMan(); if (p) floatText(p.x, p.y - 14, 'Got i
 function tailTick(q, dt) {
   const c = suCar(q); SU.td = 0; if (!c) return; const D = hyp(c.x - P.x, c.y - P.y); SU.td = D; if (SU.tw > 0) { SU.tw -= dt; return; } if (!P.car || P.dead) { SU.ts = Math.max(0, SU.ts - dt * .2); return; }
   const near0 = D < 135, far0 = D > 470, v = P.car && isHot(P.car) ? 1.8 : 1; if (near0) SU.ts += dt * .42 * v; else SU.ts = Math.max(0, SU.ts - dt * .22); if (!near0 && !far0) SU.tp += dt / 38; else if (far0) SU.tp = Math.max(0, SU.tp - dt / 60);
-  const l = [[.08, 'There it is. Hang back a little.'], [.36, 'Two guards inside, never stops for anything. Remember that corner.'], [.7, 'Same way every night. They got lazy.']]; while (SU.tb < l.length && SU.tp > l[SU.tb][0]) msgs.push(['Gerald', l[SU.tb++][1]]);
+  const l = [[.08, 'There it is. Hang back a little.'], [.36, 'Two guards inside, never stops for anything. Remember that corner.'], [.7, 'Same way every night. They got lazy.']]; while (SU.tb < l.length && SU.tp > l[SU.tb][0]) hooks.line('Gerald', l[SU.tb++][1]);
   if (SU.ts >= 1) { SU.ts = 0; SU.tp = Math.max(0, SU.tp - .5); SU.tw = 6; snd.play('horn', c.x, c.y); hooks.toast('They saw you. Back off for a second.'); if (!NET.guest) c.panic = 7; } if (SU.tp >= 1) { SU.tp = 0; if (!NET.guest) c.keep = 0; setupDone(q.id); }
 }
 /* boxes to break before somebody comes to fix them */
@@ -85,7 +85,7 @@ function setupAct() {
 function setupDo(a) {
   const q = a.q; if (!suGet(q.id)) return; if (a.w === 'ride') { const c = P.car; exitCar(true); unmake(z => z === c); setupDone(q.id); }
   else if (a.w === 'crate') { if (!q.only) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
-  else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) hooks.toast(CUTT + ' seconds before they fix it. Go.'); setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
+  else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) { hooks.toast(CUTT + ' seconds before they fix it. Go.'); hooks.others('broke the first box. ' + CUTT + ' seconds to get the rest.'); } setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
   else if (a.w === 'lift') liftDone(q);
 }
 /* ---------- the map ---------- */

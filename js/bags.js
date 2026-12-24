@@ -83,7 +83,7 @@ function trunkAct() {
   if (st.bags.length || t.length || c.mine) return { k: 'trunk', c, x: c.x, y: c.y, label: st.bags.length ? 'Trunk is full. Open it' : 'Open trunk', hold: 0 };
   return null;
 }
-function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } NET.trunk(c); snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); hooks.changed(); }
+function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } NET.trunk(c); snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); if (c.mine) hooks.others('put ' + plural(n, 'bag') + ' in the trunk.'); hooks.changed(); }
 
 /* ---------- selling ---------- */
 const nearCars = () => cars.filter(c => !c.boom && (c === P.car || hyp(c.x - P.x, c.y - P.y) < 150) && trunkOf(c).length);

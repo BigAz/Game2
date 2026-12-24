@@ -12,13 +12,14 @@ Up to four people can play in the same city.
 1. One person picks **Play with friends**, then **Host a game**, and gets a 4-letter room code.
 2. Everybody else picks **Play with friends**, then **Join a game**, and types the code. There's no save file to pick. People can join or leave at any time, and the code stays the same.
 
-- Online play is one save for all of you, separate from the single player files. You share the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own, and so is your pocket cash.
+- Online play is one save for all of you, separate from the single player files. You share the safe, homes, guns, tools, Gerald, the crew and the car. What you carry on you is your own, and so are your pocket cash and gun attachments.
 - Whatever anybody puts in the safe belongs to everybody, and anybody can take it out. That's how you save up for a home together.
 - You can own several cars, but only one is out at a time.
 - Every device keeps a copy of the online save, so any of you can host next time. Your own cash, guns and bags are waiting for you when you come back.
 - Each player has their own wanted level. You only share it if you were in on the crime: next to each other, in the building being robbed, or seen in the same car. Going down clears yours.
 - Your own character, car and shooting run on your own device, so moving never waits on the internet, whether you host or join.
 - Press F at a friend's car to ride along. You can shoot from the passenger seat. Throw a bag at a friend and they catch it.
+- When somebody finds a clue, picks up a payphone, buys something or gets chased, everybody hears about it. The car radio plays the same thing for everybody at the same time.
 - Everybody has their own color on the map. The pause menu can jump you to any friend. The city keeps going while you're in menus.
 - Everybody connects straight to the host. If the host leaves, the game ends for everybody. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.
 

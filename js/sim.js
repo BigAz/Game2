@@ -27,7 +27,8 @@ let heat = 0, lastSeen = 99, lk = { x: 0, y: 0 }, time = 0, mode = 'title', act 
 const level = () => heat <= 0 ? 0 : Math.min(5, Math.ceil(heat / 20));
 const gunOf = id => GUNS.find(g => g.id === id), G0 = () => P.gun === 'fists' ? fistGun() : modGun(P.gun);
 const inB = () => buildings[bAt(P.x, P.y)];
-const hooks = { toast() { }, say() { }, radio() { }, shop() { }, cards() { }, changed() { }, dead() { }, tip() { }, trunk() { }, opened() { }, both(s) { hooks.toast(s); }, each(f) { hooks.toast(f(ME)); } }; // both = a message for everyone who's in on it. each = the same, but worded for each of them
+const hooks = { toast() { }, say() { }, radio() { }, shop() { }, cards() { }, changed() { }, dead() { }, tip() { }, trunk() { }, opened() { }, feed() { }, others() { }, line(w, s) { msgs.push([w, s]); }, both(s) { hooks.toast(s); }, each(f) { hooks.toast(f(ME)); } }; // others = tell your friends what you just did. line = somebody talking to all of you.
+// // both = a message for everyone who's in on it. each = the same, but worded for each of them
 let SLOT = -1; // which of the 3 save files is open, -1 on the title screen, or 'online' for the one you share with friends
 const SLOTKEY = i => typeof i === 'string' ? 'redline-' + i : 'redline-file' + (i + 1);
 const save = () => { if (SLOT < 0) return; try { localStorage.setItem(SLOTKEY(SLOT), JSON.stringify(st)); } catch (e) { } };
@@ -120,7 +121,7 @@ function heatTick(dt) {
     if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .35)); // the longer they chase you, the more they send
     if (lastSeen < 6 && heat < heatGoal) heat = Math.min(heatGoal, heat + dt * .8); if (lastSeen >= 6) heatGoal = heat;
   }
-  const l = level(); if (l > lastLevel && lastLevel) { hooks.changed(); snd.play('up'); hooks.both('Heat level ' + l + '. More police coming.'); if (R() < .5 && inOn(ME)) hooks.radio(nextLine(RADIO_HOT)); } lastLevel = l;
+  const l = level(); if (l > lastLevel && lastLevel) { hooks.changed(); snd.play('up'); hooks.both('Heat level ' + l + '. More police coming.'); if (R() < .5) hooks.radio(nextLine(RADIO_HOT)); } lastLevel = l;
 }
 function alarm(b, why) { if (!b || b.alarm > 0) return; if (b.deep) { deepAlarm(b); return; } if (P === ME) rep('loud', 2.5); if (b.mob) { mobAlarm(b, why); return; } b.alarm = 40; b.who = P; crime(18 + b.tier * 7, bAt(P.x, P.y) === b.id ? null : { x: (b.x + b.w / 2) * T, y: (b.flip ? b.y - 1 : b.y + b.h + 1) * T }); hooks.both(why || 'The alarm is going off. Grab what you can.'); heistAlarm(b); }
 
@@ -239,7 +240,7 @@ function carsHit(a, b) {
 }
 function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.hit(c, Math.round(d)); return; } c.hp -= d; c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
 function boom(c) {
-  c.boom = 1; c.fire = 0; c.t = 40; c.ai = null; c.cop = 0; const t = trunkOf(c); if (t.length) { hooks.toast(plural(t.length, 'bag') + ' burned up in that trunk.'); t.length = 0; } if (c.mine) { myCar().w = 1; hooks.changed(); }
+  c.boom = 1; c.fire = 0; c.t = 40; c.ai = null; c.cop = 0; const t = trunkOf(c); if (t.length) { const s = plural(t.length, 'bag') + ' burned up in that trunk.'; hooks.toast(s); if (c.mine) NET.all('to', s); t.length = 0; } if (c.mine) { myCar().w = 1; hooks.changed(); }
   if (P.car === c) { exitCar(true); hurtP(95, 'Your car blew up.'); blast(c, true); } else blast(c);
 }
 function blast(c, safe) {
