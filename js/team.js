@@ -22,13 +22,14 @@ const mkTeam = L => ({ // one for every connection: what they already know, and 
     for (const k of ['job', 'did', 'dens', 'work']) { const j = JSON.stringify(st[k]); if (j !== b[k]) { put(k, st[k]); b[k] = j; } } if (cw !== b.crew) { put('crew', st.crew); b.crew = cw; } if (cr !== b.cars) { put('cars', [st.cars, st.car]); b.cars = cr; }
     for (const [k, l] of TEAM.lists()) { for (let i = l.length - 1; i > 0; i--) if (l.findIndex(q => bagId(q) === bagId(l[i])) < i) l.splice(i, 1); const has = new Set(l.map(bagId)), add = l.filter(q => !b[k].has(q.id)), del = [...b[k]].filter(q => !has.has(q)); if (add.length || del.length) { put(k, [add, del]); b[k] = has; } }
     { const j = JSON.stringify(tale()); if (j !== b.tale) { put('tale', tale()); b.tale = j; } }
+    if (!NET.guest) { const x = [raceSt(), st.hunt || null, st.favor || 0], j = JSON.stringify(x); if (j !== b.ext) { put('ext', x); b.ext = j; } } // the host keeps the score of these
     if (any) { if (this.who && (m.hm || d === this.whoN)) m.w = this.who; L.evq.push(['@', 'sh', copyOf(m)]); } this.who = 0;
   },
   apply(m) { // the other one bought, sold, stashed or grabbed something
     const b = this.base; if (!b) return; const by = NET.guest ? m.w || 0 : L.pid;
     let n = 0; if (m.s !== undefined) { n = m.s - this.got; this.got = m.s; st.stash.cash += n; b.safe += n; } if (!NET.guest && (n || m.hm)) for (const K of TEAM.on()) if (K !== L) { K.team.who = by; K.team.whoN = n; } // the host hands it on to the others by itself: their copy is behind now, so their next sync has it
     if (NET.guest) { if (m.hm && m.hm === st.hm) st.stash.cash += HOMES[m.hm].price; if (st.stash.cash < 0) { const k = Math.min(st.cash, -st.stash.cash); st.cash -= k; st.stash.cash += k; } } // you both paid for the same home, or took the same money, in the same split second
-    if (m.met) st.met = b.met = 1;
+    if (m.met) st.met = b.met = 1; if (m.ext && NET.guest) [st.race, st.hunt, st.favor] = m.ext;
     for (const k of SETS) for (const q of m[k] || []) st[k][q] = b[k][q] = 1; if (m.crew) { st.crew = m.crew; b.crew = st.crew.join(); } if (m.cars) { [st.cars, st.car] = m.cars; b.cars = JSON.stringify(m.cars); }
     for (const [k, l] of TEAM.lists()) if (m[k]) { const [add, del] = m[k]; for (const q of del) { const i = l.findIndex(z => z.id === q); if (i >= 0) l.splice(i, 1); b[k].delete(q); } for (const q of add) if (!l.some(z => z.id === q.id)) { l.push(q); b[k].add(q.id); } }
     if (m.lay) { const old = HOMES.map((_, i) => homeLay(i)); st.lay = m.lay; b.lay = JSON.stringify(m.lay); HOMES.forEach((_, i) => { if (homeLay(i) !== old[i]) reroom(i); }); }

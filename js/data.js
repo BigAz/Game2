@@ -100,6 +100,7 @@ const CARS = {
   king: { name: 'Sovereign', L: 57, W: 23, acc: 425, max: 462, turn: 2.95, hp: 650, trunk: 8, val: 16000, price: 1500000, bp: .55, mass: 1.5, text: 'Bulletproof, quiet, and the seats warm up.' },
   eclipse: { name: 'Eclipse', L: 47, W: 22, acc: 630, max: 642, turn: 3.6, hp: 150, trunk: 2, val: 20000, price: 1900000, grip: 1.25, text: 'You see the tail lights. Then you don’t.' },
   zero: { name: 'Zero', L: 46, W: 23, acc: 710, max: 672, turn: 3.85, hp: 200, trunk: 2, val: 25000, price: 2800000, grip: 1.55, text: 'They made three. This is the one that’s for sale.' },
+  juno: { name: 'Nightjar', L: 45, W: 21, acc: 560, max: 560, turn: 3.75, hp: 190, trunk: 2, val: 14000, price: 0, grip: 1.25, text: 'Juno’s car. Ten years, no losses. One loss.' },
   police: { name: 'Police car', L: 45, W: 20, acc: 225, max: 262, turn: 2.9, hp: 130, trunk: 2, val: 0, price: 0 },
 };
 const topSpeed = k => 1 / (1 / k.max + .15 / k.acc); // what it really reaches on the road

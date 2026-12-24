@@ -1853,5 +1853,275 @@ const VOICE = {
  "You jumped out of a plane. You wouldn’t even jump in the pool when we were kids. I’m proud of you. I’m so mad I missed it.": [
   "tph-69.mp3",
   6.46
+ ],
+ "Good evening. This is Detective Vance. You don’t know me yet. I’m standing in a laundromat with no money in it. I just wanted to say hello.": [
+  "vance.mp3",
+  11.12,
+  0.12
+ ],
+ "Sterling’s son cried for an hour. I gave him my coffee. I started a folder on you tonight. It’s thin. They all start thin.": [
+  "vance.mp3",
+  10.21,
+  11.99
+ ],
+ "A garbage truck. I’ve been a detective for twenty-six years, and I laughed out loud. Then I wrote it down.": [
+  "vance.mp3",
+  8.6,
+  22.95
+ ],
+ "I walked four miles of track today, looking for your footprints. I found one. You’ve got a small hole in your left shoe.": [
+  "vance.mp3",
+  9.53,
+  32.3
+ ],
+ "I used to take my daughter to see that crown. Now we go and look at an empty glass box. She likes the box, so I’m not angry.": [
+  "vance.mp3",
+  10.87,
+  42.59
+ ],
+ "Somebody paid for lunch with one of your hundreds. It’s very good work. The sandwich was only okay.": [
+  "vance.mp3",
+  8.31,
+  54.21
+ ],
+ "I watched you on forty-one cameras last night. You walk like somebody who grew up around here. So did I.": [
+  "vance.mp3",
+  8.35,
+  63.26
+ ],
+ "I saw the movie. You’re the best actor in it. I’ve watched your scene about sixty times now.": [
+  "vance.mp3",
+  7.26,
+  72.37
+ ],
+ "I get seasick, so I watched your boat go down from the pier. I brought a chair.": [
+  "vance.mp3",
+  6.01,
+  80.38
+ ],
+ "You were in my building. You walked right past my desk, and you didn’t take anything off it. I suppose I should say thank you.": [
+  "vance.mp3",
+  9.78,
+  87.14
+ ],
+ "I was at the airport last night. I had a ticket and everything. You were four minutes early. That almost never happens to me.": [
+  "vance.mp3",
+  9.92,
+  97.67
+ ],
+ "So that was the bank. Everybody I work with has gone home. I’m still here. I think you knew I would be.": [
+  "vance.mp3",
+  7.92,
+  108.34
+ ],
+ "There’s a man walking around today who wasn’t on any list I could find. I’m not going to write that one down.": [
+  "vance.mp3",
+  8.92,
+  117.01
+ ],
+ "You walked right up to my window. Most people don’t do that.": [
+  "vance.mp3",
+  4.24,
+  126.68
+ ],
+ "Hello again. I was going to wave, but you looked busy.": [
+  "vance.mp3",
+  3.5,
+  131.68
+ ],
+ "You found me. That’s all right. I wasn’t really hiding.": [
+  "vance.mp3",
+  3.54,
+  135.92
+ ],
+ "What do I want? I want to finish one. One whole case, start to end. You’d be surprised how often somebody makes it go away.": [
+  "vance.mp3",
+  10.14,
+  140.21
+ ],
+ "I don’t hate you. I want you to know that. I just think you should be in a room with a door that locks.": [
+  "vance.mp3",
+  7.15,
+  151.11
+ ],
+ "People keep disappearing from my files. They’re not dead, and they’re not in any jail I can call. Your friend is one of them. I don’t know where he is, and I don’t like that.": [
+  "vance.mp3",
+  13.12,
+  159.0
+ ],
+ "You should get some sleep. You look tired. I look tired, too. I think it’s this city.": [
+  "vance.mp3",
+  6.04,
+  172.87
+ ],
+ "An envelope. Okay. A few pages are going to fall out of your folder tonight. I’m very clumsy.": [
+  "vance.mp3",
+  7.78,
+  179.66
+ ],
+ "Every time you do this, I sleep a little worse. So it’s going to cost a little more every time.": [
+  "vance.mp3",
+  7.58,
+  188.19
+ ],
+ "There’s something I want more than you. Shut down one of those gang hideouts, boss and all, and your folder goes in the fire. I don’t say things I don’t mean.": [
+  "vance.mp3",
+  12.51,
+  196.52
+ ],
+ "I heard about the hideout. So I had a little fire in my sink tonight. It burned for a long time. You had a thick folder.": [
+  "vance.mp3",
+  9.4,
+  209.78
+ ],
+ "If my people ever get too close to you, I’ll see what I can do. Once in a while. Don’t get used to it.": [
+  "vance.mp3",
+  8.19,
+  219.92
+ ],
+ "That’s a nice car. I wrote down the plate. Everybody on patrol has it now.": [
+  "vance.mp3",
+  6.13,
+  228.87
+ ],
+ "You took my folder. I’m not mad. I know most of it by heart. But that was the good copy.": [
+  "vance.mp3",
+  6.97,
+  235.75
+ ],
+ "That’s not yours. Step away from the car, please.": [
+  "vance.mp3",
+  3.61,
+  243.46
+ ],
+ "I have enough now. I’m sorry. I really am. Stay where you are. They’re coming to you.": [
+  "vance.mp3",
+  5.47,
+  247.82
+ ],
+ "You got away. All right. I’ll start again. I’m very good at starting again.": [
+  "vance.mp3",
+  5.56,
+  254.04
+ ],
+ "You’ll be out by the morning. You always are. I just wanted you to know I was there.": [
+  "vance.mp3",
+  5.86,
+  260.35
+ ],
+ "New face. Good. I’m Juno. You pay, you race, first one back gets it all. That’s the whole rulebook.": [
+  "juno.mp3",
+  5.23,
+  0.12
+ ],
+ "Back again. I like that.": [
+  "juno.mp3",
+  1.65,
+  6.1
+ ],
+ "You’re late. We were about to start without you.": [
+  "juno.mp3",
+  2.57,
+  8.5
+ ],
+ "Same rules. Don’t hit my car.": [
+  "juno.mp3",
+  2.15,
+  11.82
+ ],
+ "Nice night for it. The road’s wet, so somebody’s going to cry.": [
+  "juno.mp3",
+  3.66,
+  14.73
+ ],
+ "You’re walking? Come back with a car.": [
+  "juno.mp3",
+  2.15,
+  19.14
+ ],
+ "Okay. Okay! Somebody count it out.": [
+  "juno.mp3",
+  2.41,
+  22.04
+ ],
+ "You drive like you stole it. Did you steal it?": [
+  "juno.mp3",
+  2.45,
+  25.2
+ ],
+ "They’re going to be mad about that all week.": [
+  "juno.mp3",
+  2.32,
+  28.39
+ ],
+ "Second place is just the first one to lose.": [
+  "juno.mp3",
+  2.61,
+  31.47
+ ],
+ "It’s not the car. Sorry. It’s not the car.": [
+  "juno.mp3",
+  2.59,
+  34.83
+ ],
+ "Five wins. Nobody gets five. So race me. You win, you take my car. I’ve never had to say the other part.": [
+  "juno.mp3",
+  6.17,
+  38.17
+ ],
+ "Take the keys. Don’t say anything nice, I’ll cry. Just drive her like I would.": [
+  "juno.mp3",
+  4.31,
+  45.09
+ ],
+ "That’s why I’ve still got it.": [
+  "juno.mp3",
+  1.8,
+  50.15
+ ],
+ "Drive! Drive, drive, drive!": [
+  "rider.mp3",
+  1.85,
+  0.12
+ ],
+ "My driver left. My own brother. Can you believe that?": [
+  "rider.mp3",
+  2.79,
+  2.72
+ ],
+ "You’re good at this. You’ve done this before.": [
+  "rider.mp3",
+  2.05,
+  6.26
+ ],
+ "I said it was a toy gun. He didn’t think it was funny.": [
+  "rider.mp3",
+  2.65,
+  9.06
+ ],
+ "Somebody’s racing cars down by the water again. I’m supposed to tell you that’s bad. It’s bad. Who won?": [
+  "lou-48.mp3",
+  7.53,
+  0.12
+ ],
+ "The city wants to remind everybody that the speed limit is thirty. The city has clearly never met Juno.": [
+  "lou-48.mp3",
+  7.07,
+  8.4
+ ],
+ "Every police car in the city just went the same way. If you’re who I think you are, turn left. If you’re not, have a nice night.": [
+  "lou-48.mp3",
+  8.18,
+  16.22
+ ],
+ "Somebody took a folder out of a detective’s car tonight. She called me about it. She wasn’t even yelling. That’s so much worse.": [
+  "lou-48.mp3",
+  7.91,
+  25.15
+ ],
+ "They found Detective Vance tonight. I didn’t like her much. She listened to this show, though. Every single night. I’m going to play something slow.": [
+  "lou-48.mp3",
+  9.02,
+  33.81
  ]
 };

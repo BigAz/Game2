@@ -110,7 +110,7 @@ function paper(head, sub, then) { // the last front page, and how it all went
 
 /* ---------- the man on the radio ---------- */
 function louTalk() {
-  const t = tale(); if (t.end) { cards([['Late Lou', LOU_AFTER[t.end]]], () => setMode('play')); return; } const first = !t.metLou; t.metLou = 1; cards((first ? LOU_ENDS.meet : LOU_ENDS.again).map(s => ['Late Lou', s]), () => { setMode('choice', 'choice'); $('clist').innerHTML = ['go', 'scare', 'work', 'kill'].map(k => `<button data-end="${k}" class="${k === 'kill' ? 'bad' : ''}"><b>${LOU_ENDS[k].b}</b><span>${LOU_ENDS[k].t}</span></button>`).join('') + '<button data-end=""><b>Walk out</b><span>Decide some other time, or never.</span></button>'; $('cwho').innerHTML = faceOf('Late Lou'); $('clist').firstElementChild.focus({ preventScroll: true }); });
+  const t = tale(); if (t.end) { cards([['Late Lou', LOU_AFTER[t.end]]], () => setMode('play')); return; } const first = !t.metLou; t.metLou = 1; cards((first ? LOU_ENDS.meet : LOU_ENDS.again).map(s => ['Late Lou', s]), () => { setMode('choice', 'choice'); $('choice').querySelector('h2').textContent = 'What happens to Lou?'; $('clist').innerHTML = ['go', 'scare', 'work', 'kill'].map(k => `<button data-end="${k}" class="${k === 'kill' ? 'bad' : ''}"><b>${LOU_ENDS[k].b}</b><span>${LOU_ENDS[k].t}</span></button>`).join('') + '<button data-end=""><b>Walk out</b><span>Decide some other time, or never.</span></button>'; $('cwho').innerHTML = faceOf('Late Lou'); $('clist').firstElementChild.focus({ preventScroll: true }); });
 }
 function louPick(k) {
   if (!k) { setMode('play'); return; } const t = tale(); if (t.end) { setMode('play'); return; }

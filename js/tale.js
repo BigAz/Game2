@@ -68,7 +68,7 @@ function repTick(dt) {
   const [k, n] = Object.entries(t.rep).sort((a, b) => b[1] - a[1])[0]; if (n < 16 || k === t.nick || t.nick && (n < t.rep[t.nick] * 1.35 + 4 || st.played - t.nickT < 600)) return;
   t.nick = k; t.nickT = st.played; louNews('nick_' + k); hooks.line('Tip', 'People have a name for ' + (MATE ? 'all of you' : 'you') + ' now: ' + NICKS[k].n + '.'); save(); hooks.changed();
 }
-function taleKill(p) { if (P !== ME || p.kind === 'ped') return; if (P.gun === 'fists' && !P.car) rep('fists', 2); else if (!P.car) rep('loud', 1); }
+function taleKill(p) { if (p.vance) { HUNT.killed(); return; } if (P !== ME || p.kind === 'ped') return; if (P.gun === 'fists' && !P.car) rep('fists', 2); else if (!P.car) rep('loud', 1); }
 const nickName = () => tale().nick ? NICKS[tale().nick].n : '';
 for (const [k, q] of Object.entries(NICKS)) RADIO_NEWS['nick_' + k] = [q.l[0]]; Object.assign(RADIO_NEWS, TOWN_NEWS);
 const bounty = () => 500 + 250 * Math.round(Object.values(tale().rep).reduce((n, q) => n + q, 0) / 12) + st.hm * 1500 + Object.entries(st.did || {}).reduce((n, [k, d]) => n + (d.n && JOBS[k] ? Math.round(JOBS[k].pay / 5000) * 1000 : 0), 0);
@@ -103,7 +103,7 @@ function onAir(s) { // who's in the chair decides what you hear
 }
 const radioMore = () => { const t = tale(), k = t.nick; return [...(st.hm > 0 ? LOU_SLIPS.slice(0, 2 + st.hm) : LOU_SLIPS.slice(0, 1)), ...(k ? [NICKS[k].l[1]] : []), ...(t.end === 'go' ? LOU_GO : [])]; };
 function louLies(dt) { if (tale().end !== 'work' || !hunted() || ME.dead || live()) { TL.lie = 14; return; } if ((TL.lie -= dt) > 0 || radioOn > 0 || !ME.car) return; TL.lie = 45 + R() * 20; hooks.radio(nextLine(LOU_WORK)); }
-const lieK = () => (tale().end === 'work' ? 1.7 : 1) * (hasPrize('evidence') ? 1.4 : 1); // the cops give up faster when Lou keeps sending them the wrong way
+const lieK = () => (tale().end === 'work' ? 1.7 : 1) * (hasPrize('evidence') ? 1.4 : 1) * (st.hunt && st.hunt.dead ? .72 : 1); // the cops give up faster when Lou keeps sending them the wrong way
 function hissTick(dt) { // something under one building in this city blocks every radio near it
   const s = site(), D = hyp(s.x - ME.x, s.y - ME.y), k = tale().out || !redOpen() || !ME.car || live() ? 0 : clamp(1 - (D - 190) / 420, 0, 1); if (k > .05 && (TL.hiss -= dt) <= 0) { TL.hiss = .16; snd.hissAt(k); }
   if (k > .3 && !TL.hissing) { TL.hissing = 1; snd.hush(); rq.length = 0; radioOn = 0; $('radio').hidden = false; $('radio').classList.add('hiss'); $('rtext').textContent = 'kssssshhhh'; if (!st.tips.hiss) { st.tips.hiss = 1; hooks.toast('Your radio just went to static.'); } } else if (k < .2 && TL.hissing) { TL.hissing = 0; $('radio').classList.remove('hiss'); $('radio').hidden = true; radioT = 3; }

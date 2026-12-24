@@ -121,6 +121,7 @@ function towTick() { // host: he backs up down the street and floors it
   if (jobRun().br || H.pt < 5) return; if (cars.some(c => c.ram)) return; const x = H.front.x, y = H.front.y + 330; for (const c of cars) if (!c.mine && Math.abs(c.x - x) < 46 && c.y > H.front.y && c.y < y + 40 && !duo().some(q => q.car === c)) c.gone = 1; for (const q of duo()) if (!q.dead && inside(q) && Math.abs(q.x - x) < 40 && q.y > H.front.y - 80) hooks.both('Move!'); mkCar('tow', x, y, -Math.PI / 2, { ai: 'script', ram: 1, keep: 1, taken: 1, crewvan: 1, col: rideCol('tow'), f: 0 }); snd.play('horn', x, y);
 }
 function scriptCar(c, dt) { // straight ahead, through everything
+  if (c.evn) { evScript(c, dt); return; }
   const wall = H.b ? (H.b.y + H.b.h) * T : c.y; const inn = c.y < wall - 6; if (!inn) c.f = Math.min(430, (c.f || 0) + 420 * dt); if (c.y - c.L / 2 < wall + 4 && !jobRun().br) setRun({ br: 1 }); if (inn) c.f *= Math.exp(-8 * dt); c.vx = 0; c.vy = -c.f; c.y -= c.f * dt; if (!live() || inn && c.f < 25) { c.ai = null; c.ram = 0; c.vx = c.vy = 0; } for (const o of cars) if (o !== c && !o.mine && Math.abs(o.x - c.x) < 34 && Math.abs(o.y - c.y) < 50) { o.x += (o.x < c.x ? -1 : 1) * 160 * dt; }
 }
 function breach() { // both devices knock the same hole in the wall

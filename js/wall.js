@@ -47,4 +47,4 @@ function wallClick(w) {
   const q = SUSPECT[w]; if (!q || t.solved || whoN() < 4) return; if (q.yes) { t.solved = 1; snd.play('win'); hooks.others('figured out who the snitch is.'); NET.all('ms', 'It was Lou', ITSLOU); NET.all('ms', 'Tip', 'Lou’s radio station is in The Flats. You can go see him. You don’t have to.'); save(); hooks.changed(); cards([['It was Lou', ITSLOU]], () => { setMode('play'); hooks.tip('Lou’s radio station is in The Flats. You can go see him. You don’t have to.'); }); return; }
   snd.play('fail'); cards([[q.n, q.deny]], () => { setMode('play'); hooks.shop('home'); homeTab = 'wall'; drawShop(); });
 }
-$('clist').onclick = e => { const b = e.target.closest('button'); if (b) louPick(b.dataset.end); };
+$('clist').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.ask) asked(b.dataset.ask); else louPick(b.dataset.end); };

@@ -74,7 +74,7 @@ function goLive() { // host: get the building ready for the night
 }
 function endLive() { nightOver(); opReset(jobId()); if (H.b) { H.b.closed = 0; resetB(H.b); } people = people.filter(p => p.kind !== 'ally' && !p.job); for (const c of cars) if (c.ai === 'goon') c.gone = 1; }
 function heistTick(dt) {
-  workTick(dt); mobTick(dt); const J = job(), s = J ? J.s : ''; if (s !== H.was) { const w = H.was; H.was = s; H.t = H.seen = H.prog = H.sus = H.away = 0; H.ph = -1; H.on = null; if (s === 'live') { countLoot(); if (!NET.guest) goLive(); nightStart(); } else if (w === 'live') { if (!NET.guest) endLive(); else nightOver(); } if (s === 'done' && w === 'live') louNews(jobNow().news); hooks.changed(); gpsT = 0; }
+  workTick(dt); streetTick(dt); favorTick(dt); raceTick(dt); HUNT.tick(dt); mobTick(dt); const J = job(), s = J ? J.s : ''; if (s !== H.was) { const w = H.was; H.was = s; H.t = H.seen = H.prog = H.sus = H.away = 0; H.ph = -1; H.on = null; if (s === 'live') { countLoot(); if (!NET.guest) goLive(); nightStart(); } else if (w === 'live') { if (!NET.guest) endLive(); else nightOver(); } if (s === 'done' && w === 'live') louNews(jobNow().news); hooks.changed(); gpsT = 0; }
   if (H.snap && (H.snap.t += dt) > 2.4) H.snap = null; if (s !== 'live') setupsTick(dt); if (s === 'prep') { if (casing() && foundN() >= needN()) setupDone('case'); if (casing()) { openHouse(); lookTick(dt); } return; } shutHouse(); if (s !== 'live') return; if (MATE && ALL.every(q => q.dead) && !NET.guest) { heistDown(); return; } H.t += dt; clockTick(dt); const r = jobRun();
   if (H.b) {
     let eye = 0; if (!P.dead && !P.car) H.cams.forEach((c, i) => { if (!camOff(i) && camSees(c, i, P)) eye = 1; }); H.seen = clamp(H.seen + (eye ? dt / .75 : -dt * .8), 0, 1); if (H.seen >= 1 && !r.alarm) { H.seen = 0; alarm(H.b, 'A camera caught you.'); }
@@ -111,7 +111,7 @@ function allyAI(p, dt) { // your shooter: stays close, shoots whoever is shootin
 /* ---------- getting paid ---------- */
 const nearMates = () => MATES.filter(q => !q.dead && hyp(q.x - P.x, q.y - P.y) < 420), mateHot = () => nearMates().reduce((n, q) => n + hot((kitAt(q) || {}).bags || []), 0);
 function payAct(p) { if (!live()) { const v = hot(sellable()); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; } const N = nightNowPh(); if (!N || !N.pay) return null; const v = takeHere() + mateHot(); return v ? { k: 'heist', w: 'pay', x: p.x, y: p.y, hold: hunted() ? 0 : .8, label: hunted() ? 'Lose the cops first' : 'Hand over the take, ' + usd(v) } : null; }
-function endJob(won, stars, prize) { if (won) rep(jobRun().alarm ? 'loud' : 'quiet', jobRun().alarm ? 6 : 9); const id = jobId(), d = didOf(id), n = (d.n || 0) + (won || 0), cool = st.played + 900; st.did = { ...(st.did || {}), [id]: { n, cool, s: Math.max(d.s || 0, stars || 0), p: d.p || prize ? 1 : 0 } }; setJob({ cp: null, s: 'done', cool, n, f: {}, p: {}, c: 0, cg: 0, run: null }); }
+function endJob(won, stars, prize) { if (won) HUNT.did(jobId(), jobRun().alarm); if (won) rep(jobRun().alarm ? 'loud' : 'quiet', jobRun().alarm ? 6 : 9); const id = jobId(), d = didOf(id), n = (d.n || 0) + (won || 0), cool = st.played + 900; st.did = { ...(st.did || {}), [id]: { n, cool, s: Math.max(d.s || 0, stars || 0), p: d.p || prize ? 1 : 0 } }; setJob({ cp: null, s: 'done', cool, n, f: {}, p: {}, c: 0, cg: 0, run: null }); }
 /* ---------- Gerald's side of it ---------- */
 const toJob = () => { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.job)); gpsT = 0; };
 function jobClick(w) {
@@ -133,7 +133,7 @@ const jobMarks = () => { // where to go, for the map and the GPS
 };
 
 /* ---------- drawing ---------- */
-function drawHeist(on) { for (const id in SITES) if (SITES[id] && SITES[id].b) drawSite(on, SITES[id]); drawSetups(on); drawWork(on); if (live()) drawNight(on); }
+function drawHeist(on) { for (const id in SITES) if (SITES[id] && SITES[id].b) drawSite(on, SITES[id]); drawSetups(on); drawWork(on); drawStreet(on); drawRace(on); HUNT.draw(on); if (live()) drawNight(on); }
 function drawSite(on, Z) {
   if (!on(Z.cx, Z.cy, 420)) return; const J = job() && jobId() === Z.id ? st.job : null, s = J ? J.s : '', f = (J && J.f) || {}, off = J ? jobRun().off || [] : [];
   Z.cams.forEach((c, i) => { const a = camA(c, i), hot = s === 'live' && !camOff(i) && !jobRun().alarm; if (hot) { g.beginPath(); g.moveTo(c.x, c.y); for (let k = 0; k <= 10; k++) { const q = a - CAMW + k / 10 * CAMW * 2, d = ray(c.x, c.y, Math.cos(q), Math.sin(q), CAMR, isOpaque); g.lineTo(c.x + Math.cos(q) * d, c.y + Math.sin(q) * d); } g.closePath(); g.fillStyle = `rgba(255,70,50,${.16 + H.seen * .2})`; g.fill(); g.strokeStyle = 'rgba(255,90,70,.4)'; g.lineWidth = .8; g.stroke(); }
@@ -142,7 +142,7 @@ function drawSite(on, Z) {
 }
 const mark2 = (x, y) => { g.strokeStyle = 'rgba(159,224,138,.95)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 11, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x - 4, y - 12); g.lineTo(x - 1, y - 9); g.lineTo(x + 5, y - 16); g.stroke(); };
 function heistHud(F) { // rings around the mouse while you look around, and a warning when a camera is on you
-  const J = job(); if (H.snap) drawSnap(F); if (!J || J.s !== 'live') workHud(F); if (!J) { setupHud(F); drawStage(F); return; } if (J.s === 'ready' || J.s === 'done') setupHud(F); if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
+  const J = job(); if (H.snap) drawSnap(F); if (!J || J.s !== 'live') { if (RACE.on) raceHud(F); else { workHud(F); if (!HUNT.hud(F)) streetHud(F); } } if (!J) { setupHud(F); drawStage(F); return; } if (J.s === 'ready' || J.s === 'done') setupHud(F); if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
   if (J.s === 'live' && H.seen > .02 && !jobRun().alarm) { const x = (P.x - cam.x) * cam.z + view.w / 2, y = (P.y - cam.y) * cam.z + view.h / 2; g.textAlign = 'center'; g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 46, y - 74, 92, 11); g.fillStyle = '#ff4a38'; g.fillRect(x - 44, y - 72, 88 * H.seen, 7); tx2('Camera', x, y - 82, F(17), '#ff8a78'); }
   if (J.s === 'live') nightHud(F); drawStage(F);
 }
@@ -159,7 +159,7 @@ function mobAlarm(b, why) {
 let mobK = 0;
 function mobTick(dt) { // they come running in from down the street, a few at a time
   if (NET.guest || titleish()) return; if ((mobK -= dt) < 0) { mobK = .6; if (people.some(p => p.mob && p.mad && !p.dead)) for (const b of world.mobs) for (const q of duo()) if (!q.dead && hyp(q.x - (b.x + b.w / 2) * T, q.y - (b.y + b.h / 2) * T) < 190) as(q, () => { if (heat <= 0) guardSee(); }); } // they know which building you're in
-  for (const p of people) if (p.mob && !p.dead && nearD(p.x, p.y) > (p.mad ? 760 : 520)) p.gone = 1;
+  for (const p of people) if (p.mob && !p.ev && !p.dead && nearD(p.x, p.y) > (p.mad ? 760 : 520)) p.gone = 1;
   for (const b of world.mobs) {
     if (!(b.mobT > 0) || (b.mobT -= dt) > 0) continue; b.mobT = 0; const x = (b.x + b.w / 2) * T, y = (b.y + b.h / 2) * T; if (nearD(x, y) > 700) continue; const kit = [['bat', 'std'], ['std', 'std'], ['rush', 'std', 'bat']][Math.min(2, b.mobN)], q = duo().filter(q => !q.dead).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))[0]; if (!q) continue;
     let s = null; for (let k = 0; k < 160 && !s; k++) { const a = R() * TAU, r = 400 + R() * 90, u = q.x + Math.cos(a) * r, v = q.y + Math.sin(a) * r, t = idx(u / T | 0, v / T | 0); if (inMap(u / T | 0, v / T | 0) && !solid[t] && !bmap[t] && allow[t] && ground[t] !== G.WATER && nearD(u, v) > 380) s = [u, v]; }

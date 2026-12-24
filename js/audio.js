@@ -89,7 +89,8 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
 
   const FLOOR = {}; for (const [k, l] of Object.entries({ grass: 'GRASS', sand: 'SAND', wood: 'WOOD OAK', carpet: 'RED BLUE', tile: 'TILE WHITE MARBLE', metal: 'STEEL' })) for (const g of l.split(' ')) FLOOR[G[g]] = k; // the rest is concrete
   const step = (p, v) => { const k = FLOOR[ground[idx(p.x / T | 0, p.y / T | 0)]] || 'concrete', me = p === you(); hear('st_' + k, me ? { v } : { x: p.x, y: p.y, v, far: 260 }); if (indoor < .5 && mood.wet > .35 && !bAt(p.x, p.y)) hear('st_wet', me ? { v: v * mood.wet } : { x: p.x, y: p.y, v: v * .6, far: 200 }); };
-  const wn = { t: 0, sea: 0, green: 0, crowd: 0, fire: null, pan: 0 }; let vox = [], T0 = { birds: 3, dog: 9, thunder: 20, heart: 0, alarm: 0, shell: 0 }, rl = 0, walk0 = 0;
+  snd.thunder = d => { if (!A) return; const ins = indoor > .5, c = you().car; hear('thunder', { v: lerp(1.05, .3, Math.min(1, d * 1.3)), cut: ins ? lerp(620, 260, d) : d < .24 ? c ? 3200 : 0 : lerp(2600, 480, d), r: lerp(1.02, .62, d), pan: Math.random() - .5 }); }; // d: how far off it hit
+  const wn = { t: 0, sea: 0, green: 0, crowd: 0, fire: null, pan: 0 }; let vox = [], T0 = { birds: 3, dog: 9, heart: 0, alarm: 0, shell: 0 }, rl = 0, walk0 = 0;
   function around(u) { // twice a second: is there water, grass, a crowd or a fire near you?
     let sea = 0, pan = 0, gr = 0; const tx = u.x / T | 0, ty = u.y / T | 0; for (let a = 0; a < 12; a++) { const c = Math.cos(a / 12 * TAU), s = Math.sin(a / 12 * TAU); for (const r of [3, 8, 14, 22, 32]) { const x = tx + c * r | 0, y = ty + s * r | 0; if (!inMap(x, y)) continue; const q = ground[idx(x, y)]; if (q === G.WATER) { const n = (r < 9 ? .5 : 1) * (1 - r / 40); if (r > 7) sea += n; pan += c * n; } if (q === G.GRASS) gr++; } }
     wn.sea = clamp(sea / 7, 0, 1); wn.pan = clamp(pan / 5, -.6, .6); wn.green = clamp(gr / 26, 0, 1); const b = inB(); wn.crowd = 0; if (b) for (const p of people) if (!p.dead && p.kind !== 'cop' && Math.hypot(p.x - u.x, p.y - u.y) < 330 && (p.b === b.id || b.deep)) wn.crowd++;
@@ -111,7 +112,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     for (let i = 0; i < 3; i++) if (vox[i] && !l.includes(vox[i])) { vox[i] = null; for (const s of 'ab') drop('v' + i + s); } for (const q of l) if (!vox.includes(q)) { const i = [0, 1, 2].find(i => !vox[i]); if (i !== undefined) vox[i] = q; }
     for (let i = 0; i < 3; i++) { const q = vox[i]; if (!q) continue; const w = at3(q.x, q.y, 430), dx = (q.x - u.x) / (w.d || 1), dy = (q.y - u.y) / (w.d || 1), rel = (q.vx - (c ? c.vx : 0)) * dx + (q.vy - (c ? c.vy : 0)) * dy; engine('v' + i, q, dt, w.k * .34 * (1 - inn * .75) * hush, clamp(1 - rel / 1500, .8, 1.25), Math.min(w.cut, inn > .5 ? 500 : 5200), w.pan); }
     // sirens: the closest one yelps at you, the next one wails behind it
-    const sq = on && heat > 0 ? cars.filter(q => q.cop && !q.boom && !(q.patrol && unseen)).map(q => [Math.hypot(q.x - u.x, q.y - u.y), q]).filter(q => q[0] < 1500).sort((a, b) => a[0] - b[0]).slice(0, 2) : [];
+    const sq = on ? cars.filter(q => q.cop && !q.boom && (q.evs || heat > 0 && !(q.patrol && unseen))).map(q => [Math.hypot(q.x - u.x, q.y - u.y), q]).filter(q => q[0] < 1500).sort((a, b) => a[0] - b[0]).slice(0, 2) : [];
     for (let i = 0; i < 2; i++) { const q = sq[i]; if (!q) { if (LOOPS['s' + i]) keep('s' + i, LOOPS['s' + i].n, 0); continue; } const w = at3(q[1].x, q[1].y, 1500), nm = i === 0 && (LOOPS.s0 && LOOPS.s0.n === 'yelp' ? w.d < 420 : w.d < 300) ? 'yelp' : 'siren', dx = (q[1].x - u.x) / (w.d || 1), dy = (q[1].y - u.y) / (w.d || 1), rel = (q[1].vx - (c ? c.vx : 0)) * dx + (q[1].vy - (c ? c.vy : 0)) * dy; keep('s' + i, nm, (w.k * .5 + .02) * (i ? .6 : 1) * (1 - inn * .55) * hush, clamp(1 - rel / 1700, .85, 1.18) * (i ? .94 : 1), Math.min(w.cut, inn > .5 ? 900 : 9000), w.pan); }
     { const h = on && live() && H.heli, w = h ? at3(h.x, h.y, 1100) : 0; keep('heli', 'heli', h ? w.k * .9 * (1 - inn * .5) : 0, 1.05, h ? Math.max(500, w.cut * (inn > .5 ? .1 : .6)) : 4000, h ? w.pan : 0); }
     moving(on, u, inn);
@@ -125,7 +126,6 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     // the city, going on without you
     if ((T0.birds -= dt) < 0) { T0.birds = 3 + Math.random() * 8; if (outd > .5 && heat <= 0) { if (wn.sea > .25 && nite < .6 && Math.random() < .6) hear('gulls', { pan: Math.random() * 1.4 - .7, v: .5 + wn.sea * .5, cut: 6000 }); else if (mood.sun > .35 && nite < .4) hear('birds', { pan: Math.random() * 1.4 - .7, v: .35 + wn.green * .6 }); } }
     if ((T0.dog -= dt) < 0) { T0.dog = 14 + Math.random() * 26; if (outd > .5 && mood.sun < .5) { const pan = Math.random() * 1.4 - .7; if (Math.random() < .7) for (let i = 0; i < 2 + Math.random() * 3; i++) hear('dogs', { pan, v: .34, cut: 1300, at: i * (.36 + Math.random() * .16) }); else hear('horn', { pan, v: .16, cut: 1000 }); } }
-    if ((T0.thunder -= dt) < 0) { T0.thunder = 28 + Math.random() * 50; if (wet > .55 && !deep) { const nr = Math.random() < .3; hear('thunder', nr ? { v: .8, cut: inn > .5 ? 420 : c ? 2600 : 0, r: .95 + Math.random() * .1, pan: Math.random() - .5 } : { v: .3 + Math.random() * .35, cut: inn > .5 ? 280 : 500 + Math.random() * 900, r: .62 + Math.random() * .22, pan: Math.random() - .5 }); }; }
   }
   function moving(on, u, inn) { // the train, the plane and the yacht, from outside and from on board
     const q = on && live() && moverAt(), lk = on && deepAt(u) ? (lvAt(u) || {}).key || '' : '', aboard = lk === 'trn' ? 'train' : lk === 'air3' ? 'plane' : '';
@@ -158,7 +158,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     }
   }, 90);
   snd.tick = (dt, on) => {
-    if (!A) return; if (!BUF) bankIn(); const t = A.currentTime, c = on && you().car; mus.gain.setTargetAtTime(snd.scoring ? 0 : c && !snd.talk ? .3 : c ? .08 : 0, t, .09); if (BUF && A.state === 'running') { rsend.gain.setTargetAtTime(deepAt(you()) ? .5 : .3, t, .2); world_(Math.min(dt, .1), on); }
+    if (!A) return; if (!BUF) bankIn(); const t = A.currentTime, c = on && you().car; mus.gain.setTargetAtTime(snd.scoring || !onTalk() ? 0 : c && !snd.talk ? .3 : c ? .08 : 0, t, .09); if (BUF && A.state === 'running') { rsend.gain.setTargetAtTime(deepAt(you()) ? .5 : .3, t, .2); world_(Math.min(dt, .1), on); }
   };
   let clip = null; const calls = {};
   snd.shout = (k, x, y) => { if (!A || !snd.voice) return; const v = clamp(1.1 - Math.hypot(x - (WATCH || P).x, y - (WATCH || P).y) / 420, 0, 1); if (v < .05) return; const c = calls[k] || (calls[k] = new Audio('voice/cop-' + k + '.mp3')); c.volume = Math.min(1, snd.vol * v); c.currentTime = 0; const q = c.play(); if (q) q.catch(() => { }); }; // police yelling at you
@@ -166,7 +166,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   snd.dur = s => VOICE[s] ? VOICE[s][1] : 0;
   snd.say = (s, at) => { // at = how many seconds in to start
     snd.hush(); if (!snd.voice) return false;
-    if (VOICE[s]) { clip = new Audio('voice/' + VOICE[s][0]); clip.volume = Math.min(1, snd.vol * 1.25); if (at) clip.currentTime = at; const q = clip.play(); if (q) q.catch(() => { }); return true; }
+    if (VOICE[s]) { clip = new Audio('voice/' + VOICE[s][0]); clip.volume = Math.min(1, snd.vol * 1.25); const v = VOICE[s], from = v[2] || 0; if (at || from) clip.currentTime = from + (at || 0); if (from || v.length > 2) { const me = clip, end = from + v[1] + .3; me.ontimeupdate = () => { if (me.currentTime > end) me.pause(); }; } const q = clip.play(); if (q) q.catch(() => { }); return true; }
     return at ? false : snd.robot(s);
   };
   snd.robot = s => { try { if (!snd.voice || !window.speechSynthesis) return false; const u = new SpeechSynthesisUtterance(s), vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); u.voice = vs.find(v => /natural|google us/i.test(v.name)) || vs.find(v => /male|david|guy|daniel|fred|george|james/i.test(v.name) && !/female/i.test(v.name)) || vs[0] || null; u.pitch = .85; u.rate = .96; u.volume = Math.min(1, snd.vol * 1.2); speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };

@@ -24,6 +24,7 @@ Up to four people can play in the same city.
 - **The money truck can't blow up.** Shoot it or ram it as much as you want. It gets beat up and smokes, and then it stops.
 - **Who got what:** during a heist, a list on the right shows how much each of you has bagged and the total. The payday screen shows it again, along with anything you lost on the way.
 - **The cops' clock:** on a heist, nobody comes before the countdown runs out, even if somebody in the street calls them.
+- **Street events, races and the detective** are the same for everybody. You all share one folder, so if one of you pays her, her folder gets thinner for all of you.
 - When somebody finds a clue, picks up a payphone, buys something or gets chased, everybody hears about it. The car radio plays the same thing for everybody at the same time.
 - Everybody has their own color on the map. The pause menu can jump you to any friend. The city keeps going while you're in menus.
 - Everybody connects straight to the host. If the host leaves, the game ends for everybody. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.
@@ -121,6 +122,7 @@ All the words are in `js/story.js`.
 | R | Reload |
 | G | Drop a bag, or hold it to throw |
 | T | Change where the GPS points |
+| X and Z in a car | Change the radio station |
 | M or Esc | Map and pause. Click the map to set your GPS |
 | Arrows or WASD in a menu | Look around. Enter picks, E leaves |
 
@@ -156,6 +158,33 @@ Every buyer takes everything, but each one pays a different percent of what it's
 | The Broker | Downtown | 120% | 125% | 125% | 130% |
 
 Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
+
+## Things that happen in the street
+Every couple of minutes something goes on near you. A white **!** on the small map shows where. Join in or drive past, it's never a mission.
+
+- **Shootout.** Two gangs are fighting over a bag. Let them finish, or grab it and run.
+- **Police chase.** It isn't about you. Ram the runner and the cops owe you one: next time they're after you, they let you go. Ram the cops and he pays you.
+- **Money truck with a flat tire.** Three bags in the back and guards walking around it. Stay out of sight, or don't.
+- **Cheap car.** It's stolen, so the cops look for it for a few minutes. After that it's yours.
+- **Needs a driver.** Somebody just robbed a store and his ride left. Lose the cops and he splits it with you.
+- **Cash in the street.** Grab it before everybody else does.
+
+## Street races
+From chapter 2 on, Juno holds a race meet every night. The flag on your map shows where. Drive up and press E.
+
+- **Small money** or **big money**: four cars, and the first one back takes everything.
+- **Your car or theirs**: one on one. You need two cars before anybody lets you do this.
+- Win five and Juno races you for her own car, which you can't buy.
+
+The route is a loop through real streets, and it's a different one every time. Follow the arrows on the road. Online, friends parked near the line in a car are in the race too.
+
+## Detective Vance
+Other cops forget you. She doesn't. After your first big score she starts a folder on you, and every big job makes it thicker. The pause menu shows how much she has.
+
+- She turns up at places you robbed, parks outside your home, and follows you to get your plate. Once she has it, patrols know that car. Paint it or use another one.
+- At 100% every cop in the city comes for you.
+- You can **lose her**, **pay her** (it costs more every time), **take the folder** out of her car while she's looking away, or **make a deal** with her from chapter 5 on. You can also kill her, but the cops never get over it.
+- She stays home on heist nights.
 
 ## Side jobs
 From chapter 2 on, buyers have work for you. Look for the yellow marker over their heads and press E. You never have to take any of it.
@@ -251,11 +280,25 @@ You can drive through shop and house windows and doors, but it's loud and it set
 - **Where you are matters.** Things far away or behind a wall sound muffled, rooms echo, and your steps change on wood, tile, carpet, grass, sand and metal.
 - **The city** has rain, thunder, wind, waves by the water, crickets at night, birds, dogs and crowds.
 
+- **Lightning** lights up the whole city, and the thunder comes a moment later. The closer it hits, the sooner you hear it. You can turn the flashes off in the pause menu.
+
+**The car radio** has five stations. X and Z switch between them, and your friends hear the same song at the same spot.
+
+| Station | What's on |
+|---|---|
+| 88.1 Redeye | Late Lou, the news, and talk about what you did |
+| 92.3 The Block | Hip hop |
+| 96.9 Night Drive | 80s synth |
+| 101.7 Smoke | Jazz |
+| 106.5 Full Blast | Rock |
+
+To add a song, put an mp3 in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
+
 The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
 
 **Voices:** the narrator, Kevin, the cops and the whole crew are recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.
