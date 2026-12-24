@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 39; // everybody needs the same version of the game
+const BUILD = 40; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -183,7 +183,7 @@ const NET = {
       case 'gl': if (this.guest) breakGlass(a, b); else as(L ? L.m : ME, () => breakGlass(a, b)); break; case 'fe': if (solid[a] === S.FENCE) solid[a] = 0; dirty(a % MW, a / MW | 0); break;
       case 'do': doors[a].lock = b; doors[a].sm = c; break; case 'dd': { const q = doors[a]; Object.assign(q, { down: 1, open: true, lock: 0, sm: 0, s: 1, a: b, bits: c }); for (const t of q.tiles) solid[t] = S.OPEN; buildings[q.b].trespass = 1; break; }
       case 'ob': { const o = objects[a]; o.got = !!b; o.cracked = c; o.sm = d; o.open = f; o.gr = g; o.val = h; if (b) o.back = time + 240; if (o.tile) solid[o.tile] = i ? 0 : S.PROP; o.shake = time + .14; break; }
-      case 'rb': resetB(buildings[a]); break; case 'bf': { const H = new Set(a), A = new Set(b); for (const q of buildings) if (q) { q.hot = H.has(q.id) ? 1 : 0; q.alarm = A.has(q.id) ? 30 : 0; } break; }
+      case 'wt': gotTip(a); break; case 'rb': resetB(buildings[a]); break; case 'bf': { const H = new Set(a), A = new Set(b); for (const q of buildings) if (q) { q.hot = H.has(q.id) ? 1 : 0; q.alarm = A.has(q.id) ? 30 : 0; } break; }
       case 'pk': if (!pickups.some(q => q.id === a.id)) pickups.push(a); break; case 'px': pickups = pickups.filter(q => q.id !== a); break; case 'cx': { const q = this.car(a); if (q) { if (ME.car === q) { exitCar(true); ME.car = null; ME.pass = 0; } cars.splice(cars.indexOf(q), 1); } for (const K of this.links) K.known.delete(a); break; } case 'ct': { const q = this.car(a); if (q) q.trunk = b; break; }
       case 'bl': { const D = hyp(ME.x - a, ME.y - b); cam.shake = Math.max(cam.shake, 12 * clamp(1 - D / 500, 0, 1)); if (!ME.car && D < 90) hurtP(110 * (1 - D / 100), 'You stood too close to an explosion.'); break; }
       case 'za': { const p = this.who(a); if (p) zaps.push({ p, t: .35, q: this.pal(b) || ME }); break; } case 'sh': { const p = this.who(a); if (p) { floatText(p.x, p.y - 12, c, '#cfe0ff'); floats[floats.length - 1].slow = 1; snd.shout(b, p.x, p.y); } break; }

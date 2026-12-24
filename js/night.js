@@ -71,7 +71,7 @@ function crewGo() { } function crewTick(dt) { if (guest() || jobNow().solo || H.
 const siteOk = q => { const c = cTruck(); return H.b ? hyp(q.x - H.cx, q.y - H.cy) < 420 : c && hyp(q.x - c.x, q.y - c.y) < 420; };
 /* ---------- things to press on the night ---------- */
 function heistAct() {
-  const J = job(); if (!J) return null; if (J.s === 'prep' || J.s === 'ready') return setupAct(); if (J.s !== 'live' || P.car) return null; const r = jobRun(), at = (q, d) => q && hyp(P.x - q.x, P.y - q.y) < d, id = jobId();
+  const J = job(); if (!J || J.s !== 'live') return setupAct(); if (J.s !== 'live' || P.car) return null; const r = jobRun(), at = (q, d) => q && hyp(P.x - q.x, P.y - q.y) < d, id = jobId();
   if (id === 'convoy') { const b = truckBack(); if (!r.stop || !cTruck() || !at(b, 34)) return null; if (!r.dr) return H.fuse > 0 ? { k: 'heist', w: 'wait', ...b, hold: 0, label: 'Get back!' } : perk('boom') || st.gear.charges ? { k: 'heist', w: 'plant', ...b, hold: 1.1, label: 'Plant the charges' } : { k: 'heist', w: 'pry', ...b, hold: 7, label: 'Pry the doors open' }; return cashLeft() > 0 ? { k: 'cash', ...b, mash: 1, phase: 'grab', n: CASHN, done: CASHN - cashLeft(), label: 'Grab the money' } : null; }
   if (!H.b) return null; if (H.ph > 0 && !r.cut && !r.alarm && at(H.box, 27)) return { k: 'heist', w: 'cut', x: H.box.x, y: H.box.y, hold: id === 'museum' ? 1.6 : 2.2, label: jobNow().cut };
   if (id === 'laundry' && H.ph === 2 && !(H.hush > time)) { const o = objects.find(o => o.b === H.b.id && o.t === 'Q' && at(o, 26)); if (o) return { k: 'heist', w: 'wash', o, x: o.x, y: o.y, hold: .5, label: 'Start the washers' }; }

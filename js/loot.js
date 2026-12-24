@@ -18,18 +18,18 @@ const pieceFor = (o, b) => pick((PLACELOOT[b.plan] || {})[o.t] || ANYLOOT[o.t]);
 
 /* ---------- buyers ---------- */
 const buyerAt = () => world.buyers.find(b => hyp(P.x - b.x, P.y - b.y) < 70);
-const rate = (B, k) => k === 'cash' ? 100 : B.pays[k] || 50; // percent
+const rate = (B, k) => k === 'cash' ? 100 : (B.pays[k] || 50) + favUp(B.id); // percent. Do them favors and it goes up
 const takes = (B, i) => i.h ? 0 : rate(B, kindOf(i)) / 100; // things from Gerald's job only go through Gerald
 const offer = (B, b, k) => b.items.reduce((s, i) => s + (!k || kindOf(i) === k ? i.v * takes(B, i) : 0), 0), offers = (B, k) => Math.round(sellable().reduce((s, b) => s + offer(B, b, k), 0)), piecesOf = k => sellable().reduce((n, b) => n + b.items.filter(i => !i.h && (!k || kindOf(i) === k)).length, 0);
 function sellAct(B) { // opens a list of what they pay for each type
-  const sum = offers(B); if (hunted()) return { k: 'no', x: P.x, y: P.y, label: 'Lose the cops first', hold: 0 };
+  const wa = workAct(B); if (wa) return wa; const sum = offers(B); if (hunted()) return { k: 'no', x: P.x, y: P.y, label: 'Lose the cops first', hold: 0 };
   return { k: 'shop', b: { shop: 'sell:' + B.id }, x: P.x, y: P.y, label: sum ? 'Sell to ' + B.name + ', $' + sum.toLocaleString('en-US') : 'See what ' + B.name + ' pays', hold: 0 };
 }
 const strip = (l, ok) => { for (let i = l.length; i--;) { const left = l[i].items.filter(q => !ok(q)); if (left.length === l[i].items.length) continue; if (left.length) l[i] = { items: left, id: Math.floor(R() * 2 ** 48).toString(36) }; else l.splice(i, 1); } }; // take matching things out of the bags, keep the rest
 function sellBags(B, k) { // k = just one type, or leave it out to sell everything
-  const sum = B ? offers(B, k) : 0; if (!sum) return 0; if (hunted()) { hooks.toast('Lose the cops first'); return 0; } const ok = i => takes(B, i) > 0 && (!k || kindOf(i) === k); strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
+  const sum = B ? offers(B, k) : 0; if (!sum) return 0; if (hunted()) { hooks.toast('Lose the cops first'); return 0; } const ok = i => takes(B, i) > 0 && (!k || kindOf(i) === k), wj = workJ(), wn = wj && wj.t === 'order' ? piecesOf(wj.k) : 0; strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); }
   st.cash += sum; if (!st.tips.safe && st.cash >= 250) { st.tips.safe = 1; if (!st.stash.cash) hooks.tip('There’s a safe at your place. Go down and you lose half the cash you’re carrying, but never what’s in the safe. It’s also where the money for your next home has to be.'); }
-  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.others('sold loot for $' + sum.toLocaleString('en-US') + '.'); hooks.changed(); save(); return sum;
+  snd.play('cash'); hooks.toast('Sold for $' + sum.toLocaleString('en-US')); hooks.others('sold loot for $' + sum.toLocaleString('en-US') + '.'); workSold(B, k, wn); hooks.changed(); save(); return sum;
 }
 const padShift = b => { // slide the painted sign sideways if a building is in the way
   if (b.ox === undefined) { let m = 1e9; for (const o of [0, 10, -10, 20, -20, 30, -30, 40, -40]) { let n = 0; for (let y = -22; y <= 38; y += 10) for (let x = -92; x <= 92; x += 8) if (bAt(b.x + o + x, b.y + y)) n++; if (n < m) { m = n; b.ox = o; } } } return b.ox; };

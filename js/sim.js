@@ -4,7 +4,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = 
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const R = Math.random, pick = a => a[(R() * a.length) | 0], hyp = Math.hypot;
 
-const FRESH = () => ({ v: 1, map: 3, seed: 1 + (Math.random() * 1e9 | 0), lay: [], cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, mods: {}, mel: 'hands', job: {}, did: {}, dens: {}, met: 0, tale: NEWTALE(), crew: [], paid: {}, bags: [], trunk: [], stash: { cash: 0, bags: [] }, tips: {}, armor: 0, clock: 21.05, played: 0 });
+const FRESH = () => ({ v: 1, map: 3, seed: 1 + (Math.random() * 1e9 | 0), lay: [], cash: 40, hm: 0, cars: [{ t: 'junker', c: '#6b4a34' }], car: 0, guns: { fists: 1, pistol: 1 }, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, tools: {}, gear: {}, mods: {}, mel: 'hands', job: {}, did: {}, dens: {}, work: { v: 0, on: null, fav: {}, n: {}, cool: {} }, met: 0, tale: NEWTALE(), crew: [], paid: {}, bags: [], trunk: [], stash: { cash: 0, bags: [] }, tips: {}, armor: 0, clock: 21.05, played: 0 });
 let st = FRESH();
 let P = { x: 0, y: 0, a: -Math.PI / 2, ma: 0, w: 0, ad: 100, md: 100, hp: 100, stam: 1, gun: 'fists', cool: 0, reload: 0, flash: 0, walk: 0, car: null, dead: 0, hurt: 0, swing: 0, player: 1, shirt: '#3c4048', hair: '#1d1714', skin: '#8d5a3c' };
 const ME = P; let MATES = [], MATE = null, ALL = [ME]; // ME is you. MATES are the others, when you play online. MATE is the first of them: if you're not the host, it's the host. ALL is everybody
@@ -386,7 +386,7 @@ function buildingsTick(dt) {
   for (const b of buildings) {
     if (!b || b.tower) continue; const D = nearD((b.x + b.w / 2) * T, (b.y + b.h / 2) * T);
     if (!b.live && D < 760) activate(b); else if (b.live && D > 1050) { b.live = false; people = people.filter(p => p.b !== b.id); }
-    if ((b.hot || b.hit) && !(b.den && gangOut(b.den - 1))) { b.quiet = D > 700 ? (b.quiet || 0) + dt : 0; if (b.quiet > 150) resetB(b); }
+    if ((b.hot || b.hit) && !(b.den && gangOut(b.den - 1))) { b.quiet = D > 700 ? (b.quiet || 0) + dt : 0; if (b.quiet > 420) resetB(b); }
     if (b.alarm > 0) { b.alarm -= dt; }
   }
 }

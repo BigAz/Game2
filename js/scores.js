@@ -1,4 +1,4 @@
-// REDLINE - the big scores. Every chapter has one, and it pays about what the next home costs.
+// REDLINE - the big scores. Every chapter has one, and it pays for about half of the next home.
 // hm = the home you need. pay = everything in there added up. prize = something you can't buy anywhere.
 // setups: what you do before the night. must: 1 means you can't go without it, the rest make the night easier.
 //   case  look around the place          fetch  get a piece of gear: buy it, or take it from the people who have it
@@ -27,7 +27,7 @@ const JOBS = {
       { id: 'key', type: 'mark', who: 'The manager', name: 'Lift the manager’s key', text: 'He takes a walk every day with the vault key in his back pocket. Get behind him and take it.', perk: 'The vault opens right away.' }],
     pitch: [['Gerald', 'Sterling and Sons. Down here in Southgate. You know what’s in that vault? The Sterling Star. Biggest diamond this side of the river.'], ['Gerald', 'Thing is, when their alarm goes off, steel shutters drop on every window and every door. You get locked in with the cops outside.'], ['Gerald', 'So we bring our own door. Get everything ready, and we’ll go in together.']],
     ready: 'That’s everything for the Sterling job. Come see me. Bring whoever you trust.', banter: [['Driver', 'I’ll be outside with the tow truck. When you hear me honk, get away from the front window.'], ['Shooter', 'If anybody pulls a gun in there, let me worry about it.'], ['Hacker', 'I can loop their cameras for a bit. Not forever.'], ['Safecracker', 'I’ve waited years to meet that vault.'], ['Gerald', 'Grab everything you can before you touch the Star. Once you lift it, the shutters drop.']],
-    done: 'You should’ve seen their faces when that truck came through the window. That’s a rowhouse across the river, friend. That’s a whole new life.', head: 'STAR STOLEN', sub: 'Tow truck found parked inside jewelry store',
+    done: 'You should’ve seen their faces when that truck came through the window. That’s half a rowhouse across the river, friend. Now go get the other half.', head: 'STAR STOLEN', sub: 'Tow truck found parked inside jewelry store',
   },
   convoy: {
     hm: 3, place: '', title: 'The Money Truck', say: 'Nine tons of steel, and it’s never once been late.', name: 'The money truck', short: 'the money truck', pay: 95000, news: 'convoy',

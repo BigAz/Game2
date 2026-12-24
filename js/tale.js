@@ -50,6 +50,7 @@ function gotDigit(id) { // after a big score, the first time
 }
 const FOUNDIN = { house: 'a house', villa: 'a nice house', trailer: 'a trailer', shop: 'a shop', store: 'a store', mart: 'Zippy Mart', office: 'an office', warehouse: 'a warehouse', motel: 'the motel', club: 'the nightclub', liquor: 'a liquor store', mansion: 'the manor', hideout: 'a gang’s hideout', bank: 'the bank', museum: 'the museum', jewelry: 'the jewelry store', laundry: 'the laundromat', street: 'a gang’s stash' };
 function taleLoot(o, b) { // you just emptied something
+  if (P === ME) workLoot(o);
   const t = tale(); if (P !== ME) return; const k = { T: 'tv', l: 'laptop', P: 'art', j: 'gem', C: 'gem' }[o.t]; if (k) t.had[k] = (t.had[k] || 0) + 1; if (!b.street && !hunted() && !(b.alarm > 0) && !people.some(p => p.b === b.id && !p.dead && (p.mad || p.st === 'run' || p.st === 'up'))) rep('quiet', o.t === 'S' ? 1.6 : .8); if (o.t === 'R') robbed(b); if (live() || time < TL.clueT || !HIDES[o.t]) return;
   const c = nextClue(); if (!c) return; if (R() < HIDES[o.t] + TL.miss * .07) { TL.miss = 0; TL.clueT = time + 110; addClue(c, 'Found in ' + (FOUNDIN[b.plan] || 'an old safe')); } else TL.miss++;
 }

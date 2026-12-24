@@ -4,17 +4,18 @@
 'use strict';
 const SU = { t: 0, mk: 0, mkS: 0, mkB: 0, tp: 0, ts: 0, tw: 0, tb: 0, cl: 0, cg: 0, key: '', at: {} };
 const suReset = () => Object.assign(SU, { t: 0, mk: 0, mkS: 0, mkB: 0, tp: 0, ts: 0, tw: 0, tb: 0, cl: 0, cg: 0, key: '', at: {} });
-const suOn = () => { const J = st.job; return J && JOBS[J.id] && (J.s === 'prep' || J.s === 'ready') ? JOBS[J.id].setups.filter(q => !(J.p || {})[q.id]) : []; }, suGet = id => suOn().find(q => q.id === id), CUTT = 90;
-function suSpot(n, off, min = 700, max = 3000) { // a spot along a street in the open part of town, not too close to home
-  const s0 = (st.seed || 1) + (didOf(jobId()).n || 0) * 131 + Object.keys(JOBS).indexOf(jobId()) * 17, o = H.b ? { x: H.cx, y: H.cy } : homeNow().park, hm = homeNow().park; let best = null, bs = 1e9;
+const suBase = () => { const J = st.job; return J && JOBS[J.id] && (J.s === 'prep' || J.s === 'ready') ? JOBS[J.id].setups.filter(q => !(J.p || {})[q.id]) : []; }, suOn = () => [...suBase(), ...workOn()], suGet = id => suOn().find(q => q.id === id), CUTT = 90;
+function suSpot(n, off, min = 700, max = 3000, from) { // a spot along a street in the open part of town, not too close to home
+  const s0 = (st.seed || 1) + (didOf(jobId()).n || 0) * 131 + Object.keys(JOBS).indexOf(jobId()) * 17, o = from || (H.b ? { x: H.cx, y: H.cy } : homeNow().park), hm = homeNow().park; let best = null, bs = 1e9;
   for (let k = 0; k < 60; k++) { const m = mixN(s0 + n * 53, k), e = streets[m % streets.length]; if (!e || !edgeOpen(e) || e.len < 220) continue; const p = roadP(e, m & 1024 ? 1 : -1, e.len * (.3 + .4 * ((m >> 12) % 100) / 100), off), k0 = idx(p.x / T | 0, p.y / T | 0), D = hyp(p.x - o.x, p.y - o.y); if (!isOpenAt(p.x, p.y) || solid[k0] || bmap[k0] || doors.some(d => hyp(d.x - p.x, d.y - p.y) < 40)) continue; const w = (D < min ? (min - D) * 3 : D > max ? D - max : 0) + (hyp(p.x - hm.x, p.y - hm.y) < 420 ? 2000 : 0) + (blockTier[blockTile(p.x / T | 0, p.y / T | 0)] === st.hm ? 0 : 300); if (w < bs) { bs = w; best = { ...p, a: Math.atan2(p.ty, p.tx) }; if (w <= 0) break; } }
   return best || { ...hm, a: 0 };
 }
-const suAt = id => { const k = jobId() + (didOf(jobId()).n || 0) + st.hm; if (SU.key !== k) { SU.key = k; SU.at = {}; } if (SU.at[id]) return SU.at[id]; const q = JOBS[jobId()].setups.find(z => z.id === id), i = JOBS[jobId()].setups.indexOf(q); return SU.at[id] = q.type === 'cut' ? (() => { const l = []; for (let j = 0; l.length < q.n && j < 40; j++) { const s = suSpot(i * 9 + j * 5 + 40, 62, 260, 900 + j * 25); if (!l.some(z => hyp(z.x - s.x, z.y - s.y) < 170) || j > 36) l.push(s); } return l; })() : q.type === 'fetch' ? suSpot(i * 9 + 5, 70, 600, 2200) : suSpot(i * 9 + 3, q.type === 'mark' ? 60 : LANE, 500, 2200); };
-const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine), suMan = () => people.find(p => p.role === 'mark' && !p.dead);
+const suAt = id => { if (id === 'work') return WK.at; const k = jobId() + (didOf(jobId()).n || 0) + st.hm; if (SU.key !== k) { SU.key = k; SU.at = {}; } if (SU.at[id]) return SU.at[id]; const q = JOBS[jobId()].setups.find(z => z.id === id), i = JOBS[jobId()].setups.indexOf(q); return SU.at[id] = q.type === 'cut' ? (() => { const l = []; for (let j = 0; l.length < q.n && j < 40; j++) { const s = suSpot(i * 9 + j * 5 + 40, 62, 260, 900 + j * 25); if (!l.some(z => hyp(z.x - s.x, z.y - s.y) < 170) || j > 36) l.push(s); } return l; })() : q.type === 'fetch' ? suSpot(i * 9 + 5, 70, 600, 2200) : suSpot(i * 9 + 3, q.type === 'mark' ? 60 : LANE, 500, 2200); };
+const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine && (!q.col || c.col === q.col)), suMan = () => people.find(p => p.role === 'mark' && !p.dead);
 
 /* ---------- finishing one ---------- */
 function setupDone(id) {
+  if (id === 'work') { workGot(); return; }
   const J = st.job, q = JOBS[J.id].setups.find(z => z.id === id); if (!q || (J.p || {})[id]) return; const p = { ...(J.p || {}), [id]: 1 }, l = JOBS[J.id].setups, ok = l.filter(z => z.must).every(z => p[z.id]), was = J.s; setJob({ p, s: ok ? 'ready' : 'prep' });
   suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') hooks.line('Gerald', JOBS[J.id].ready); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
 }
@@ -35,7 +36,7 @@ function setupsTick(dt) {
 function rideOut(q) {
   if (suCar(q)) return; if (q.type === 'steal' && (SU.rideT || 0) > time) return; const s = suAt(q.id), park = q.car === 'swat' || q.car === 'tow'; if (nearD(s.x, s.y) < viewR() + 40 && time > 2) return; const e = onRoad(s.x, s.y); for (const c of cars) if (!c.mine && c !== P.car && hyp(c.x - s.x, c.y - s.y) < 60) c.gone = 1; SU.rideT = time + 6;
   if (park) { const p = roadP(e.e, 1, clamp(e.s, 30, e.e.len - 30), 38); mkCar(q.car, p.x, p.y, Math.atan2(p.ty, p.tx), { col: rideCol(q.car), keep: 1 }); if (q.car === 'tow') { const G = { x: p.x + 20, y: p.y + 26, g: 0, id: 's' + q.id }; people = people.filter(z => !z.su || z.su.id !== G.id); for (const [i, r] of ['bat', 'std'].entries()) suGuard(G, p.x - p.ty * 30 + i * 26 - 13, p.y + p.tx * 30, r, '#8a5a24'); } return; }
-  const c = mkCar(q.car, s.x, s.y, s.a, { col: rideCol(q.car), ai: 'traffic', sp: q.car === 'armor' ? 118 : q.car === 'garbage' ? 66 : 88, keep: 1 }); takeLane(c);
+  const c = mkCar(q.car, s.x, s.y, s.a, { col: q.col || rideCol(q.car), ai: 'traffic', sp: q.side ? 105 : q.car === 'armor' ? 118 : q.car === 'garbage' ? 66 : 88, keep: 1 }); takeLane(c);
 }
 const rideCol = t => ({ washvan: '#dfe7ea', tow: '#c9822b', garbage: '#4f7a4a', armor: '#6c747a', swat: '#1f252b', gold1: '#d9a93a' }[t] || '#3a3a40');
 function suGuard(G, x, y, role, shirt) { const k = ROLES[role], q = { x, y }; pushOut(q, 8, blocksWalk); return mkP('gang', q.x, q.y, { su: G, hx: q.x, hy: q.y, role, gun: k.gun, hp: k.hp - 10 + G.g * 12, shirt: shirt || pick(['#33302e', '#3a3a40', '#4a4138']), cap: GANGS[G.g].c, a: Math.atan2(G.y - y, G.x - x) }); }
@@ -47,7 +48,7 @@ function crateGuards(q) {
 /* somebody with something in his pocket */
 function markOut(q) {
   const s = suAt(q.id); let p = suMan(); if (p) return; if (SU.mkB > time || nearD(s.x, s.y) > 900) return; if (nearD(s.x, s.y) < viewR() * .9 && SU.mkS) return; SU.mkS = 1;
-  mkP('ped', s.x, s.y, { role: 'mark', name: q.who, shirt: jobId() === 'museum' ? '#2b3550' : '#5b3a63', cap: jobId() === 'museum' ? '#1b2236' : undefined, hood: false, umb: false, hair: '#8c8478', a: s.a, look: 0, nx: 4 });
+  mkP('ped', s.x, s.y, { role: 'mark', name: q.who, shirt: q.shirt || jobId() === 'museum' ? '#2b3550' : '#5b3a63', cap: !q.side && jobId() === 'museum' ? '#1b2236' : undefined, hood: false, umb: false, hair: '#8c8478', a: s.a, look: 0, nx: 4 });
 }
 function markAI(p, dt) { // host: walks along and looks over his shoulder now and then
   p.nx -= dt; if (p.look > 0) { p.look -= dt; p.a += clamp(angd(p.a, p.la), -9 * dt, 9 * dt); if (p.look <= 0) p.nx = 2.6 + R() * 3.4; return; }
@@ -75,27 +76,27 @@ function cutTick(q, dt) {
 /* ---------- things to press ---------- */
 function setupAct() {
   for (const q of suOn()) {
-    if (q.type === 'steal' && P.car && P.car.type === q.car && !P.pass) { const g0 = geraldAt(); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
+    if (q.type === 'steal' && !q.side && P.car && P.car.type === q.car && !P.pass) { const g0 = geraldAt(); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
     if (P.car) continue; const s = suAt(q.id);
-    if (q.type === 'fetch' && hyp(s.x - P.x, s.y - P.y) < 27) return { k: 'heist', w: 'crate', q, x: s.x, y: s.y, hold: 1.4, label: q.gear === 'fake' ? 'Take the fake crown' : 'Take the ' + BLACK.find(b => b.id === q.gear).name.toLowerCase() };
+    if (q.type === 'fetch' && hyp(s.x - P.x, s.y - P.y) < 27) return { k: 'heist', w: 'crate', q, x: s.x, y: s.y, hold: 1.4, label: q.label ? q.label : q.gear === 'fake' ? 'Take the fake crown' : 'Take the ' + BLACK.find(b => b.id === q.gear).name.toLowerCase() };
     if (q.type === 'cut') for (const [i, b] of s.entries()) if (!(cutBits() & 1 << i) && hyp(b.x - P.x, b.y - P.y) < 26) return { k: 'heist', w: 'line', q, i, x: b.x, y: b.y, hold: 1.5, label: 'Break this box' };
     if (q.type === 'mark') { const p = suMan(); if (p && !(p.look > 0) && p.st !== 'run2' && hyp(p.x - P.x, p.y - P.y) < 27 && Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) > 1.5) return { k: 'heist', w: 'lift', q, x: p.x, y: p.y, hold: 1.5, label: 'Reach into his pocket' }; }
   } return null;
 }
 function setupDo(a) {
-  const q = a.q; if (!suGet(q.id)) return; if (a.w === 'ride') { const c = P.car; exitCar(true); unmake(z => z === c); setupDone(q.id); }
+  const q = a.q; if (!suGet(q.id)) return; if (a.w === 'ride') { const c = P.car, k = 1 - c.dent * .5; exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
   else if (a.w === 'crate') { if (!q.only) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
   else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) { hooks.toast(CUTT + ' seconds before they fix it. Go.'); hooks.others('broke the first box. ' + CUTT + ' seconds to get the rest.'); } setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
   else if (a.w === 'lift') liftDone(q);
 }
 /* ---------- the map ---------- */
 function setupMarks() {
-  const o = [], add = (p, l, q) => { if (p && isOpenAt(p.x, p.y)) o.push({ x: p.x, y: p.y, c: '#ff6a58', l, job: 1, su: q.id }); };
+  const o = [], add = (p, l, q) => { if (p && isOpenAt(p.x, p.y)) o.push({ x: p.x, y: p.y, c: q.side ? '#ffd24a' : '#ff6a58', l, job: q.side ? 0 : 1, su: q.id }); };
   for (const q of suOn()) {
-    if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.only ? 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
-    else if (q.type === 'steal') { const c = suCar(q), g0 = geraldAt(); if (c && duo().some(z => z.car === c)) add(g0, 'Bring it to Gerald', q); else add(c || suAt(q.id), CARS[q.car].name, q); }
+    if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
+    else if (q.type === 'steal') { const c = suCar(q), g0 = geraldAt(); if (c && duo().some(z => z.car === c)) add(q.side ? buyerOf(work().on.by) : g0, 'Bring it to ' + (q.side ? buyerOf(work().on.by).name : 'Gerald'), q); else add(c || suAt(q.id), q.side ? q.name : CARS[q.car].name, q); }
     else if (q.type === 'tail') add(suCar(q) || suAt(q.id), 'The money truck', q); else if (q.type === 'mark') add(suMan() || suAt(q.id), q.who, q); else if (q.type === 'cut') suAt(q.id).forEach((b, i) => { if (!(cutBits() & 1 << i)) add(b, q.name, q); });
-  } return o;
+  } return [...o, ...workMarks()];
 }
 /* ---------- drawing ---------- */
 function drawSetups(on) {

@@ -54,7 +54,7 @@ function chapterCard(sub) { // the big title when a chapter starts
   $('bchap').textContent = 'Chapter ' + chapN(); $('bname').textContent = chapT(st.hm); $('bsub').textContent = sub; $('banner').classList.add('on'); bannerT = 5.5; if (VOICE[CHAPTERS[st.hm].say]) snd.say(CHAPTERS[st.hm].say);
 }
 hooks.changed = () => { // the goal up in the corner is always the next home
-  $('ochap').textContent = 'Chapter ' + chapN() + ': ' + chapT(st.hm); setGoal();
+  $('ochap').textContent = 'Chapter ' + chapN() + ': ' + chapT(st.hm); setGoal(); workLine();
 };
 const setGoal = () => {
   shownCash = st.cash; const h = nextHome(); $('obar').hidden = !h; const jg = heistGoal(); if (jg) { $('obar').hidden = true; $('otitle').textContent = jg[0]; const h = jg[2] ? jg[2].map(([s, ok]) => `<span class="tk${ok ? ' ok' : ''}">${esc(s)}</span>`).join('') : esc(jg[1]); if ($('otext').h !== h) $('otext').innerHTML = $('otext').h = h; return; } $('otext').h = '';
@@ -114,7 +114,7 @@ function reroom(n) { // swap the rooms and make sure nobody is standing in a wal
 }
 
 /* ---------- pause and map ---------- */
-const mapIcon = m => m.job ? 'star' : m.pin ? 'pin' : m.pal || m.l === 'Gerald' ? 'talk' : m.l === 'Home' ? 'home' : m.l === 'Guns' ? 'gun' : m.l === 'Tools' || m.l === 'Chop shop' ? 'tool' : /car|Apex/.test(m.l) ? 'car' : /hideout/.test(m.l) ? 'skull' : m.l === 'Black market' ? 'eye' : m.l === 'Dropped bag' ? 'bag' : '$';
+const mapIcon = m => m.job || m.su ? 'star' : m.pin ? 'pin' : m.pal || m.l === 'Gerald' ? 'talk' : m.l === 'Home' ? 'home' : m.l === 'Guns' ? 'gun' : m.l === 'Tools' || m.l === 'Chop shop' ? 'tool' : /car|Apex/.test(m.l) ? 'car' : /hideout/.test(m.l) ? 'skull' : m.l === 'Black market' ? 'eye' : m.l === 'Dropped bag' ? 'bag' : '$';
 let pTab = 'go'; const PTABS = { go: ['map', 'Places'], you: ['chart', 'You'], keys: ['keys', 'Keys'], opt: ['gear', 'Options'] };
 function pause() { save(); hooks.net(); $('pfile').textContent = (NET.guest || SLOT === 'online' ? 'Online game, ' : 'File ' + (SLOT + 1) + ', ') + 'chapter ' + chapN() + ', ' + (nickName() ? 'known as ' + nickName() + ', ' : '') + playedFor(st.played) + ' played'; drawPause(); setMode('pause', 'pause'); snd.hush(); if (NET.live && radioOn > 0) radioOff(); }
 function drawPause() {

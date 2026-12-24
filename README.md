@@ -37,12 +37,12 @@ The game is split into chapters, and buying a home starts the next one. Homes ar
 |---|---|---|---|---|
 | 1. Fresh out | Crummy garage | free | The Flats | |
 | 2. Dirty laundry | Trailer in the Yards | $3,500 | Northside Yards | Squeaky Clean Laundromat |
-| 3. All that glitters | Southgate apartment | $12,000 | Southgate | Sterling & Sons |
-| 4. Across the river | Lower East rowhouse | $35,000 | Lower East, Sundown Beach | The money truck |
-| 5. The good life | Hill house | $90,000 | Founders Hill, Eastbank | City Museum |
-| 6. The inner city | Inner city condo | $250,000 | Downtown | First Meridian Bank |
+| 3. All that glitters | Southgate apartment | $18,000 | Southgate | Sterling & Sons |
+| 4. Across the river | Lower East rowhouse | $60,000 | Lower East, Sundown Beach | The money truck |
+| 5. The good life | Hill house | $165,000 | Founders Hill, Eastbank | City Museum |
+| 6. The inner city | Inner city condo | $400,000 | Downtown | First Meridian Bank |
 
-You can keep doing the heists from earlier chapters.
+You can keep doing the heists from earlier chapters. Online, homes from chapter 3 on cost more when there are more of you in the game (1.4 times for two players, 1.8 for three, 2.2 for four), and the heists pay more too.
 
 The further you get, the nicer it is: The Flats is all rain, trash and cracked streets, and every area after it is cleaner, sunnier and more modern, with taller buildings, up to the glass towers downtown.
 
@@ -119,6 +119,22 @@ Every buyer takes everything, but each one pays a different percent of what it's
 
 Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
 
+## Side jobs
+From chapter 2 on, buyers have work for you. Look for the yellow marker over their heads and press E. You never have to take any of it.
+
+- **Get something out of somebody's pocket**, without him noticing.
+- **Bring back a car.** It's a color nobody else drives. The less you wreck it, the more you get.
+- **Take back a crate** from the people standing around it.
+- **Break into a place** and get one certain thing.
+- **Sell them a few pieces** of one kind of loot.
+
+There are 24 of them, 4 for each buyer. Every favor makes that buyer pay 5% more for everything, up to 15%, and the third one pays double.
+
+## Big deliveries
+Every few minutes some place in town gets a lot more in than usual. It shows up on your map, and everything in there is worth double for 4 minutes.
+
+Places you've robbed need 7 minutes to restock, so hit different ones.
+
 ## The safe
 Going down costs half the cash you're carrying, so use it. It's also where the money for your next home has to be. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
 
@@ -126,7 +142,7 @@ Going down costs half the cash you're carrying, so use it. It's also where the m
 Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
 
 ## The big scores
-Every home after the garage comes with one big heist. All five are up on Gerald's board from the start, with what they pay and a prize you can't buy anywhere. Each one pays about what the next home costs.
+Every home after the garage comes with one big heist. All five are up on Gerald's board from the start, with what they pay and a prize you can't buy anywhere. Each one pays for about half of the next home.
 
 | Chapter | Score | Worth about | Prize |
 |---|---|---|---|
@@ -172,4 +188,4 @@ They drive along the streets, brake for corners, and send a second car around to
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/night.js` (the night itself), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/night.js` (the night itself), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.

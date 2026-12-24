@@ -1369,5 +1369,29 @@ const VOICE = {
  "That’s the list. Come get me.": [
   "tph-58.mp3",
   1.62
+ ],
+ "Somebody just dropped off a big delivery. It’s on your map, and it won’t sit there long.": [
+  "ger-66.mp3",
+  5.16
+ ],
+ "Word is, there’s a place with way too much in it tonight. I put it on your map. Four minutes.": [
+  "ger-67.mp3",
+  5.08
+ ],
+ "I know a guy who drives a delivery truck. He talks too much. Check your map.": [
+  "ger-68.mp3",
+  4.54
+ ],
+ "Somebody around here doesn’t trust banks. Everything they own is in that house. Check your map.": [
+  "ger-69.mp3",
+  5.41
+ ],
+ "They’re moving out in the morning, so it’s all packed up for you. It’s on your map.": [
+  "ger-70.mp3",
+  4.45
+ ],
+ "You should’ve seen their faces when that truck came through the window. That’s half a rowhouse across the river, friend. Now go get the other half.": [
+  "ger-71.mp3",
+  7.86
  ]
 };

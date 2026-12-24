@@ -17,10 +17,10 @@ const ENDING = [
 const HOMES = [
   { name: 'Crummy garage', price: 0, opens: ['The Flats'], text: 'It leaks. It’s yours.', hits: 'Trailers, corner shops, parking meters' },
   { name: 'Trailer in the Yards', price: 3500, opens: ['Northside Yards'], text: 'Two rooms and a door that locks.', hits: 'Warehouses, the docks, the black market' },
-  { name: 'Southgate apartment', price: 12000, opens: ['Southgate'], text: 'Real walls. Loud neighbors.', hits: 'Houses, the motel, liquor stores, offices' },
-  { name: 'Lower East rowhouse', price: 35000, opens: ['The Cut', 'Lower East', 'Sundown Beach'], text: 'Across the river. Things look different over here.', hits: 'Better houses, Zippy Mart, ATMs' },
-  { name: 'Hill house', price: 90000, opens: ['Founders Hill', 'Eastbank'], text: 'A driveway, a view, and neighbors with alarms.', hits: 'The manor, the museum, the nightclub' },
-  { name: 'Inner city condo', price: 250000, opens: ['Downtown'], text: 'Top floor, right in the middle of it all.', hits: 'Jewelers, big offices, the bank' },
+  { name: 'Southgate apartment', price: 18000, opens: ['Southgate'], text: 'Real walls. Loud neighbors.', hits: 'Houses, the motel, liquor stores, offices' },
+  { name: 'Lower East rowhouse', price: 60000, opens: ['The Cut', 'Lower East', 'Sundown Beach'], text: 'Across the river. Things look different over here.', hits: 'Better houses, Zippy Mart, ATMs' },
+  { name: 'Hill house', price: 165000, opens: ['Founders Hill', 'Eastbank'], text: 'A driveway, a view, and neighbors with alarms.', hits: 'The manor, the museum, the nightclub' },
+  { name: 'Inner city condo', price: 400000, opens: ['Downtown'], text: 'Top floor, right in the middle of it all.', hits: 'Jewelers, big offices, the bank' },
 ];
 // Every home starts a new chapter. say = what the narrator reads out
 const CHAPTERS = [
@@ -31,7 +31,7 @@ const CHAPTERS = [
   { t: 'The good life', say: 'Chapter five. The good life.' },
   { t: 'The inner city', say: 'Chapter six. The inner city.' },
 ];
-const WORTH = [1, 3, 4.5, 9, 18, 32]; // how much richer loot gets with each home
+const WORTH = [1, 2.2, 3.4, 6.5, 12, 20]; // how much richer loot gets with each home
 
 // Cars. max = top speed (rolling drag takes a bit off it), acc = pickup, turn = steering, trunk = bags it holds, val = what the chop shop pays for a stolen one
 const CARS = {
