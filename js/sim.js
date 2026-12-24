@@ -244,7 +244,8 @@ function carsHit(a, b) {
     if (v < 0) { const J = -v * .62; a.vx -= nx * J; a.vy -= ny * J; b.vx += nx * J; b.vy += ny * J; const tw = J * .004; a.a += (i * ny * Math.cos(a.a) - i * nx * Math.sin(a.a)) * -tw * .3; b.a += (j * ny * Math.cos(b.a) - j * nx * Math.sin(b.a)) * tw * .3; if (J > 28) { for (const [q, o] of [[a, b], [b, a]]) if (q.type === 'armor' && duo().some(z => z.car === o)) convoyHit(q, J, o.type); a.knock = b.knock = 1; hurtCar(a, J * .08); hurtCar(b, J * .08); snd.play('crash', ax, ay); part((ax + bx) / 2, (ay + by) / 2, 5, { v: 100, c: '#ffcf7a', r: 1.2, life: .3, k: 1 }); if (a === P.car || b === P.car) { cam.shake = Math.min(7, J * .05); const o = a === P.car ? b : a; const mine = a === P.car ? va : -vb, his = a === P.car ? -vb : va; if (o.cop && mine > 90 && mine > his * 1.2 && time > (P.ramT || 0)) { P.ramT = time + 3; crime(6); } } } }
   }
 }
-function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.hit(c, Math.round(d)); return; } c.hp -= d; c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
+function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.hit(c, Math.round(d)); return; } c.hp -= d; if (tough(c)) c.hp = Math.max(c.max0 * .15, c.hp); c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
+const tough = c => c.type === 'armor' && !c.mine; // the money truck gets beat up and smokes, but it never burns: the money's in it
 function boom(c) {
   c.boom = 1; c.fire = 0; c.t = 40; c.ai = null; c.cop = 0; const t = trunkOf(c); if (t.length) { const s = plural(t.length, 'bag') + ' burned up in that trunk.'; hooks.toast(s); if (c.mine) NET.all('to', s); t.length = 0; } if (c.mine) { myCar().w = 1; hooks.changed(); }
   if (P.car === c) { exitCar(true); hurtP(95, 'Your car blew up.'); blast(c, true); } else blast(c);
