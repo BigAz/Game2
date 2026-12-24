@@ -246,12 +246,12 @@ You can drive through shop and house windows and doors, but it's loud and it set
 
 ## Sound
 
-- **Guns** are built from real gunshots. Every gun sounds different, and you hear the reload, the shells hitting the floor, and shots hitting walls, cars and people.
+- **Guns** are real guns, recorded at a range: a Walther 9mm, a Colt .45, a Smith & Wesson .38, an AK-47, an AR-15, a Winchester 12 gauge and more. Reloads, pumps, bolts and levers are real too, and a shot a few streets away sounds like one.
 - **Engines** change gears and get louder as you push them. There are six kinds, from a small four-cylinder to a truck and an electric car, and you hear other cars drive past.
 - **Where you are matters.** Things far away or behind a wall sound muffled, rooms echo, and your steps change on wood, tile, carpet, grass, sand and metal.
 - **The city** has rain, thunder, wind, waves by the water, crickets at night, birds, dogs and crowds.
 
-The recordings come from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
+The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
 
 **Voices:** the narrator, Kevin, the cops and the whole crew are recorded with [ElevenLabs](https://elevenlabs.io).
 
