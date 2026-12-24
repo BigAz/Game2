@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Redline</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>{let up=0;addEventListener('load',()=>{up=1;setTimeout(()=>{try{sessionStorage.removeItem('rl')}catch(x){}},4000)});addEventListener('error',e=>{const t=e.target;if(up||!t||t.tagName!=='SCRIPT'||!t.src)return;up=1;try{const n=+sessionStorage.getItem('rl')||0;if(n>2)return;sessionStorage.setItem('rl',n+1);setTimeout(()=>location.reload(),700)}catch(x){}},true)}</script>
 <style>
 @font-face{font-family:"Saira Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Saira Condensed";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2) format("woff2")}
