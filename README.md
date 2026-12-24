@@ -126,6 +126,18 @@ All the words are in `js/story.js`.
 | M or Esc | Map and pause. Click the map to set your GPS |
 | Arrows or WASD in a menu | Look around. Enter picks, E leaves |
 
+## On a phone or tablet
+Open the same link on your phone and turn it sideways. The touch controls show up by themselves, and they go away if you use a keyboard.
+
+- **Left thumb:** walk. Push further to run. In a car, point where you want to go and the car turns that way.
+- **Right thumb:** aim. Push all the way out to shoot. A quick tap shoots at whoever's closest.
+- **Buttons** only show up when they do something. The red one is for tapping (smash, grab, break free), the dark one is for using things. Hold it if it fills up.
+- In a car there's **Brake** (keep holding it to back up) and **Drift**.
+- Tap the small map to pause, and tap your gun to switch weapons.
+- **Full screen:** Android does it when you press Play. On an iPhone, tap Share, then Add to Home Screen, and open it from there.
+
+You can play online from a phone too, with friends on phones or computers.
+
 ## The menus are places
 Pick something up to look at it.
 
@@ -299,6 +311,6 @@ The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rai
 **Voices:** the narrator, Kevin, the cops and the whole crew are recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

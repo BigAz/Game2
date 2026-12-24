@@ -161,12 +161,12 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     if (!A) return; if (!BUF) bankIn(); const t = A.currentTime, c = on && you().car; mus.gain.setTargetAtTime(snd.scoring || !onTalk() ? 0 : c && !snd.talk ? .3 : c ? .08 : 0, t, .09); if (BUF && A.state === 'running') { rsend.gain.setTargetAtTime(deepAt(you()) ? .5 : .3, t, .2); world_(Math.min(dt, .1), on); }
   };
   let clip = null; const calls = {};
-  snd.shout = (k, x, y) => { if (!A || !snd.voice) return; const v = clamp(1.1 - Math.hypot(x - (WATCH || P).x, y - (WATCH || P).y) / 420, 0, 1); if (v < .05) return; const c = calls[k] || (calls[k] = new Audio('voice/cop-' + k + '.mp3')); c.volume = Math.min(1, snd.vol * v); c.currentTime = 0; const q = c.play(); if (q) q.catch(() => { }); }; // police yelling at you
+  snd.shout = (k, x, y) => { if (!A || !snd.voice) return; const v = clamp(1.1 - Math.hypot(x - (WATCH || P).x, y - (WATCH || P).y) / 420, 0, 1); if (v < .05) return; const c = TC.on && TC.snd ? tcBox(1, 'voice/cop-' + k + '.mp3') : calls[k] || (calls[k] = new Audio('voice/cop-' + k + '.mp3')); c.volume = Math.min(1, snd.vol * v); c.currentTime = 0; const q = c.play(); if (q) q.catch(() => { }); }; // police yelling at you
   snd.hissAt = k => { if (MAP && hear('static', { v: k * .9 })) return; if (A && A.state === 'running') N(A.currentTime, 2600, .5, .13 * k, .24, 'bandpass'); };
   snd.dur = s => VOICE[s] ? VOICE[s][1] : 0;
   snd.say = (s, at) => { // at = how many seconds in to start
     snd.hush(); if (!snd.voice) return false;
-    if (VOICE[s]) { clip = new Audio('voice/' + VOICE[s][0]); clip.volume = Math.min(1, snd.vol * 1.25); const v = VOICE[s], from = v[2] || 0; if (at || from) clip.currentTime = from + (at || 0); if (from || v.length > 2) { const me = clip, end = from + v[1] + .3; me.ontimeupdate = () => { if (me.currentTime > end) me.pause(); }; } const q = clip.play(); if (q) q.catch(() => { }); return true; }
+    if (VOICE[s]) { clip = tcBox(0, 'voice/' + VOICE[s][0]); clip.volume = Math.min(1, snd.vol * 1.25); const v = VOICE[s], from = v[2] || 0; if (at || from) clip.currentTime = from + (at || 0); if (from || v.length > 2) { const me = clip, end = from + v[1] + .3; me.ontimeupdate = () => { if (me.currentTime > end) me.pause(); }; } const q = clip.play(); if (q) q.catch(() => { }); return true; }
     return at ? false : snd.robot(s);
   };
   snd.robot = s => { try { if (!snd.voice || !window.speechSynthesis) return false; const u = new SpeechSynthesisUtterance(s), vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); u.voice = vs.find(v => /natural|google us/i.test(v.name)) || vs.find(v => /male|david|guy|daniel|fred|george|james/i.test(v.name) && !/female/i.test(v.name)) || vs[0] || null; u.pitch = .85; u.rate = .96; u.volume = Math.min(1, snd.vol * 1.2); speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };

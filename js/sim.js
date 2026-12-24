@@ -257,7 +257,7 @@ function carsHit(a, b) {
     if (v < 0) { const J = -v * .62, ma = a.mass || 1, mb = b.mass || 1, wa = 2 * mb / (ma + mb), wb = 2 - wa; a.vx -= nx * J * wa; a.vy -= ny * J * wa; b.vx += nx * J * wb; b.vy += ny * J * wb; const tw = J * .004; a.a += (i * ny * Math.cos(a.a) - i * nx * Math.sin(a.a)) * -tw * .3; b.a += (j * ny * Math.cos(b.a) - j * nx * Math.sin(b.a)) * tw * .3; if (J > 28) { for (const [q, o] of [[a, b], [b, a]]) if (q.type === 'armor' && duo().some(z => z.car === o)) convoyHit(q, J, o.type); a.knock = b.knock = 1; hurtCar(a, J * .08 * wa * (b.crush || 1)); hurtCar(b, J * .08 * wb * (a.crush || 1)); snd.play(J > 95 ? 'crash' : 'bump', ax, ay); part((ax + bx) / 2, (ay + by) / 2, 5, { v: 100, c: '#ffcf7a', r: 1.2, life: .3, k: 1 }); if (a === P.car || b === P.car) { cam.shake = Math.min(7, J * .05); const o = a === P.car ? b : a; const mine = a === P.car ? va : -vb, his = a === P.car ? -vb : va; if (o.cop && mine > 90 && mine > his * 1.2 && time > (P.ramT || 0)) { P.ramT = time + 3; crime(6); } } } }
   }
 }
-function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.hit(c, Math.round(d)); return; } c.hp -= d; if (tough(c)) c.hp = Math.max(c.max0 * .15, c.hp); c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
+function hurtCar(c, d, src) { if (c.boom) return; if (!mineCar(c)) { if (src) NET.hit(c, Math.round(d)); return; } if (RACE.on && RACE.on.s === 'go' && (c.evn && c.evn.startsWith('rk') || ALL.some(q => q.car === c))) c.hp = Math.max(Math.min(c.hp, c.max0 * .15), c.hp - d * .35); else c.hp -= d; if (tough(c)) c.hp = Math.max(c.max0 * .15, c.hp); c.dent = clamp(1 - c.hp / c.max0, 0, 1); if (c.hp <= 0 && !c.fire) c.fire = 3.2; }
 const tough = c => c.type === 'armor' && !c.mine; // the money truck gets beat up and smokes, but it never burns: the money's in it
 function boom(c) {
   c.boom = 1; c.fire = 0; c.t = 40; c.ai = null; c.cop = 0; const t = trunkOf(c); if (t.length) { const s = plural(t.length, 'bag') + ' burned up in that trunk.'; hooks.toast(s); if (c.mine) NET.all('to', s); t.length = 0; } if (c.mine) { myCar().w = 1; hooks.changed(); }
@@ -481,11 +481,11 @@ function aimTick(dt) { // the fast crosshair is the mouse; the slow one is where
 function playerTick(dt) {
   P.cool -= dt; P.flash -= dt; P.swing = Math.max(0, P.swing - dt * 4); P.hurt = Math.max(0, P.hurt - dt * 2); P.safe = (P.safe || 0) - dt; P.rest = (P.rest || 0) + dt; if (P.rest > 6 && P.hp < 75) P.hp = Math.min(75, P.hp + dt * 5);
   if (P.stun > 0) { P.vx = P.vy = 0; if (P.car && !P.pass) { P.car.thr = 0; P.car.st = 0; } aimTick(dt * .25); return; }
-  const ix = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
-  if (P.car) { const c = P.car; if (!P.pass) { c.thr = -iy; c.st = ix; c.brake = !!keys[' ']; } P.x = c.x; P.y = c.y; P.vx = c.vx; P.vy = c.vy; }
+  const th = TC.on && !mini, ix = th ? TC.mx * TC.mv : (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = th ? TC.my * TC.mv : (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+  if (P.car) { const c = P.car; if (!P.pass) { if (TC.on) tcDrive(c); else { c.thr = -iy; c.st = ix; c.brake = !!keys[' ']; } } P.x = c.x; P.y = c.y; P.vx = c.vx; P.vy = c.vy; }
   else {
-    const n = hyp(ix, iy) || 1; P.sprint = keys.shift && (ix || iy) && P.stam > .02 && !P.spent; P.stam = clamp(P.stam + (P.sprint ? -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
-    const sp = (P.sprint ? 112 : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
+    const n = hyp(ix, iy) || 1; P.sprint = (TC.on ? TC.run : keys.shift) && (ix || iy) && P.stam > .02 && !P.spent; P.stam = clamp(P.stam + (P.sprint ? -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
+    const sp = (P.sprint ? 112 : TC.on ? 60 * clamp(TC.mag * 1.5, .3, 1) : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
     P.x += P.vx * dt; P.y += P.vy * dt; P.walk += hyp(P.vx, P.vy) * dt; for (const p of props) if (!p.down && Math.abs(p.x - P.x) < 12 && Math.abs(p.y - P.y) < 12) { const dx = P.x - p.x, dy = P.y - p.y, d = hyp(dx, dy) || 1; if (d < 11) { P.x = p.x + dx / d * 11; P.y = p.y + dy / d * 11; } } offBlocks(P, 6.8); pushOut(P, 6.8, blocksWalk); carPush(P, 6);
   }
   aimTick(dt);

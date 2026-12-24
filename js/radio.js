@@ -24,7 +24,7 @@ function radioTick(dt, on) {
   if (NET.live && c && !ME.pass && (TUNER.tell -= dt) <= 0) { TUNER.tell = 2; for (const q of MATES) if (q.car === c) NET.to(q, 'rs', TUNER.i, c.nid); } // whoever just got in
   const play = c && !S.talk && !TL.hissing && !deepAt(ME) && !snd.scoring && !document.hidden, want = play ? snd.vol * .62 * (snd.talk ? .3 : 1) * (mode === 'play' ? 1 : .35) : 0; TUNER.v += (want - TUNER.v) * Math.min(1, dt * (want < TUNER.v ? 7 : 3)); const el = TUNER.el;
   if (play) {
-    const q = songNow(), e = el || (TUNER.el = Object.assign(new Audio(), { preload: 'auto' })); if (TUNER.src !== q.s[0]) { TUNER.src = q.s[0]; e.src = 'music/' + q.s[0]; e.currentTime = 0; TUNER.chk = 0; if (TUNER.song && TUNER.show <= 0) TUNER.show = 3; TUNER.song = q.s[1]; drawTuner(); } if (e.paused) { const p = e.play(); if (p) p.catch(() => { }); }
+    const q = songNow(), e = el || (TUNER.el = Object.assign(tcBox(2) || new Audio(), { preload: 'auto' })); if (TUNER.src !== q.s[0]) { TUNER.src = q.s[0]; e.src = 'music/' + q.s[0]; e.currentTime = 0; TUNER.chk = 0; if (TUNER.song && TUNER.show <= 0) TUNER.show = 3; TUNER.song = q.s[1]; drawTuner(); } if (e.paused) { const p = e.play(); if (p) p.catch(() => { }); }
     if ((TUNER.chk -= dt) <= 0 && e.readyState > 0) { TUNER.chk = 2.5; if (Math.abs(e.currentTime - q.at) > 1.1 && q.at < q.s[2] - 1) e.currentTime = q.at; } e.volume = clamp(TUNER.v, 0, 1);
   } else if (el && !el.paused) { el.volume = clamp(TUNER.v, 0, 1); if (TUNER.v < .012) el.pause(); }
   if (TUNER.show > 0) TUNER.show -= dt; $('tuner').classList.toggle('on', !!c && TUNER.show > 0 && !S.off && mode === 'play');
