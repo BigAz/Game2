@@ -4,7 +4,7 @@
 const VOICE = {
  "Four years inside. You walk out with a pistol, a junk car, and a garage that smells like oil and rain.": [
   "nar-1.mp3",
-  7.6
+  6.99
  ],
  "You’re on eighty-eight one, Redeye. This is Late Lou, coming to you live from a room with one working light.": [
   "lou-1.mp3",
@@ -232,19 +232,19 @@ const VOICE = {
  ],
  "Chapter one. Fresh out.": [
   "nar-5.mp3",
-  1.62
+  2.41
  ],
  "Chapter two. Dirty laundry.": [
   "nar-6.mp3",
-  1.82
+  2.38
  ],
  "Chapter three. All that glitters.": [
   "nar-7.mp3",
-  1.96
+  2.65
  ],
  "Chapter four. Across the river.": [
   "nar-8.mp3",
-  2.0
+  2.43
  ],
  "Chapter five. The good life.": [
   "nar-9.mp3",
@@ -476,11 +476,11 @@ const VOICE = {
  ],
  "Everybody thinks it’s just a laundromat. That’s the whole idea.": [
   "nar-11.mp3",
-  4.22
+  3.61
  ],
  "One diamond. One vault. And doors that only close.": [
   "nar-12.mp3",
-  3.62
+  4.14
  ],
  "Nine tons of steel, and it’s never once been late.": [
   "nar-13.mp3",
@@ -488,11 +488,11 @@ const VOICE = {
  ],
  "Nobody’s worn that crown in nine hundred years. That ends tonight.": [
   "nar-14.mp3",
-  4.6
+  4.11
  ],
  "Some people look at that building and see a bank. You’ve been looking at it since the day you got out.": [
   "nar-15.mp3",
-  5.67
+  4.93
  ],
  "Somebody hit the money truck tonight. With a garbage truck. I’ve been doing this for thirty years and I’ve never been this happy.": [
   "lou-52.mp3",
@@ -840,27 +840,27 @@ const VOICE = {
  ],
  "Tino’s home.": [
   "nar-16.mp3",
-  1.0
+  1.1
  ],
  "It was Lou. The voice in your car, the whole time.": [
   "nar-17.mp3",
-  2.8
+  3.54
  ],
  "Your homeboy didn’t get out. The night before they opened your gate, they moved him to a place called Redline.": [
   "nar-18.mp3",
-  6.69
+  5.47
  ],
  "It’s not on any map. Nobody will tell you where it is. Somebody in this city knows. Until then, start small, and work your way up.": [
   "nar-19.mp3",
-  8.91
+  8.64
  ],
  "You made it. Top floor, big windows, the whole thing. You can see the entire city from up here.": [
   "nar-20.mp3",
-  6.07
+  6.4
  ],
  "Every street, every roof. If there’s a prison under one of them, you’re looking right at it.": [
   "nar-21.mp3",
-  5.51
+  5.43
  ],
  "I’ve had this chair eleven years. It squeaks every time I lean back. Hear that? That’s company.": [
   "lou-63.mp3",
@@ -1036,263 +1036,263 @@ const VOICE = {
  ],
  "Hello. This is Kevin. Some of you know me from the one star review.": [
   "kev-1.mp3",
-  3.97
+  4.05
  ],
  "I am going to read the traffic now. There is traffic. That was the traffic.": [
   "kev-2.mp3",
-  4.46
+  4.7
  ],
  "I have removed the jokes from this show. You’re welcome.": [
   "kev-3.mp3",
-  3.09
+  2.88
  ],
  "The weather is outside.": [
   "kev-4.mp3",
-  1.49
+  1.4
  ],
  "Here is a song. I have not heard it. I don’t like music.": [
   "kev-5.mp3",
-  3.39
+  3.5
  ],
  "A caller asked where Lou went. I said, on a trip. The caller said, a long one? I said, I would think so.": [
   "kev-6.mp3",
-  6.23
+  7.09
  ],
  "This show is now thirty percent shorter. I measured.": [
   "kev-7.mp3",
-  3.11
+  3.14
  ],
  "Crime is up. I read that somewhere. I don’t remember where.": [
   "kev-8.mp3",
-  3.37
+  3.4
  ],
  "I would like to give this job three stars.": [
   "kev-9.mp3",
-  2.3
+  2.18
  ],
  "Dot’s Diner asked me to say the coffee is good. The coffee is fine.": [
   "kev-10.mp3",
-  4.16
+  3.79
  ],
  "I sit in the chair. The chair squeaks. I understand Lou a little better now.": [
   "kev-11.mp3",
-  4.48
+  4.64
  ],
  "Good night. It is not night. I just wanted to practice.": [
   "kev-12.mp3",
-  3.37
+  3.34
  ],
  "There was a robbery. It was big. I have no further thoughts.": [
   "kev-13.mp3",
-  3.39
+  3.73
  ],
  "Somebody stole something expensive. The owner is sad. More on this never.": [
   "kev-14.mp3",
-  4.65
+  4.9
  ],
  "The police are looking for a person. If you see a person, call the police.": [
   "kev-15.mp3",
-  4.05
+  3.97
  ],
  "There was a secret prison. I would give it zero stars.": [
   "kev-16.mp3",
-  3.24
+  3.28
  ],
  "Hello. I’m Kevin. Are you a listener? Nobody is ever a listener.": [
   "kev-17.mp3",
-  4.1
+  4.37
  ],
  "I can’t keep a secret. I’m telling you that now. I told my sister about her own surprise party. Twice.": [
   "dee-1.mp3",
-  5.74
+  6.19
  ],
  "You know I drove a school bus? Three years. I’d still be there if I hadn’t robbed the one place across from the bus stop.": [
   "dee-2.mp3",
-  5.88
+  6.01
  ],
  "The kids cheered. That’s what I remember. They all cheered.": [
   "dee-3.mp3",
-  2.84
+  3.86
  ],
  "My mom thinks I deliver flowers. So I bring her flowers every Sunday. It’s costing me a fortune.": [
   "dee-4.mp3",
-  5.28
+  5.63
  ],
  "She told me last week that she knows. She just likes the flowers.": [
   "dee-5.mp3",
-  3.4
+  3.64
  ],
  "Hey! That was a wall! We talked about walls!": [
   "dee-6.mp3",
-  2.2
+  3.26
  ],
  "Left! No, your other left! I’d be so much better at this!": [
   "dee-7.mp3",
-  2.59
+  4.41
  ],
  "Me? I can’t even keep a surprise party secret! You think I could whisper for a whole phone call?": [
   "dee-8.mp3",
-  4.49
+  5.48
  ],
  "You ever notice Gerald’s hand? Four fingers. Don’t ask him about it.": [
   "oti-1.mp3",
-  4.91
+  5.34
  ],
  "I asked him about it. We didn’t talk for a month.": [
   "oti-2.mp3",
-  3.25
+  3.09
  ],
  "I’m learning to bake. Don’t laugh. I made a loaf of bread last week. Came out perfect, and I had nobody to show.": [
   "oti-3.mp3",
-  7.35
+  7.57
  ],
  "Everybody thinks I’m the scary one. I’m just big. Sloane’s the scary one.": [
   "oti-4.mp3",
-  5.24
+  5.05
  ],
  "My neck. That’s my neck.": [
   "oti-5.mp3",
-  2.2
+  2.98
  ],
  "Say the word and I’ll lean out the window.": [
   "oti-6.mp3",
-  3.01
+  2.19
  ],
  "I got into the city’s computers once. There’s a building in there with no address. It pays its power bill every month, and the bill is huge.": [
   "wre-1.mp3",
-  7.23
+  8.97
  ],
  "I looked away for a second and the page was gone. I’ve never found it again.": [
   "wre-2.mp3",
-  4.07
+  4.09
  ],
  "I learned all this at the library. One lady there never kicked me out at closing. She’d turn off every light but mine.": [
   "wre-3.mp3",
-  6.36
+  6.81
  ],
  "I buy them new computers every year. They think it’s a charity.": [
   "wre-4.mp3",
-  3.43
+  3.61
  ],
  "I don’t like cars. I don’t like outside. This is nice, though. Don’t tell anyone.": [
   "wre-5.mp3",
-  4.37
+  5.39
  ],
  "I would like to go back to my room now.": [
   "wre-6.mp3",
-  2.09
+  1.77
  ],
  "There are four cars behind us. Five. I’m going to stop counting.": [
   "wre-7.mp3",
-  3.99
+  4.31
  ],
  "I’m in bed by nine. Every night since 1981. If you want something opened at midnight, let me nap first.": [
   "wal-1.mp3",
-  9.23
+  8.36
  ],
  "You and your friend got set up. Everybody in my line of work knew it. Nobody knew who. That’s the part that bothered us.": [
   "wal-2.mp3",
-  8.31
+  8.07
  ],
  "My wife could open a safe faster than me. She’d do it with a cup of tea in one hand.": [
   "wal-3.mp3",
-  6.04
+  5.2
  ],
  "I still make two cups.": [
   "wal-4.mp3",
-  1.82
+  1.7
  ],
  "Every bone. Every single bone.": [
   "wal-5.mp3",
-  2.83
+  4.31
  ],
  "In my day they had one car. One. And it didn’t like hills.": [
   "wal-6.mp3",
-  4.76
+  4.79
  ],
  "After midnight? I’m asleep by nine. Ask anybody. Ask my pills.": [
   "wal-7.mp3",
-  5.73
+  5.08
  ],
  "You want to know how I never got caught? I leave early. That’s the whole trick. Everybody else wants one more bag.": [
   "mar-1.mp3",
-  6.62
+  7.2
  ],
  "I knew the driver who was supposed to pick you two up that night. He heard about it on the radio before he even started the car.": [
   "mar-2.mp3",
-  7.59
+  6.43
  ],
  "Think about that. The radio had it before the cops did.": [
   "mar-3.mp3",
-  3.28
+  3.67
  ],
  "I’ve got a bag packed in every car I own. My sister says that’s sad. I said, which one of us has been to prison, Carol?": [
   "mar-4.mp3",
-  7.83
+  7.65
  ],
  "I’m going to pretend that didn’t happen.": [
   "mar-5.mp3",
-  2.07
+  2.4
  ],
  "Relax. Don’t go faster. Go boring. Nobody chases boring.": [
   "mar-6.mp3",
-  4.07
+  4.97
  ],
  "If I’d sold you out, you would never have known there was anything to find out.": [
   "mar-7.mp3",
-  4.27
+  4.12
  ],
  "I don’t talk in cars.": [
   "slo-1.mp3",
-  2.16
+  1.57
  ],
  "This is a good car, though.": [
   "slo-2.mp3",
-  2.49
+  1.3
  ],
  "I was a guard once, for one day. They drove us there with bags on our heads. I stood in a hallway with a red line on the floor.": [
   "slo-3.mp3",
-  8.13
+  8.61
  ],
  "I never saw the outside. I never got paid, either.": [
   "slo-4.mp3",
-  4.18
+  3.28
  ],
  "Otis brought me bread. I didn’t know what to do, so I ate it. It was good. Don’t tell him.": [
   "slo-5.mp3",
-  5.95
+  6.43
  ],
  "Again?": [
   "slo-6.mp3",
-  1.21
+  0.7
  ],
  "Keep it straight for two seconds. That’s all I need.": [
   "slo-7.mp3",
-  3.91
+  3.26
  ],
  "Radios go weird in one part of this town. You ever notice? Just static, for a block or two, then it’s fine.": [
   "ine-1.mp3",
-  6.25
+  7.15
  ],
  "Somebody’s doing that on purpose.": [
   "ine-2.mp3",
-  1.77
+  2.08
  ],
  "I can turn off any street in this city. There’s one building where the lights don’t even blink. Who needs power that badly?": [
   "ine-3.mp3",
-  6.49
+  7.24
  ],
  "My ex was a cop. He still has my toaster. So who’s really the criminal?": [
   "ine-4.mp3",
-  4.16
+  4.76
  ],
  "I just got this phone.": [
   "ine-5.mp3",
-  1.34
+  1.72
  ],
  "Give me ten seconds and every light ahead of us is green.": [
   "ine-6.mp3",
-  3.14
+  3.25
  ],
  "I broke into a bank once and didn’t take anything. I left a note. It said, get better locks.": [
   "fit-1.mp3",
@@ -1644,75 +1644,75 @@ const VOICE = {
  ],
  "It comes through Millbrook every night, and it never stops. Tonight you’re getting on.": [
   "nar-22.mp3",
-  4.96
+  5.03
  ],
  "You’re not stealing the money tonight. You’re making it.": [
   "nar-23.mp3",
-  3.02
+  2.74
  ],
  "The house always wins. Tonight, you’re the house.": [
   "nar-24.mp3",
-  2.73
+  3.63
  ],
  "They’re shooting a movie about a heist. Nobody will even notice a real one.": [
   "nar-25.mp3",
-  5.07
+  3.9
  ],
  "Nice boat. Shame about what’s going to happen to it.": [
   "nar-26.mp3",
-  2.98
+  2.88
  ],
  "Everything they ever took from anybody is in one building. Let’s go get it back.": [
   "nar-27.mp3",
-  5.29
+  4.83
  ],
  "The money’s on a plane. The plane is leaving. So are you.": [
   "nar-28.mp3",
-  3.4
+  3.71
  ],
  "The last job. Tino’s in there somewhere.": [
   "nar-29.mp3",
-  2.58
+  2.76
  ],
  "Chapter five. The night train.": [
   "nar-30.mp3",
-  1.91
+  2.31
  ],
  "Chapter six. The good life.": [
   "nar-31.mp3",
-  1.78
+  2.3
  ],
  "Chapter seven. Fresh ink.": [
   "nar-32.mp3",
-  1.76
+  2.28
  ],
  "Chapter eight. House money.": [
   "nar-33.mp3",
-  1.69
+  2.03
  ],
  "Chapter nine. Lights, camera.": [
   "nar-34.mp3",
-  2.0
+  2.56
  ],
  "Chapter ten. Deep water.": [
   "nar-35.mp3",
-  1.82
+  2.23
  ],
  "Chapter eleven. Borrowed badges.": [
   "nar-36.mp3",
-  2.36
+  2.49
  ],
  "Chapter twelve. Final boarding.": [
   "nar-37.mp3",
-  2.04
+  2.31
  ],
  "Chapter thirteen. The inner city.": [
   "nar-38.mp3",
-  2.07
+  2.48
  ],
  "Chapter fourteen. Redline.": [
   "nar-39.mp3",
-  1.96
+  2.18
  ],
  "There’s a train that goes through Millbrook every night and never stops. The railroad says it’s carrying corn. Corn doesn’t need that many guards.": [
   "lou-93.mp3",
