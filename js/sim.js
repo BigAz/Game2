@@ -559,7 +559,9 @@ const GPSTO = () => { const l = []; for (const m of marks()) { const k = l.findI
   gpsGoal = () => { const l = GPSTO(); return l[gpsPick % l.length]; };
 function edgePts(e, s0, s1) { const o = [], n = Math.max(1, Math.round(Math.abs(s1 - s0) / 48)); for (let i = 0; i <= n; i++) o.push(edgeAt(e, lerp(s0, s1, i / n))); return o; }
 function gpsTick(dt) {
-  if ((gpsT -= dt) > 0) return; gpsT = .3; if (deepAt(P)) { gps = { pts: [], len: 0 }; return; } if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const on = (gpsGoal() || {}).pin; myPin = null; if (on) gpsPick = GPSTO().length - 1; } const o = gpsGoal(); if (!o) { gps = { pts: [], len: 0 }; return; }
+  if ((gpsT -= dt) > 0) return; gpsT = .3; if (deepAt(P)) { gps = { pts: [], len: 0 }; return; } if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const on = (gpsGoal() || {}).pin; myPin = null; if (on) gpsPick = GPSTO().length - 1; }
+  if (gps.o && gps.o.pal && gpsPick === gps.pick && (gpsGoal() || {}).pal !== gps.o.pal) { const l = GPSTO(), k = l.findIndex(m => m && m.pal === gps.o.pal); gpsPick = k < 0 ? l.length - 1 : k; } // the friend you were following moved in the list, or can't be followed right now
+  const o = gpsGoal(); if (!o) { gps = { pts: [], len: 0 }; return; }
   const A = onRoad(P.x, P.y), B = onRoad(o.x, o.y), pts = [{ x: P.x, y: P.y }], turns = [];
   if (A.e === B.e) pts.push(...edgePts(A.e, A.s, B.s)); else { // shortest way over the junctions
     const N = nodes.length, D = new Float64Array(N).fill(1e9), F = new Array(N).fill(null), done = new Uint8Array(N), back = s => P.car && hyp(P.car.vx, P.car.vy) > 40 && (A.tx * P.car.vx + A.ty * P.car.vy) * s < 0 ? 260 : 0; D[A.e.a] = A.s + back(-1); D[A.e.b] = A.e.len - A.s + back(1);
@@ -569,5 +571,5 @@ function gpsTick(dt) {
   }
   pts.push({ x: o.x, y: o.y }); let len = 0; for (let i = 1; i < pts.length; i++) len += hyp(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
   let turn = null, run = 0; for (let i = 1; i < pts.length - 1; i++) { run += hyp(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if (!turns.includes(i) || run < 40) continue; const a = pts[Math.max(0, i - 3)], b = pts[i], c = pts[Math.min(pts.length - 1, i + 3)], q = angd(Math.atan2(b.y - a.y, b.x - a.x), Math.atan2(c.y - b.y, c.x - b.x)); if (Math.abs(q) > .62) { turn = { d: run, s: Math.sign(q) }; break; } } // only junctions count as a turn, not bends in the road
-  gps = { pts, len, turn, o };
+  gps = { pts, len, turn, o, pick: gpsPick };
 }

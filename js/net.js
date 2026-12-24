@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 34; // everybody needs the same version of the game
+const BUILD = 35; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -120,7 +120,7 @@ const NET = {
     Object.assign(ME, { dead: 0, bust: 0, fall: 0, hurt: 0, stun: 0, cuff: 0, strug: 0, broke: 0, held: 0, car: null, pass: 0, safe: 4, hp: MAXHP }); mini = act = null; this.home(); spawnHomeCar(); gpsT = 0; save(); 
   },
   goTo(q) { // jump to a friend
-    q = q || MATE; if (!this.live || ME.dead || !q) return; if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (q.dead) { hooks.toast(q.name + ' is down right now.'); return; }
+    q = q || MATE; if (!this.live || ME.dead || !q) return; if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (q.dead) { hooks.toast(q.name + ' is down right now.'); return; } if (inRed(q) !== inRed(ME)) { hooks.toast('You can’t get to ' + q.name + ' from here.'); return; } // in or out of Redline, you use the door
     const x0 = q.x / T | 0, y0 = q.y / T | 0; for (let r = 2; r < 14; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const k = idx(x0 + i, y0 + j); if (!inMap(x0 + i, y0 + j) || solid[k] || !allow[k] || !!bmap[k] !== !!bAt(q.x, q.y)) continue; const x = (x0 + i + .5) * T, y = (y0 + j + .5) * T; if (cars.some(c => hyp(c.x - x, c.y - y) < 34)) continue; ME.car = null; ME.pass = 0; ME.x = x; ME.y = y; ME.safe = 2; cam.x = x; cam.y = y; hooks.toast('You’re with ' + q.name + '.'); return; }
   },
 
