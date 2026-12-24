@@ -1296,31 +1296,31 @@ const VOICE = {
  ],
  "I broke into a bank once and didn’t take anything. I left a note. It said, get better locks.": [
   "fit-1.mp3",
-  5.57
+  6.38
  ],
  "They did. That was very rude of them.": [
   "fit-2.mp3",
-  2.69
+  2.53
  ],
  "There was one job I turned down. A company wanted locks that only open from the outside. Dozens of them. For small rooms.": [
   "fit-3.mp3",
-  7.51
+  8.23
  ],
  "I asked what it was for. They paid me to forget that I asked.": [
   "fit-4.mp3",
-  3.95
+  3.88
  ],
  "I’ve never owned a key. I pick my own front door every night. My neighbors hate me.": [
   "fit-5.mp3",
-  4.89
+  5.67
  ],
  "Oh, that’s coming out of my share.": [
   "fit-6.mp3",
-  2.37
+  2.04
  ],
  "This is wonderful. Is it always like this?": [
   "fit-7.mp3",
-  2.94
+  2.92
  ],
  "There’s a keypad on the way in here. I heard it beep when they brought me in. Five numbers.": [
   "tph-49.mp3",
