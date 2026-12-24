@@ -19,6 +19,9 @@ Up to four people can play in the same city.
 - Each player has their own wanted level. You only share it if you were in on the crime: next to each other, in the building being robbed, or seen in the same car. Going down clears yours.
 - Your own character, car and shooting run on your own device, so moving never waits on the internet, whether you host or join.
 - Press F at a friend's car to ride along. You can shoot from the passenger seat. Throw a bag at a friend and they catch it.
+- **Going down:** online you have 30 seconds before you're out. A friend can hold E next to you to get you back up, and you keep your cash and bags. Hold X to give up.
+- **Heists:** if you're out during a heist or the breakout, you watch your friends until it's over. A and D switch who you're watching. If everybody goes down, the job fails.
+- **The cops' clock:** on a heist, nobody comes before the countdown runs out, even if somebody in the street calls them.
 - When somebody finds a clue, picks up a payphone, buys something or gets chased, everybody hears about it. The car radio plays the same thing for everybody at the same time.
 - Everybody has their own color on the map. The pause menu can jump you to any friend. The city keeps going while you're in menus.
 - Everybody connects straight to the host. If the host leaves, the game ends for everybody. Some networks, school Wi-Fi especially, block that. If it won't connect, try home Wi-Fi or a phone hotspot.

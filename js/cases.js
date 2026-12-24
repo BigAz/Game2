@@ -16,11 +16,11 @@ function eachCase(f) { // once for every manhunt that's going on
   if (!split()) return f(); for (const q of MATES) if (heatOf(root(q.cs)) <= 0 && sharing(q).length) leaveCase(q); // it's over, so the next crime counts for whoever does it
   const done = new Set(); for (const q of ALL) { const c = root(q.cs); if (done.has(c)) continue; done.add(c); asCase(q, c, f); }
 }
-function joinCase(q, c) { // turns out this player was in on it
+function joinCase(q, c, quiet) { // turns out this player was in on it
   c = root(c); if (!split() || q.dead || !c || root(q.cs) === c) return; const o = root(q.cs); putAway(cur); const was = c.heat;
   if (o.heat > 0) { if (!o.unseen) c.unseen = false; c.respond = Math.min(c.respond, o.respond); } c.heat = Math.max(c.heat, o.heat); c.heatGoal = Math.max(c.heatGoal, o.heatGoal); c.force = c.force || o.force ? 1 : 0; c.lastSeen = Math.min(c.lastSeen, o.lastSeen); if (!was && o.heat > 0) { c.lost = o.lost; c.lk = o.lk; c.mark = o.mark; }
   for (const l of [cars, people]) for (const k of l) if (root(k.cs) === o) k.cs = c; o.to = c; q.cs = c; q.seenT = time; if (cur === o) cur = c; takeOut(cur);
-  if (c.heat > 0) as(q, () => { hooks.toast('You were in on it. The cops want you too.'); snd.play('up'); }); hooks.changed();
+  if (c.heat > 0) as(q, () => { quiet || hooks.toast('You were in on it. The cops want you too.'); snd.play('up'); }); hooks.changed();
 }
 function leaveCase(q) { // they're off the hook, whatever the others are doing
   if (!split()) return; const c = root(q.cs), o = sharing(q)[0]; if (!o) { asCase(q, null, forget); return; }
@@ -33,7 +33,7 @@ function rope(riding) { // who's with you when it happens. Being seen with someo
     if ((o.car && o.car === P.car) || !riding && (b && bAt(o.x, o.y) === b && !buildings[b].home) || !riding && !o.car && !P.car && hyp(o.x - P.x, o.y - P.y) < 130) joinCase(o, cur); }
 }
 function slipAway() { // the cops went after one of you and haven't seen the other for a while
-  if (!split() || heat <= 0) return; const l = ALL.filter(q => root(q.cs) === cur); if (l.length < 2) return; for (const q of l) if (q !== mark && !q.dead && time - (q.seenT || 0) > 15 && hyp(q.x - mark.x, q.y - mark.y) > 900) { const n = nameOf(mark); leaveCase(q); as(q, () => hooks.toast('You slipped away. They’re still after ' + n + '.')); return; }
+  if (!split() || heat <= 0 || holding()) return; const l = ALL.filter(q => root(q.cs) === cur); if (l.length < 2) return; for (const q of l) if (q !== mark && !q.dead && time - (q.seenT || 0) > 15 && hyp(q.x - mark.x, q.y - mark.y) > 900) { const n = nameOf(mark); leaveCase(q); as(q, () => hooks.toast('You slipped away. They’re still after ' + n + '.')); return; }
 }
 function suspects(o) { // who this cop or cop car is after
   const c = root(o.cs), l = duo().filter(q => !q.dead && root(q.cs) === c); if (heatOf(c) > 0 && l.length) return l;

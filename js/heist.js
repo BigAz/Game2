@@ -55,8 +55,16 @@ function countLoot() { // everything in the building adds up to what the job pay
 const jobLoot = (o, L) => Math.round(lootMul(o, L) * H.mul * (.9 + R() * .2));
 /* ---------- the alarm ---------- */
 const grace = () => GRACE[st.job.way || 'loud'] + (crewWith('Hacker') ? 12 : 0) + (perk('lines') || perk('radio') || perk('power') ? 30 : 0) + (st.gear.jammer ? 20 : 0);
+/* the cops' clock. On the night nobody gets there before it runs out, whatever anybody saw, heard or called in */
+const holding = () => live() && !jobRun().lo && !H.calling;
+function startClock(n) { // everybody on the job is in on it, so you all see the same countdown
+  if (split()) for (const q of others()) if (!q.dead) joinCase(q, cur, 1); H.cdT = n; if (heat > 0) { unseen = true; respond = n; } }
+function clockTick(dt) { // host
+  if (guest() || !holding() || !(H.cdT > 0)) return; H.cdT -= dt; if (H.cdT > 0) { eachCase(() => { if (heat > 0) { unseen = true; respond = H.cdT + dt; } }); return; }
+  setRun({ lo: 1 }); const q = duo().find(inside); if (q && !ALL.some(w => as(w, () => heat > 0))) as(q, () => crime(40)); // whoever set it off is gone, but they still come
+}
 function heistAlarm(b) { // cops need longer to get to this one, and they come in force
-  if (!live(b) || jobRun().alarm) return; setRun({ alarm: 1 }); b.alarm = 300; if (unseen) respond = grace(); heatGoal = Math.max(heatGoal, st.gear.crew ? 46 : 58); hooks.both('Alarm! Cops in ' + Math.round(respond) + ' seconds.');
+  if (!live(b) || jobRun().alarm) return; setRun({ alarm: 1 }); b.alarm = 300; if (!jobRun().lo) startClock(grace()); heatGoal = Math.max(heatGoal, st.gear.crew ? 46 : 58); hooks.both('Alarm! Cops in ' + Math.round(respond) + ' seconds.');
 }
 function openVault() { const v = H.vault; if (!v || !v.lock) return; v.lock = 0; NET.ev('do', v.id, 0, 0); setRun({ vo: 1 }); snd.play('door', v.x, v.y); snd.play('win'); hooks.toast('The vault’s open.'); NET.all('to', 'The vault’s open.'); }
 function goLive() { // host: get the building ready for the night
@@ -67,7 +75,7 @@ function goLive() { // host: get the building ready for the night
 function endLive() { nightOver(); if (H.b) { H.b.closed = 0; resetB(H.b); } people = people.filter(p => p.kind !== 'ally' && !p.job); for (const c of cars) if (c.ai === 'goon') c.gone = 1; }
 function heistTick(dt) {
   mobTick(dt); const J = job(), s = J ? J.s : ''; if (s !== H.was) { const w = H.was; H.was = s; H.t = H.seen = H.prog = H.sus = H.away = 0; H.ph = -1; H.on = null; if (s === 'live') { countLoot(); if (!NET.guest) goLive(); nightStart(); } else if (w === 'live') { if (!NET.guest) endLive(); else nightOver(); } if (s === 'done' && w === 'live') louNews(jobNow().news); hooks.changed(); gpsT = 0; }
-  if (H.snap && (H.snap.t += dt) > 2.4) H.snap = null; if (s === 'prep' || s === 'ready') setupsTick(dt); if (s === 'prep') { if (casing() && foundN() >= needN()) setupDone('case'); if (casing()) { openHouse(); lookTick(dt); } return; } shutHouse(); if (s !== 'live') return; if (MATE && ALL.every(q => q.dead) && !NET.guest) { heistDown(); return; } H.t += dt; const r = jobRun();
+  if (H.snap && (H.snap.t += dt) > 2.4) H.snap = null; if (s === 'prep' || s === 'ready') setupsTick(dt); if (s === 'prep') { if (casing() && foundN() >= needN()) setupDone('case'); if (casing()) { openHouse(); lookTick(dt); } return; } shutHouse(); if (s !== 'live') return; if (MATE && ALL.every(q => q.dead) && !NET.guest) { heistDown(); return; } H.t += dt; clockTick(dt); const r = jobRun();
   if (H.b) {
     let eye = 0; if (!P.dead && !P.car) H.cams.forEach((c, i) => { if (!camOff(i) && camSees(c, i, P)) eye = 1; }); H.seen = clamp(H.seen + (eye ? dt / .75 : -dt * .8), 0, 1); if (H.seen >= 1 && !r.alarm) { H.seen = 0; alarm(H.b, 'A camera caught you.'); }
     H.cams.forEach((c, i) => { if ((r.off || [])[i]) return; let hit = bullets.some(b => b.team === 0 && !b.ghost && hyp(b.x - c.x, b.y - c.y) < 13); if (!hit && P.swing > .85 && P.gun === 'fists' && !P.car && hyp(P.x + Math.cos(P.a) * 14 - c.x, P.y + Math.sin(P.a) * 14 - c.y) < 20) hit = true; if (hit) { const off = [...(r.off || [0, 0, 0, 0])]; off[i] = 1; setRun({ off }); part(c.x, c.y, 9, { v: 90, c: '#bfe0e4', r: 1.3, life: .5, k: 1 }); snd.play('glass', c.x, c.y); } });

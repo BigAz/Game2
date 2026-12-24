@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 36; // everybody needs the same version of the game
+const BUILD = 37; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -20,11 +20,13 @@ const NET = {
   hit(c, d) { if (this.guest) this.tell('hc', c.nid, d); else this.to(this.pal(c.own), 'hc', c.nid, d); }, // a car somebody else is in charge of got hurt
   to(q, ...a) { if (!this.live || !q || q === ME) return; if (this.guest && q.pid) this.tell('>', q.pid, ...a); else if (q.L && q.L.live) q.L.evq.push(['@', ...a]); }, // just this one player
   evTo(q, ...a) { if (this.live && q.L && q.L.live) q.L.evq.push(a); },
-  fx(x, y, d, ...a) { if (this.live) for (const L of this.links) if (L.live && L.fxq.length < 60 && (this.guest ? MATES : [L.m]).some(q => Math.abs(x - q.x) < d && Math.abs(y - q.y) < d)) L.fxq.push(a); }, // sounds and sparks, fine to lose
+  fx(x, y, d, ...a) { if (this.live) for (const L of this.links) if (L.live && L.fxq.length < 60 && (this.guest ? MATES : [L.m]).map(q => this.eye(q)).some(q => Math.abs(x - q.x) < d && Math.abs(y - q.y) < d)) L.fxq.push(a); }, // sounds and sparks, fine to lose
   obj(o) { if (this.live && !this.rx) this.ev('ob', objects.indexOf(o), +!!o.got, +!!o.cracked, o.sm || 0, +!!o.open, o.gr || 0, o.val || 0, o.tile && solid[o.tile] !== S.PROP ? 1 : 0); },
   trunk(c) { if (!c.mine) this.ev('ct', c.nid, c.trunk || []); },
   shot(b, o, g) { if (this.live && !b.ghost && (b.team === 0 || !this.guest)) this.ev('sh0', Math.round(b.x), Math.round(b.y), +Math.atan2(b.vy, b.vx).toFixed(3), +b.t.toFixed(2), b.dmg, b.team, o.car && b.team === 0 ? o.car.nid : o.nid || 0, b.team === 0 ? g.snd || g.id : '', ME.pid || 0); },
   car(id) { return id ? cars.find(c => c.nid === id) : null; }, who(id) { return people.find(p => p.nid === id); }, pal(pid) { return ALL.find(q => (q.pid || 0) === pid); },
+
+  eye(q) { return q.wat && this.pal(q.wat - 1) || q; }, // where they're looking from: themselves, or the friend they're watching
 
   /* ---------- connecting ---------- */
   lib() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); },
@@ -117,7 +119,7 @@ const NET = {
   },
   home() { const h = homeNow().spot; ME.x = h.x; ME.y = h.y; cam.x = ME.x; cam.y = ME.y; },
   respawn() { // the city keeps going while you're down, so only you start over
-    Object.assign(ME, { dead: 0, bust: 0, fall: 0, hurt: 0, stun: 0, cuff: 0, strug: 0, broke: 0, held: 0, car: null, pass: 0, safe: 4, hp: MAXHP }); mini = act = null; this.home(); spawnHomeCar(); gpsT = 0; save(); 
+    WATCH = null; document.body.classList.remove('killed', 'nabbed', 'downed'); Object.assign(ME, { dead: 0, down: 0, out: 0, watching: 0, bust: 0, fall: 0, hurt: 0, stun: 0, cuff: 0, strug: 0, broke: 0, held: 0, car: null, pass: 0, safe: 4, hp: MAXHP }); mini = act = null; this.home(); spawnHomeCar(); gpsT = 0; save(); 
   },
   goTo(q) { // jump to a friend
     q = q || MATE; if (!this.live || ME.dead || !q) return; if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (q.dead) { hooks.toast(q.name + ' is down right now.'); return; } if (inRed(q) !== inRed(ME)) { hooks.toast('You can’t get to ' + q.name + ' from here.'); return; } // in or out of Redline, you use the door
@@ -132,11 +134,11 @@ const NET = {
     for (const L of this.on()) { const m = { t, u }; if (L.rxT >= 0) m.e = Math.round((L.rxT + now() - L.rxL) * 10) / 10; if (L.fxq.length) { m.x = L.fxq; L.fxq = []; } if (this.guest) m.c = cars.filter(c => c.own).map(c => [...this.carRow(c), c.type, c.col, c.mine ? 1 : 0]); else { if (rows.length > 1) m.o = rows.filter(r => r[0] !== L.pid); this.snap(L, m); } this.flush(); this.put(L, 'fast', m); }
   },
   flush() { for (const L of this.links) if (L.live && L.evq.length) { const l = L.evq; L.evq = []; this.put(L, 'sure', { l }); } },
-  row(p) { const f = (p.dead ? 1 : 0) | (p.bust ? 2 : 0) | (p.pass ? 4 : 0) | (p.safe > 0 ? 8 : 0) | (p.stun > 0 ? 16 : 0) | (p.swing > .6 ? 64 : 0); return [q4(p.x), q4(p.y), Math.round(wrapA(p.a) * 100), Math.round(p.vx || 0), Math.round(p.vy || 0), GUNS.findIndex(g => g.id === p.gun), f, Math.round(p.hp), Math.round((p.cuff || 0) * 100), p.car ? p.car.nid : 0, st.hm, Math.round(p.vr || 700), p.bagv || [], p.mel || 0]; },
+  row(p) { const f = (p.dead ? 1 : 0) | (p.bust ? 2 : 0) | (p.pass ? 4 : 0) | (p.safe > 0 ? 8 : 0) | (p.stun > 0 ? 16 : 0) | (p.swing > .6 ? 64 : 0); return [q4(p.x), q4(p.y), Math.round(wrapA(p.a) * 100), Math.round(p.vx || 0), Math.round(p.vy || 0), GUNS.findIndex(g => g.id === p.gun), f, Math.round(p.hp), Math.round((p.cuff || 0) * 100), p.car ? p.car.nid : 0, st.hm, Math.round(p.vr || 700), p.bagv || [], p.mel || 0, Math.ceil(p.down || 0), p === ME ? WATCH ? (WATCH.pid || 0) + 1 : 0 : p.wat || 0]; },
   me() { const r = this.row(ME); r[11] = Math.round(viewR()); r[12] = st.bags.map(b => +bagFill(b).toFixed(1)); r[13] = Math.max(0, MELEE.findIndex(m => m.id === meleeNow().id)); return r; },
   carRow(c) { return [c.nid, q4(c.x), q4(c.y), Math.round(wrapA(c.a) * 200), Math.round(c.vx), Math.round(c.vy), (c.cop ? 1 : 0) | (c.patrol ? 2 : 0) | (c.block ? 4 : 0) | (c.boom ? 8 : 0) | (c.fire ? 16 : 0) | (c.ai ? 32 : 0) | (c.mine ? 64 : 0) | (c.crew ? 128 : 0), Math.round(c.dent * 100), Math.round((c.steer || 0) * 9)]; },
   snap(L, m) { // the part of the city around this friend
-    const C = [], Q = [], M = L.m, X = M.x, Y = M.y, K = L.known, keep = new Set();
+    const C = [], Q = [], M = L.m, V = this.eye(M), X = V.x, Y = V.y, K = L.known, keep = new Set();
     for (const c of cars) { if (c.own === L.pid || !c.mine && !ALL.some(q => q.car === c) && (Math.abs(c.x - X) > 1500 || Math.abs(c.y - Y) > 1300)) continue; keep.add(c.nid); if (!K.has(c.nid)) { K.add(c.nid); L.evq.push(['cd', c.nid, c.type, c.col, c.trunk && c.trunk.length ? c.trunk : 0]); C.push(this.carRow(c)); continue; } if (c.mvs) C.push(this.carRow(c)); }
     for (const p of people) { if (p.kind === 'pal' || Math.abs(p.x - X) > 1000 || Math.abs(p.y - Y) > 800) continue; keep.add(p.nid); if (!K.has(p.nid)) { K.add(p.nid); L.evq.push(['pd', p.nid, p.kind, p.skin, p.hair, p.shirt, p.cap || 0, p.hood ? 1 : 0, p.umb || 0, p.swat ? 1 : 0, p.gun || 0, p.b || 0, p.role || 0, p.name || 0]); } const r = [p.nid, q4(p.x), q4(p.y), Math.round(wrapA(p.a) * 100), Math.max(0, STS.indexOf(p.st)) | (p.dead ? 8 : 0) | (p.zap > 0 ? 16 : 0) | (p.down > 0 ? 32 : 0) | (p.mad ? 64 : 0) | (p.muz > 0 ? 128 : 0) | (p.aim > 0 ? 256 : 0) | (p.wind > 0 ? 512 : 0), Math.round(p.hp)]; if (p.call > 0 || p.sus > .02) r.push(Math.round((p.call || 0) * 10), Math.round((p.sus || 0) * 50)); Q.push(r); }
     for (const id of K) if (!keep.has(id)) K.delete(id); m.c = C; m.p = Q; as(M, () => m.h = [Math.round(heat * 10) / 10, Math.round(heatGoal), Math.round(respond * 10) / 10, Math.round(onWay * 10) / 10, +unseen, Math.round(lastSeen * 10) / 10, force, Math.round(lost.x), Math.round(lost.y), mark.pid || 0, M.car && M.car.hot > time ? Math.round(M.car.hot - time) : 0, +st.clock.toFixed(3)]); // the friend's own wanted level
@@ -151,7 +153,7 @@ const NET = {
     if (this.guest) this.onSnap(L, m); else this.onGuestCars(L, m.c || []); for (const [q, u] of l) q.car = this.car(u[9]) || null; if (m.x) this.onFx(L, m.x);
   },
   setMate(M, u, t) { // where a friend is and what they're holding
-    const f = u[6], d0 = M.dead; M.n = { t, x: u[0] / 4, y: u[1] / 4, vx: u[3], vy: u[4] }; M.na = u[2] / 100; M.vx = u[3]; M.vy = u[4]; M.gun = (GUNS[u[5]] || GUNS[0]).id; M.dead = f & 1; M.bust = f & 2 ? 1 : 0; M.pass = f & 4 ? 1 : 0; M.safe = f & 8 ? 1 : 0; M.stun = f & 16 ? 1 : 0; M.mel = u[13] || 0; if (f & 64 && !(M.swing > .3)) M.swing = 1; if (!M.dead) M.fall = 0; if (M.dead && !d0) { hooks.feed(M.pid, M.bust ? 'got busted.' : 'went down.'); if (!this.guest) leaveCase(M); } M.hp = u[7]; M.cuff = u[8] / 100; M.vr = u[11]; M.bagv = u[12];
+    const f = u[6], d0 = M.dead, w0 = M.down; M.down = u[14] || 0; M.wat = u[15] || 0; M.n = { t, x: u[0] / 4, y: u[1] / 4, vx: u[3], vy: u[4] }; M.na = u[2] / 100; M.vx = u[3]; M.vy = u[4]; M.gun = (GUNS[u[5]] || GUNS[0]).id; M.dead = f & 1; M.bust = f & 2 ? 1 : 0; M.pass = f & 4 ? 1 : 0; M.safe = f & 8 ? 1 : 0; M.stun = f & 16 ? 1 : 0; M.mel = u[13] || 0; if (f & 64 && !(M.swing > .3)) M.swing = 1; if (!M.dead) M.fall = 0; if (M.dead && !d0) hooks.feed(M.pid, M.bust ? 'got busted.' : M.down ? 'is down. Hold E next to them to help.' : 'went down.'); if (M.dead && !M.down && (!d0 || w0)) { if (w0) hooks.feed(M.pid, inJob() ? 'is out.' : 'didn’t make it.'); if (!this.guest) leaveCase(M); } M.hp = u[7]; M.cuff = u[8] / 100; M.vr = u[11]; M.bagv = u[12];
   },
   setCar(c, r, t, L) { const w = c.n && t > c.n.t ? clamp(angd(c.n.a, r[3] / 200) / Math.max(.02, (t - c.n.t) / 1000), -4, 4) : 0; c.n = { t, x: r[1] / 4, y: r[2] / 4, a: r[3] / 200, vx: r[4], vy: r[5], w }; const f = r[6]; c.vx = r[4]; c.vy = r[5]; c.cop = f & 1 ? 1 : 0; c.patrol = f & 2 ? 1 : 0; c.block = f & 4 ? 1 : 0; c.fire = f & 16 ? 1 : 0; c.ai = f & 32 ? f & 1 && !(f & 2) ? 'cop' : 'traffic' : null; { const was = c.mine; c.mine = f & 64 ? 1 : 0; if (c.mine && !was) tune(c); } c.crew = f & 128 ? 1 : 0; c.dent = r[7] / 100; c.hp = c.max0 * (1 - c.dent); c.steer = r[8] / 9; c.sn = (L || this.up).snapN; if (f & 8 && !c.boom) { c.boom = 1; c.t = 60; if (ME.car === c) { exitCar(true); hurtP(95, 'The car blew up.'); } } },
   newCar(id, type, col, r, o) { const c = mkCar(type, r[1] / 4, r[2] / 4, r[3] / 200, { nid: id, col, ...o }); return c; },
@@ -168,7 +170,7 @@ const NET = {
     for (const r of l) { if (this.dead.has(r[0])) continue; let c = this.car(r[0]); if (!c) { if (r[0] < 1e6) continue; cars = cars.filter(q => q.mine || ALL.some(z => z.car === q) || q.own || q.ai || hyp(q.x - r[1] / 4, q.y - r[2] / 4) > 44); c = this.newCar(r[0], r[9], r[10], r, { own: L.pid, taken: 1 }); } if (c.own !== L.pid) continue; const hot = c.hot; this.setCar(c, r, L.rxT, L); c.hot = hot; c.mine = r[11]; c.cop = c.patrol = c.block = 0; c.ai = null; }
     cars = cars.filter(c => { if (c.own !== L.pid || L.snapN - (c.sn || L.snapN) < 32) return true; if (ME.car === c) { exitCar(true); ME.car = null; ME.pass = 0; } return false; });
   },
-  onFx(L, l) { this.rx = true; try { for (const f of l) { if (f[0] === 's') SFX(f[1], f[2], f[3]); else if (f[0] === 'p') PARTS(f[1], f[2], f[3], f[4]); else if (f[0] === 'd') DECAL(f[1]); } } finally { this.rx = false; } if (!this.guest && MATES.length > 1) for (const f of l) { const x = f[0] === 's' ? f[2] : f[0] === 'p' ? f[1] : f[1].x, y = f[0] === 's' ? f[3] : f[0] === 'p' ? f[2] : f[1].y; if (x !== undefined) for (const K of this.on()) if (K !== L && K.fxq.length < 60 && Math.abs(x - K.m.x) < 900 && Math.abs(y - K.m.y) < 900) K.fxq.push(f); } },
+  onFx(L, l) { this.rx = true; try { for (const f of l) { if (f[0] === 's') SFX(f[1], f[2], f[3]); else if (f[0] === 'p') PARTS(f[1], f[2], f[3], f[4]); else if (f[0] === 'd') DECAL(f[1]); } } finally { this.rx = false; } if (!this.guest && MATES.length > 1) for (const f of l) { const x = f[0] === 's' ? f[2] : f[0] === 'p' ? f[1] : f[1].x, y = f[0] === 's' ? f[3] : f[0] === 'p' ? f[2] : f[1].y; if (x !== undefined) for (const K of this.on()) if (K !== L && K.fxq.length < 60 && Math.abs(x - this.eye(K.m).x) < 900 && Math.abs(y - this.eye(K.m).y) < 900) K.fxq.push(f); } },
   onSure(L, m) {
     L.rxAt = now(); if (m.hi) this.hello(L, m.hi); else if (m.go) this.welcome(L); else if (m.city) { this.arrive(m.city); for (const q of m.all || []) if (!MATES.some(z => z.pid === q.pid)) this.add(q, L); } else if (m.bye) this.gone(L, 'bye');
     else if (m.l && L.live) for (const e of m.l) if (L.live) { this.from = L.m; try { if (e[0] === '@') this.onAsk(L, e[1], ...e.slice(2)); else { this.rx = true; try { this.onEv(e, L); } finally { this.rx = false; } if (!this.guest) for (const K of this.on()) if (K !== L) K.evq.push(e); } } catch (er) { console.error(er); } finally { this.from = null; } } // one bad message shouldn't take the rest down with it. What one friend changed, the others need to know too
@@ -199,7 +201,7 @@ case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) 
       case 'fd': case 'ms': case 'cl': case 'ca': case 'ra': case 'nw': case 'sg': hooks.heard(k, a, b, c); pass(); break; // things everybody gets to know
       case 'rl': takeRL(a); pass(); break; case 'su': suNet(a, b); if (['ok', 'hush', 'fuse', 'pay'].includes(a)) pass(); break; case 'to': hooks.toast(a); pass(); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); else if (q && h) this.to(this.pal(q.own), 'hc', a, b); break; }
       case 'sh': if (L.team) L.team.apply(a); break; case 'kt': setKit(a === 'me' ? L.uid : a, b); if (h) for (const K of this.on()) if (K !== L) K.evq.push(['@', 'kt', L.uid, b]); break;
-      case 'ow': hurtP(a, b); break;
+      case 'ow': hurtP(a, b); break; case 'rh': ME.helpT = time; break; case 'rv': gotUp(this.pal(a)); break;
       // asked by the host
       case 'st': ME.stun = 1.3; ME.hurt = .6; cam.shake = Math.max(cam.shake, 4); break; case 'no': case 'yk': { const q = this.car(a); if (q) { q.own = 0; q.sn = this.up.snapN; if (ME.car === q) ME.pass = 1; } break; }
       // asked by a friend
@@ -225,7 +227,7 @@ case 'sh0': { bullets.push({ x: a, y: b, vx: Math.cos(c) * 860, vy: Math.sin(c) 
   crowd(dt) { // people, drawn a blink behind so they move smoothly
     const L = this.up, t = now() - L.off - clamp(L.jit * 1.4, 45, 150); for (const p of people) {
       if (p.kind === 'pal') { personTick(p, dt); continue; } if (!p.net) continue; const b = p.buf; while (b.length > 2 && b[1][0] <= t) b.shift(); const [A, B] = b; let x = A[1], y = A[2], a = A[3]; if (B) { const k = clamp((t - A[0]) / Math.max(1, B[0] - A[0]), 0, 1.6); x = lerp(A[1], B[1], k); y = lerp(A[2], B[2], k); a = A[3] + angd(A[3], B[3]) * Math.min(1, k); }
-      const d = hyp(x - p.x, y - p.y); p.x = x; p.y = y; if (!(p.pred && !B)) p.a = p.dead && p.fall > 0 ? p.a : a; if (d > .05 && d < 40 && !p.dead) { p.walk += d; p.moved = time; } p.flash -= dt; p.muz -= dt; if (p.dead) p.fall = Math.min(1, p.fall + dt * 5); p.lt = (p.lt || R() * .1) - dt; if (p.lt < 0) { p.lt = .12; p.sees = hyp(p.x - ME.x, p.y - ME.y) < 520 && los(p.x, p.y, ME.x, ME.y); }
+      const d = hyp(x - p.x, y - p.y); p.x = x; p.y = y; if (!(p.pred && !B)) p.a = p.dead && p.fall > 0 ? p.a : a; if (d > .05 && d < 40 && !p.dead) { p.walk += d; p.moved = time; } p.flash -= dt; p.muz -= dt; if (p.dead) p.fall = Math.min(1, p.fall + dt * 5); p.lt = (p.lt || R() * .1) - dt; if (p.lt < 0) { p.lt = .12; const E = WATCH || ME; p.sees = hyp(p.x - E.x, p.y - E.y) < 520 && los(p.x, p.y, E.x, E.y); }
     }
   },
   guestStep(dt) { // the friend's turn: their own character for real, the rest of the city from the host

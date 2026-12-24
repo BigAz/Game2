@@ -67,3 +67,26 @@ function carHome(force) { // it waits outside your place, with whatever is in it
 function carAt(out) { // straight off the lot
   if (NET.guest) { TEAM.sync(); NET.tell('tc', out === world.usedOut ? 2 : 3); return; } unmake(c => c.mine || (hyp(c.x - out.x, c.y - out.y) <= 50 && !inUse(c))); mkCar(myCar().t, out.x, out.y, out.a, { mine: 1, col: myCar().c });
 }
+
+/* ---------- going down, and getting back up ---------- */
+const inRedJob = () => !tale().out && (RL.s > 0 || ALL.some(q => !q.dead && inRed(q))), inJob = () => live() || inRedJob(), standing = () => MATES.filter(q => !q.dead);
+function outOfIt() { ME.out = NET.live && standing().length && (live() || inRed(ME) || RL.s === 2 && !tale().out) ? 1 : 0; } // nobody comes back into a heist on their own
+function gotUp(q) { // a friend got to you in time
+  if (!ME.dead || !(ME.down > 0)) return; Object.assign(ME, { dead: 0, down: 0, fall: 0, hurt: 0, stun: 0, cuff: 0, strug: 0, hp: Math.round(MAXHP * .4), safe: 2.5 }); snd.play('up'); hooks.toast((q ? nameOf(q) : 'A friend') + ' got you back up.'); hooks.others('is back up' + (q ? ', thanks to ' + nameOf(q) : '') + '.'); hooks.changed();
+}
+const nextWatch = d => { const l = standing(); if (l.length) WATCH = l[(l.indexOf(WATCH) + d + l.length) % l.length]; snd.play('click'); hooks.changed(); };
+let quitT = 0, wasUp = 0; function downTick(dt) { // once a frame, whatever is on the screen
+  if (!ME.dead) { if (WATCH) WATCH = null; ME.down = ME.out = ME.watching = 0; quitT = 0; }
+  else if (ME.down > 0) {
+    quitT = mode === 'play' && keys.x ? quitT + dt : 0; if (!NET.live || !standing().length || quitT > 1) { quitT = 0; loseIt(); } else if (time - (ME.helpT || -9) > .6 && (ME.down -= dt) <= 0) loseIt(); // the clock stops while somebody's helping you
+  } else if (NET.live || ME.out) {
+    if (ME.out && !(NET.live && standing().length && inJob())) { ME.out = 0; if (mode === 'dead') deadBtn(); }
+    if (mode === 'play' && (ME.watching || time - (ME.diedT || 0) > 4)) { if (ME.out) { ME.watching = 1; if (!WATCH || WATCH.dead || !MATES.includes(WATCH)) WATCH = standing().sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; } else { const w = ME.watching; respawn(); hooks.changed(); if (w) hooks.toast('It’s over. You’re back on your feet.'); } }
+  }
+  downHud();
+}
+function downHud() { // the words on the screen while you're down or watching
+  const a = $('downed'), up = ME.dead && ME.down > 0, near0 = up && standing().sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; if (up !== wasUp) { wasUp = up; document.body.classList.toggle('downed', !!up); }
+  a.hidden = !up; if (up) { const help = time - (ME.helpT || -9) < .6, d = near0 ? Math.round(hyp(near0.x - ME.x, near0.y - ME.y) / 16) * 10 : 0, t = help ? 'Somebody’s got you. Hang on.' : near0 ? near0.name + ' is ' + (d < 40 ? 'right here' : d > 990 ? (d / 1000).toFixed(1) + ' km away' : d + ' m away') + '.' : ''; if ($('dwho').textContent !== t) $('dwho').textContent = t; $('dsec').textContent = Math.ceil(ME.down); $('dbar').style.width = ME.down / DOWNT * 100 + '%'; $('dquit').style.opacity = quitT > 0 ? 1 : .75; $('dquit').textContent = quitT > 0 ? 'Giving up…' : 'Hold X to give up'; }
+  const b = $('watching'); b.hidden = !WATCH; if (WATCH) { const t = WATCH.name + '|' + standing().length; if (b.t !== t) { b.t = t; b.innerHTML = `Watching <b style="color:${PCOL[WATCH.pid]}">${esc(WATCH.name)}</b><span>${standing().length > 1 ? 'A and D to switch. ' : ''}You’re back when the heist is over.</span>`; } }
+}

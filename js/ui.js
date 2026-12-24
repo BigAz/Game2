@@ -74,7 +74,7 @@ $('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
 /* ---------- starting ---------- */
 function begin(s) {
   nightOver(); suReset(); H.snap = H.stage = null; st = s; myPin = null; people = []; cars = []; bullets = []; parts = []; decals = []; pickups = []; heat = 0; time = 0; tapT = wheelT = H.ban = 0; for (const p of ALL) p.freeT = p.seenT = p.ramT = p.runAt = 0; for (const h of world.hangs) h.live = h.cd = h.toldT = 0; floats.length = 0; heatGoal = respond = onWay = 0; unseen = false; layOut(st.seed, 1); refreshRooms(); solid.set(solid0); for (const l of [trees, lamps, props]) for (const p of l) fixOne(p); gpsPick = 0; gpsT = 0; for (const o of streetAt.values()) resetO(o); applyGates(); parkSpots.forEach(p => p.used = 0); buildings.forEach(b => { if (b) { b.live = false; if (!b.tower) resetB(b); } });
-  P.car = null; P.pass = 0; P.dead = P.bust = 0; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
+  P.car = null; P.pass = 0; P.dead = P.bust = P.down = P.out = P.watching = 0; WATCH = null; forget(); zaps.length = 0; tazeT = shoutT = 0; P.hp = MAXHP; P.gun = st.carry[0] && !(handsFull() && isLong(gunOf(st.carry[0]))) ? st.carry[0] : 'fists'; P.a = P.w = 0; const h = homeNow().spot; P.x = h.x; P.y = h.y;
   lk.x = P.x; lk.y = P.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); H.was = st.job.s || ''; denKnow(); taleReset(); radioT = 1.5; radioI = 0; AIR = null; msgs.length = 0; said.clear(); while (FEED.length) FEED.shift().e.remove(); palKey = ''; if (geraldHere() && !st.met) { msgs.push(['Gerald', GERALD_TEXT]); gpsPick = 2; } hooks.changed();
 }
 /* ---------- save files ---------- */
@@ -97,11 +97,13 @@ let bannerT = 0, endAt = 0;
 const talkReset = () => { msgs.length = 0; msgT = 0; $('msg').hidden = true; radioOn = 0; rq.length = 0; if (!NET.live) AIR = null; $('radio').hidden = true; snd.talk = 0; snd.hush(); toastT = 0; $('toast').classList.remove('on'); };
 hooks.dead = lost => {
   const bust = P.bust; document.body.classList.add(bust ? 'nabbed' : 'killed'); $('banner').classList.remove('on'); talkReset(); const why = bust ? 'The police got you.' : P.why || 'You got shot.', n = st.lostBags;
-  setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dead').classList.toggle('bust', !!bust); $('dead').querySelector('h2').textContent = bust ? 'BUSTED' : 'KIA'; $('again').textContent = bust ? 'Post bail' : 'Get back up';
+  setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dead').classList.toggle('bust', !!bust); $('dead').querySelector('h2').textContent = bust ? 'BUSTED' : 'KIA'; deadBtn();
     $('dtext').textContent = bust ? why + (n ? ' They took the ' + (n > 1 ? 'bags' : 'bag') + ' you were carrying' + (lost ? ', and bail cost ' + usd(lost) : '') + '.' : lost ? ' Bail cost ' + usd(lost) + '.' : '') : why + ' ' + (n ? 'You dropped the ' + (n > 1 ? 'bags' : 'bag') + ' where you fell' : 'You lost nothing') + (lost ? (n ? ' and' : ' but') + ' paid ' + usd(lost) + ' to the hospital.' : '.') + (n ? ' Go get ' + (n > 1 ? 'them' : 'it') + ' back.' : '');
     $('dtip').textContent = pick(bust ? ['Tap F fast when a cop grabs you. One cop is easy to shake, three aren’t.', 'When a cop raises a taser, back off or get behind a wall.', 'Keep the car moving. They can’t pull you out of a moving car.', 'Break their line of sight and they forget you.', 'Bail only touches the cash you’re carrying. What’s in your safe stays there.'] : ['Cops only shoot if you do, or once your heat hits 4.', 'Get out of sight and they lose you.', 'Heavier guns swing slower. Line up before you step out.', 'Look through a window before you kick a door.', 'A vest from Loud & Clear soaks up over half of each hit.', 'Bags in your trunk are safe, even if you’re not.', 'Going down costs half the cash you’re carrying. The safe at home costs nothing.']); endAt = performance.now(); setMode('dead', 'dead'); }, bust ? 1700 : 2200);
 };
+const deadBtn = () => { $('again').textContent = ME.out ? 'Watch your friends' : P.bust ? 'Post bail' : 'Get back up'; };
 $('again').onclick = () => { if (performance.now() - endAt < 700) return; // ignore keys you were still mashing
+  if (ME.out) { document.body.classList.remove('killed', 'nabbed'); ME.watching = 1; setMode('play'); return; } // not until the heist is over
   document.body.classList.remove('killed', 'nabbed'); respawn(); hooks.changed(); setMode('play'); };
 
 /* ---------- the rooms in your home ---------- (the shops and menus are in menus.js) */
@@ -146,7 +148,7 @@ addEventListener('keydown', e => {
   }
   if (mode === 'payday') { if (['Enter', ' ', 'e', 'Escape'].includes(e.key) && !e.repeat) { e.preventDefault(); if (TL.paper) TL.paper(); else payOver(); } return; } if (mode === 'choice') { const l = [...$('clist').children], i = l.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowUp: -1, s: 1, w: -1 }[e.key]; if (d) { e.preventDefault(); l[(i + d + l.length) % l.length].focus(); } return; } const k = keyOf(e); if (mode === 'cards' && (k === 'enter' || k === ' ') && !e.repeat) { e.preventDefault(); $('cnext').click(); return; }
   if (mode === 'shop' && !(e.repeat && !/^Arrow/.test(e.key)) && shopKeys(e)) return; if (mode === 'pause' || mode === 'shop') { if ((k === 'escape' || k === 'm' || k === 'p' || (k === 'e' && mode === 'shop')) && !e.repeat) { e.preventDefault(); setMode('play'); keys.eUsed = 1; } return; } if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (e.repeat || P.dead) return;
+  if (['w', 'a', 's', 'd', ' ', 'tab', '/', "'"].includes(k)) e.preventDefault(); if (k === 'e' && !keys.e) keys.eUsed = 0; keys[k] = true; if (e.shiftKey) keys.shift = true; if (WATCH && !e.repeat) { if (k === 'a' || k === 'q') nextWatch(-1); if (k === 'd' || k === 'e') nextWatch(1); } if (P.dead && !e.repeat && (k === 'escape' || k === 'p' || k === 'm')) { keys[k] = false; pause(); return; } if (e.repeat || P.dead) return;
   if (k === ' ' && !P.car) { mouse.down = mouse.hit = true; } if (k === 'escape' && mini) { mini = null; keys.escape = false; return; } if (k === 'escape' || k === 'p' || k === 'm') { keys[k] = false; pause(); return; } if (k === 'r') reload(); if (k === 't') { gpsPick = (gpsPick + 1) % GPSTO().length; gpsT = 0; const o = GPSTO()[gpsPick]; hooks.toast(o ? 'GPS: ' + o.l : 'GPS off'); }
   if (k >= '1' && k <= '5') { const q = carried()[k - 1]; if (q && q.melee && P.gun === 'fists') nextMelee(); else if (q) setGun(q.id); } if (k === 'g') { if (!P.car && st.bags.length) chg = 0; else dropBag(); } if (k === 'q') cycle(1);
   if (k === 'f' && (P.cuff > 0 || time < P.freeT)) { struggle(); return; } // ignore the extra taps right after you break free
@@ -155,24 +157,24 @@ addEventListener('keydown', e => {
   if (k === 'f') { if (P.car) exitCar(); else { let b = null, bd = 44; for (const c of cars) { const d = hyp(c.x - P.x, c.y - P.y) - 8; if (!c.boom && d < bd && los(P.x, P.y, c.x, c.y, blocksWalk)) { bd = d; b = c; } } if (b) enterCar(b); else hooks.toast('No car close enough.'); } hooks.changed(); }
 });
 addEventListener('keyup', e => { const k = keyOf(e); if (k === 'g') letGo(); keys[k] = false; if (k === ' ') mouse.down = false; if (k === 'shift') keys.shift = false; });
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }); cv.addEventListener('mousedown', e => { if (mode === 'play' && e.button === 0) { mouse.down = mouse.hit = true; snd.start(); } }); addEventListener('mouseup', () => mouse.down = false);
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }); cv.addEventListener('mousedown', e => { if (mode === 'play' && e.button === 0) { if (WATCH) { nextWatch(1); return; } mouse.down = mouse.hit = true; snd.start(); } }); addEventListener('mouseup', () => mouse.down = false);
 cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; if (mode === 'play' && !window.RLtest) pause(); });
 const cycle = d => { const o = carried().filter(q => (!P.car || q.melee || q.car) && !(handsFull() && isLong(q))), i = o.findIndex(q => q.id === P.gun); setGun(o[(i + d + o.length) % o.length].id); }; let wheelT = 0; addEventListener('wheel', e => { const d = e.deltaY || e.deltaX; if (mode === 'play' && time - wheelT > .12 && Math.abs(d) > 3) { wheelT = time; cycle(d > 0 ? 1 : -1); } }, { passive: true });
 
 /* ---------- loop ---------- */
 const BANK = (() => { const j = CITY.findIndex(r => r.includes('B')); return NC(CITY[j].indexOf('B'), j + 1); })(); // the title screen drifts past the bank
-function toTitle() { nightOver(); H.stage = H.snap = null; if (NET.live) NET.leave(); else if (NET.role) NET.end(true); talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = 0; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
+function toTitle() { nightOver(); H.stage = H.snap = null; if (NET.live) NET.leave(); else if (NET.role) NET.end(true); talkReset(); document.body.classList.remove('killed', 'nabbed'); P.dead = P.bust = P.down = P.out = P.watching = 0; WATCH = null; forget(); P.hurt = 0; P.hp = MAXHP; SLOT = -1; st = FRESH(); st.hm = HOMES.length - 1; people = []; cars = []; time = 0; P.car = null; P.pass = 0; P.x = BANK.x + 330; P.y = BANK.y; cam.x = P.x; cam.y = P.y; applyGates(); setMode('title', 'title'); }
 let last = 0, slow = 0, acc = 0;
 function loop(t) {
   const raw = Math.min(.1, (t - last) / 1000 || .016); last = t; if (!window.RLtest) tick(raw); requestAnimationFrame(loop);
   if (mode === 'play' && quality && !OPT.tuned) { slow = raw > .034 ? slow + raw : Math.max(0, slow - raw * 2); if (slow > 5) { OPT.hi = false; OPT.tuned = 1; $('hi').textContent = 'Off'; applyOpt(); } }
 }
 function tick(raw) {
-  if (P.dead && !NET.live) raw *= .35;
+  if (P.dead && !NET.live) raw *= .35; downTick(raw);
   if (mode === 'play' || (NET.live && !titleish())) { if (mode !== 'play' && !P.dead) P.safe = Math.max(P.safe, .3); // online, the city keeps going while you're in a menu
     for (let r = raw; r > 0; r -= 1 / 60) step(Math.min(r, 1 / 60)); if (mode === 'play') talkTick(raw); if (mode !== 'play' && !NET.live) return; if (heat > 0 !== tick.h) { tick.h = heat > 0; hooks.changed(); } }
   else if (titleish()) { time += raw; blink += 0; cam.x = BANK.x + 330 + Math.sin(time * .05) * 420; cam.y = BANK.y + Math.sin(time * .037) * 60; P.x = cam.x; P.y = cam.y; const v = view.w; for (const c of cars) if (c.ai === 'traffic') trafficAI(c, raw); if (cars.length < 16 && R() < .2) spawnTraffic(); cars = cars.filter(c => hyp(c.x - P.x, c.y - P.y) < 1300); }
-  payTick(raw); NET.frame(raw); snd.tick(raw, mode === 'play'); if (!document.hidden) frame(raw);
+  payTick(raw); NET.frame(raw); snd.tick(raw, mode === 'play'); if (!document.hidden) { if (WATCH) { P = WATCH; try { frame(raw); } finally { P = ME; } } else frame(raw); } // you see what they see
 }
 document.fonts && document.fonts.load('400 40px "Sedgwick Ave Display"').catch(() => { }); applyOpt(); toTitle(); document.fonts && document.fonts.load('800 italic 20px "Saira Condensed"').then(() => buildings.forEach(b => b && (b.rc = null))).catch(() => { });
 requestAnimationFrame(loop);
