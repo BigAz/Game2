@@ -62,11 +62,35 @@ The city is a big piece of land in the sea, with bays, lakes, small islands, a l
 
 Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
 
-There are 12 cars to buy, from a hatchback to a hypercar, 18 guns, 8 melee weapons, and a black market on the docks.
+There are 36 cars and 38 guns to buy, 8 melee weapons, and a black market on the docks. The better your home, the better the stores:
 
-- **Gun mods:** suppressor, red dot, extended mag, grip and piercing rounds. Press Mods next to a gun you own at the gun shop.
-- **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. The gun shop has a stun baton and a katana.
-- **Car upgrades:** drive your car onto either car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
+| Gun store | Where | Opens with | New there |
+|---|---|---|---|
+| Loud & Clear | The Flats | Crummy garage | Pocket pistol, Pistol, Varmint rifle, Revolver, Sawed-off |
+| Dockside Surplus | Northside Yards | Trailer in the Yards | Burst pistol, Nail gun, Machine pistol, Double barrel, Flare gun, SMG, Pump shotgun |
+| Sonny’s Sporting Goods | Lower East | Lower East rowhouse | Twin pistols, Hand cannon, Crossbow, PDW, Carbine, Lever-action rifle, Rifle |
+| Loud & Clear Uptown | Eastbank | Hill house | Auto shotgun, Marksman rifle, The Chopper, Bullpup rifle, Light machine gun |
+| The Foundry | Paper Row | Paper Row loft | Slug gun, The Bouncer, Grenade launcher, The Dragon |
+| The Prop House | Silver Canyon | Silver Canyon bungalow | Twin revolvers, Ray gun, Minigun |
+| Shield Supply | Civic Center | Civic Center flat | Smart pistol, Riot gun, Battle rifle |
+| Last Light Arms | The Point | Lighthouse | The Whisper, Rocket launcher, The Storm, Railgun |
+
+| Car lot | Where | Opens with | New there |
+|---|---|---|---|
+| Used cars | The Flats | Crummy garage | Pip, Pico, Calder, Estate, Mule, Boxer van |
+| Southgate Motors | Southgate | Southgate apartment | Checker, Sunday 64, Wayfarer, Brawler, Kaido, Ranger XL |
+| Big Sky Trucks | Millbrook | Millbrook farmhouse | Dustdevil, Mule HD, Trailhead, Box truck, Big Betty |
+| Apex Motors | Eastbank | Hill house | Vela, Stiletto, Regent, Riviera, Calder RS |
+| Strip Exotics | The Strip | Suite on the Strip | Comet GT, Monarch GT, Vipera, Redline R1 |
+| Pier Imports | Harbor Point | Harbor Point houseboat | Fjord R4, Kestrel, Hush, Nomad 6x6 |
+| Hangar 9 Motors | Skyport | Skyport hangar | The Unmarked, Bulwark, Longtail |
+| Meridian Motorcars | Downtown | Inner city condo | Sovereign, Eclipse, Zero |
+
+Better gun stores also sell everything the cheaper ones do, and every gun store has ammo and mods for any gun you own.
+
+- **Gun mods:** suppressor, red dot, extended mag, grip and piercing rounds. Pick a gun you own at any gun store.
+- **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. Sonny's has a stun baton and Loud & Clear Uptown has a katana.
+- **Car upgrades:** drive your car onto any car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
 
 ## The story
 There are no story missions, and nothing ever tells you to go do one. The story comes to you while you play, and you can ignore all of it.
@@ -103,7 +127,7 @@ All the words are in `js/story.js`.
 ## The menus are places
 Pick something up to look at it.
 
-- **Loud & Clear** has every gun on the wall. The bars show damage, speed, aim, handling and rounds next to the gun you're holding, and mods show up on the gun itself.
+- **Gun stores** hang everything on the wall: what's new there, the rest, and what you own. The bars show damage, speed, aim, handling and rounds next to the gun you're holding, and mods show up on the gun itself.
 - **Hank's** is a tool board. Buy something and only its painted outline is left.
 - **The black market** is a case in the dark, and your mouse is the flashlight.
 - **Buyers** put your loot out on the table, sorted by type.
@@ -221,6 +245,6 @@ They drive along the streets, brake for corners, and send a second car around to
 You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
 
 ## Tweaking it
-Homes, cars, guns, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

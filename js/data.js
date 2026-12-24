@@ -75,17 +75,62 @@ const CARS = {
   stunt: { name: 'The stunt car', L: 46, W: 21, acc: 440, max: 470, turn: 3.4, hp: 600, trunk: 3, val: 8000, price: 0, text: 'Made to be crashed for a living.' },
   jet: { name: 'The Runway GT', L: 50, W: 22, acc: 660, max: 690, turn: 3.3, hp: 180, trunk: 2, val: 20000, price: 0, text: 'Somebody put part of a plane in a car.' },
   bus: { name: 'Prison bus', L: 84, W: 27, acc: 235, max: 318, turn: 2, hp: 1300, trunk: 6, val: 1500, price: 0, text: 'It hasn’t moved since before you went away.' },
+  // the ones below came with the new lots. grip = holds the road better (or worse), mass = shoves other cars around, crush = what it does to them, bp = how much of a bullet gets through to you, quiet = electric
+  pip: { name: 'Pip', L: 33, W: 17, acc: 125, max: 190, turn: 3.6, hp: 60, trunk: 1, val: 120, price: 650, text: 'Smaller than your couch. Turns like a shopping cart.' },
+  taxi: { name: 'Checker', L: 46, W: 21, acc: 175, max: 252, turn: 2.9, hp: 145, trunk: 4, val: 420, price: 6800, text: 'An old taxi. The meter still runs.' },
+  low: { name: 'Sunday 64', L: 51, W: 21, acc: 190, max: 268, turn: 2.4, hp: 150, trunk: 4, val: 800, price: 9800, text: 'Long, low, and in no hurry.' },
+  camper: { name: 'Wayfarer', L: 57, W: 24, acc: 110, max: 200, turn: 2.15, hp: 240, trunk: 8, val: 700, price: 12500, text: 'There’s a bed in there. And room for 8 bags.' },
+  drift: { name: 'Kaido', L: 42, W: 20, acc: 335, max: 335, turn: 3.35, hp: 95, trunk: 1, val: 1400, price: 16500, grip: .5, text: 'The back end never stops moving.' },
+  buggy: { name: 'Dustdevil', L: 38, W: 23, acc: 390, max: 335, turn: 3.7, hp: 90, trunk: 1, val: 1700, price: 29000, grip: 1.3, text: 'A seat, an engine and some pipes.' },
+  crew: { name: 'Mule HD', L: 55, W: 23, acc: 215, max: 290, turn: 2.45, hp: 340, trunk: 7, val: 2000, price: 34000, mass: 1.4, text: 'The Mule, all grown up.' },
+  jeep: { name: 'Trailhead', L: 43, W: 23, acc: 255, max: 302, turn: 2.95, hp: 260, trunk: 4, val: 2100, price: 39000, grip: 1.35, text: 'Square, tough, holds on in the rain.' },
+  mover: { name: 'Box truck', L: 62, W: 26, acc: 140, max: 238, turn: 2.1, hp: 420, trunk: 12, val: 1500, price: 46000, mass: 1.8, text: 'Room for 12 bags. Drives like a house.' },
+  monster: { name: 'Big Betty', L: 56, W: 32, acc: 265, max: 305, turn: 2.55, hp: 900, trunk: 3, val: 6000, price: 125000, mass: 3, crush: 7, text: 'Other cars are just speed bumps.' },
+  conv: { name: 'Riviera', L: 46, W: 21, acc: 305, max: 368, turn: 3.05, hp: 110, trunk: 2, val: 2900, price: 78000, text: 'Roof down, radio up.' },
+  rs: { name: 'Calder RS', L: 45, W: 21, acc: 370, max: 398, turn: 3.15, hp: 170, trunk: 4, val: 3900, price: 112000, text: 'Looks like a family car. It isn’t one.' },
+  gt: { name: 'Monarch GT', L: 49, W: 21, acc: 425, max: 472, turn: 3.15, hp: 190, trunk: 4, val: 5600, price: 260000, text: 'Very fast, with a real trunk.' },
+  viper: { name: 'Vipera', L: 45, W: 22, acc: 515, max: 540, turn: 3.4, hp: 120, trunk: 1, val: 9000, price: 330000, text: 'All angles. It looks fast when it’s parked.' },
+  rally: { name: 'Fjord R4', L: 42, W: 20, acc: 475, max: 455, turn: 3.6, hp: 210, trunk: 3, val: 6000, price: 380000, grip: 1.9, text: 'Rain? What rain?' },
+  roadster: { name: 'Kestrel', L: 39, W: 19, acc: 505, max: 492, turn: 3.95, hp: 105, trunk: 1, val: 7000, price: 460000, grip: 1.35, text: 'Goes where you look.' },
+  hush: { name: 'Hush', L: 47, W: 21, acc: 640, max: 465, turn: 3.25, hp: 180, trunk: 4, val: 8000, price: 540000, grip: 1.2, quiet: 1, text: 'Electric. Gone before anybody hears it.' },
+  nomad: { name: 'Nomad 6x6', L: 61, W: 25, acc: 305, max: 362, turn: 2.6, hp: 850, trunk: 10, val: 9000, price: 620000, mass: 2, grip: 1.3, text: 'Six wheels, ten bags, no worries.' },
+  pursuit: { name: 'The Unmarked', L: 46, W: 21, acc: 480, max: 505, turn: 3.25, hp: 420, trunk: 4, val: 9000, price: 780000, mass: 1.3, text: 'The airport police sold it by mistake.' },
+  apc: { name: 'Bulwark', L: 53, W: 26, acc: 335, max: 378, turn: 2.7, hp: 1300, trunk: 8, val: 12000, price: 950000, mass: 2.4, bp: .3, text: 'Bullets just make it dirty.' },
+  lm: { name: 'Longtail', L: 53, W: 23, acc: 595, max: 612, turn: 3.55, hp: 150, trunk: 1, val: 16000, price: 1200000, grip: 1.45, text: 'A race car with a license plate.' },
+  king: { name: 'Sovereign', L: 57, W: 23, acc: 425, max: 462, turn: 2.95, hp: 650, trunk: 8, val: 16000, price: 1500000, bp: .55, mass: 1.5, text: 'Bulletproof, quiet, and the seats warm up.' },
+  eclipse: { name: 'Eclipse', L: 47, W: 22, acc: 630, max: 642, turn: 3.6, hp: 150, trunk: 2, val: 20000, price: 1900000, grip: 1.25, text: 'You see the tail lights. Then you don’t.' },
+  zero: { name: 'Zero', L: 46, W: 23, acc: 710, max: 672, turn: 3.85, hp: 200, trunk: 2, val: 25000, price: 2800000, grip: 1.55, text: 'They made three. This is the one that’s for sale.' },
   police: { name: 'Police car', L: 45, W: 20, acc: 225, max: 262, turn: 2.9, hp: 130, trunk: 2, val: 0, price: 0 },
 };
 const topSpeed = k => 1 / (1 / k.max + .15 / k.acc); // what it really reaches on the road
-const USED_LOT = ['hatch', 'sedan', 'wagon', 'pickup', 'van', 'muscle'], APEX = ['suv', 'coupe', 'sport', 'lux', 'super', 'hyper'];
+/* Gun stores and car lots. hm = the home that opens that part of town, so the better your home, the better the store.
+   stock = what's new there. Gun stores also sell everything the cheaper ones do. roof, floor and hf (how tall) are for the building */
+const STORES = [
+  { id: 'loud', k: 'guns', hm: 0, name: 'Loud & Clear', roof: '#5a5f45', wall: 'peg', stock: ['pocket', 'pistol', 'plink', 'revolver', 'sawed'], text: 'Cheap guns, no questions.' },
+  { id: 'dock', k: 'guns', hm: 1, name: 'Dockside Surplus', roof: '#4d6248', wall: 'steel', stock: ['burst', 'nail', 'machine', 'double', 'flare', 'smg', 'shotgun'], text: 'It fell off a boat. Lots of boats.' },
+  { id: 'sonny', k: 'guns', hm: 3, name: 'Sonny’s Sporting Goods', roof: '#8a4a2c', wall: 'panel', stock: ['duals', 'cannon', 'crossbow', 'pdw', 'carbine', 'lever', 'rifle'], text: 'Hunting season is all year here.' },
+  { id: 'uptown', k: 'guns', hm: 5, name: 'Loud & Clear Uptown', roof: '#5a5f45', wall: 'peg', stock: ['autoshot', 'marksman', 'tommy', 'bull', 'lmg'], text: 'Same owner, better lighting.' },
+  { id: 'foundry', k: 'guns', hm: 6, name: 'The Foundry', roof: '#54433f', wall: 'brick', stock: ['slug', 'bouncer', 'launcher', 'dragon'], text: 'They make their own. Some of it even works twice.' },
+  { id: 'props', k: 'guns', hm: 8, name: 'The Prop House', roof: '#a8763a', wall: 'foam', stock: ['cowboy', 'raygun', 'mini'], text: 'Movie guns. The labels say fake. The labels are wrong.' },
+  { id: 'shield', k: 'guns', hm: 10, name: 'Shield Supply', roof: '#3f4f63', wall: 'steel', stock: ['smart', 'riot', 'battle'], text: 'Where the police shop. You’re not the police, but they don’t check.' },
+  { id: 'last', k: 'guns', hm: 13, name: 'Last Light Arms', roof: '#2c3440', wall: 'foam', stock: ['whisper', 'rocket', 'storm', 'rail'], text: 'The best guns in the city. For the last thing you’ll ever need them for.' },
+  { id: 'used', k: 'cars', hm: 0, name: 'Used cars', look: 'used', stock: ['pip', 'hatch', 'sedan', 'wagon', 'pickup', 'van'], text: 'No refunds.' },
+  { id: 'south', k: 'cars', hm: 2, name: 'Southgate Motors', look: 'used', roof: '#8a3a4a', stock: ['taxi', 'low', 'camper', 'muscle', 'drift', 'suv'], text: 'Every car has a story. Don’t ask.' },
+  { id: 'bigsky', k: 'cars', hm: 4, name: 'Big Sky Trucks', look: 'used', roof: '#8a2f26', floor: 'SAND', stock: ['buggy', 'crew', 'jeep', 'mover', 'monster'], text: 'If it fits on a normal road, they don’t sell it.' },
+  { id: 'apex', k: 'cars', hm: 5, name: 'Apex Motors', look: 'apex', roof: '#23272c', stock: ['coupe', 'sport', 'lux', 'conv', 'rs'], text: 'Please don’t touch the paint.' },
+  { id: 'exotic', k: 'cars', hm: 7, name: 'Strip Exotics', look: 'apex', roof: '#7a2f6a', hf: .24, palms: 1, neon: 1, stock: ['super', 'gt', 'viper', 'hyper'], text: 'Win big, drive home in one.' },
+  { id: 'pier', k: 'cars', hm: 9, name: 'Pier Imports', look: 'apex', roof: '#2f6a8a', floor: 'WOOD', palms: 1, stock: ['rally', 'roadster', 'hush', 'nomad'], text: 'Straight off the boat.' },
+  { id: 'hangar', k: 'cars', hm: 11, name: 'Hangar 9 Motors', look: 'apex', roof: '#7d8a92', floor: 'CONC', hf: .2, stock: ['pursuit', 'apc', 'lm'], text: 'They test them on the runway.' },
+  { id: 'meridian', k: 'cars', hm: 12, name: 'Meridian Motorcars', look: 'apex', roof: '#3d5566', hf: .42, stock: ['king', 'eclipse', 'zero'], text: 'By appointment. You’re the appointment.' },
+];
+const storeOf = id => STORES.find(s => s.id === id), storesOf = k => STORES.filter(s => s.k === k), storesAt = n => STORES.filter(s => s.hm === n);
 const TRAFFIC = [ // what people drive in each part of town, poorest first
-  ['junker', 'junker', 'junker', 'hatch', 'hatch', 'sedan', 'pickup'],
-  ['junker', 'hatch', 'sedan', 'pickup', 'pickup', 'van', 'van'],
-  ['junker', 'hatch', 'sedan', 'sedan', 'wagon', 'pickup', 'van', 'muscle'],
-  ['hatch', 'sedan', 'wagon', 'suv', 'muscle', 'coupe', 'van', 'sedan'],
-  ['sedan', 'suv', 'suv', 'lux', 'coupe', 'coupe', 'sport', 'wagon'],
-  ['lux', 'suv', 'coupe', 'sport', 'sport', 'super', 'sedan', 'lux'],
+  ['junker', 'junker', 'junker', 'hatch', 'hatch', 'sedan', 'pickup', 'pip'],
+  ['junker', 'hatch', 'sedan', 'pickup', 'pickup', 'van', 'van', 'pip', 'mover'],
+  ['junker', 'hatch', 'sedan', 'sedan', 'wagon', 'pickup', 'van', 'muscle', 'low', 'camper', 'crew'],
+  ['hatch', 'sedan', 'wagon', 'suv', 'muscle', 'coupe', 'van', 'sedan', 'taxi', 'taxi', 'drift', 'jeep'],
+  ['sedan', 'suv', 'suv', 'lux', 'coupe', 'coupe', 'sport', 'wagon', 'taxi', 'conv', 'rs', 'jeep'],
+  ['lux', 'suv', 'coupe', 'sport', 'sport', 'super', 'sedan', 'lux', 'taxi', 'taxi', 'conv', 'gt'],
 ];
 
 // Guns. turn = how fast it swings toward your mouse, lower is heavier. hand = handgun. len = how long it looks.
@@ -113,6 +158,28 @@ const GUNS = [
   { id: 'fang', name: 'Fang’s revolver', dmg: 74, rate: .4, mag: 8, spread: .012, turn: 4, reload: 1.4, kick: 6, car: 1, hand: 1, len: 8.5, snd: 'revolver', price: 2600, ammo: 16, ammoCost: 50, prize: 1 },
   { id: 'harpoon', name: 'Harpoon gun', dmg: 175, rate: 1, mag: 1, spread: .004, turn: 2.4, reload: 1.4, kick: 4, far: 1.3, len: 19, snd: 'twang', quiet: 1, bow: 1, thru: 1, price: 9000, ammo: 6, ammoCost: 90, prize: 1 },
   { id: 'gold', name: 'Old Sterling’s pistol', dmg: 88, rate: .3, mag: 10, spread: .009, turn: 4.6, reload: 1.1, kick: 5, car: 1, hand: 1, len: 8, snd: 'revolver', price: 9000, ammo: 20, ammoCost: 90, prize: 1 },
+  // New ones go at the end, because online games send a gun as its number in this list.
+  // v = bullet speed, burn = seconds on fire, bn = bounces, sm = finds people by itself, wl = how much wall it goes through, spin = seconds to spin up, odd = no suppressor or special rounds, fx = how the shot looks
+  { id: 'plink', name: 'Varmint rifle', dmg: 27, rate: .26, mag: 10, spread: .012, turn: 3.6, reload: 1.5, kick: 1.2, far: 1.15, len: 14, snd: 'pistol', wood: 1, price: 650, ammo: 30, ammoCost: 25 },
+  { id: 'nail', name: 'Nail gun', dmg: 17, rate: .13, mag: 24, spread: .06, turn: 4.2, reload: 1.6, kick: .6, auto: 1, car: 1, hand: 1, len: 7, snd: 'pip', quiet: 1, far: .5, odd: 1, fx: 'nail', price: 1900, ammo: 48, ammoCost: 40 },
+  { id: 'flare', name: 'Flare gun', dmg: 34, burn: 5, rate: .9, mag: 1, spread: .02, turn: 4.2, reload: 1.3, kick: 3, car: 1, hand: 1, len: 7, snd: 'whoosh', v: 520, far: 1.3, odd: 1, fx: 'flare', price: 2600, ammo: 10, ammoCost: 60 },
+  { id: 'duals', name: 'Twin pistols', dmg: 24, rate: .13, mag: 28, spread: .055, turn: 3.9, reload: 1.9, kick: 2, auto: 1, car: 1, hand: 1, dual: 1, len: 6, snd: 'pistol', price: 6400, ammo: 56, ammoCost: 70 },
+  { id: 'lever', name: 'Lever-action rifle', dmg: 64, rate: .42, mag: 9, spread: .012, turn: 2.7, reload: 2, kick: 5, far: 1.3, len: 17, snd: 'revolver', wood: 1, price: 9400, ammo: 27, ammoCost: 90 },
+  { id: 'tommy', name: 'The Chopper', dmg: 24, rate: .07, mag: 75, spread: .085, turn: 2.5, reload: 2.4, kick: 2.4, auto: 1, len: 14, snd: 'smg', wood: 1, price: 36000, ammo: 150, ammoCost: 140 },
+  { id: 'bull', name: 'Bullpup rifle', dmg: 39, rate: .095, mag: 36, spread: .028, turn: 3.1, reload: 1.7, kick: 2.4, auto: 1, far: 1.15, len: 12, snd: 'rifle', price: 44000, ammo: 72, ammoCost: 160 },
+  { id: 'slug', name: 'Slug gun', dmg: 210, rate: .85, mag: 5, spread: .01, turn: 2.4, reload: 2.2, kick: 11, far: 1.1, ap: 1, len: 16, snd: 'shotgun', price: 58000, ammo: 15, ammoCost: 180 },
+  { id: 'bouncer', name: 'The Bouncer', dmg: 46, rate: .16, mag: 24, spread: .03, turn: 3, reload: 1.7, kick: 2.2, auto: 1, bn: 3, far: 1.6, len: 12, snd: 'boing', odd: 1, fx: 'bounce', price: 66000, ammo: 48, ammoCost: 200 },
+  { id: 'dragon', name: 'The Dragon', dmg: 6, pellets: 3, burn: 3, rate: .05, mag: 150, spread: .16, turn: 2, reload: 2.8, kick: .6, auto: 1, v: 430, far: .56, thru: 1, len: 15, snd: 'flame', odd: 1, fx: 'flame', price: 98000, ammo: 150, ammoCost: 300 },
+  { id: 'cowboy', name: 'Twin revolvers', dmg: 78, rate: .22, mag: 12, spread: .022, turn: 3.7, reload: 2.2, kick: 6, auto: 1, car: 1, hand: 1, dual: 1, len: 7.5, snd: 'revolver', price: 130000, ammo: 36, ammoCost: 260 },
+  { id: 'raygun', name: 'Ray gun', dmg: 66, rate: .22, mag: 20, spread: .004, turn: 4.3, reload: 1.5, kick: .8, car: 1, hand: 1, quiet: 1, thru: 1, v: 2000, far: .56, len: 7.5, snd: 'laser', odd: 1, fx: 'laser', price: 190000, ammo: 40, ammoCost: 300 },
+  { id: 'mini', name: 'Minigun', dmg: 24, rate: .032, mag: 300, spread: .09, turn: 1, reload: 4.2, kick: 2, auto: 1, spin: .7, len: 20, snd: 'mini', odd: 1, price: 260000, ammo: 300, ammoCost: 700 },
+  { id: 'riot', name: 'Riot gun', dmg: 9, stun: 3.5, rate: .5, mag: 8, spread: .03, turn: 3, reload: 2, kick: 5, len: 13, snd: 'thump', odd: 1, fx: 'bean', price: 150000, ammo: 24, ammoCost: 120 },
+  { id: 'battle', name: 'Battle rifle', dmg: 64, rate: .13, mag: 30, spread: .016, turn: 2.3, reload: 1.9, kick: 3.6, auto: 1, far: 1.4, len: 18, snd: 'rifle', price: 340000, ammo: 60, ammoCost: 320 },
+  { id: 'smart', name: 'Smart pistol', dmg: 44, rate: .15, mag: 18, spread: .05, turn: 5, reload: 1.2, kick: 1.5, car: 1, hand: 1, sm: 1, v: 620, far: 1.4, len: 8, snd: 'pistol', odd: 1, fx: 'smart', price: 420000, ammo: 54, ammoCost: 380 },
+  { id: 'whisper', name: 'The Whisper', dmg: 260, rate: 1, mag: 6, spread: .001, turn: 2, reload: 2.2, kick: 5, far: 2.2, quiet: 1, thru: 1, len: 24, snd: 'pip', price: 700000, ammo: 18, ammoCost: 450 },
+  { id: 'rocket', name: 'Rocket launcher', dmg: 0, blast: 1, big: 1.8, pow: 3, rate: 1.2, mag: 1, spread: .006, turn: 1.5, reload: 2.4, kick: 12, v: 640, far: 1.7, len: 20, snd: 'whoosh', odd: 1, fx: 'rocket', price: 950000, ammo: 6, ammoCost: 2400 },
+  { id: 'storm', name: 'The Storm', dmg: 20, pellets: 9, rate: .17, mag: 32, spread: .15, turn: 2.2, reload: 2.6, kick: 6, auto: 1, len: 16, snd: 'shotgun', price: 1200000, ammo: 64, ammoCost: 900 },
+  { id: 'rail', name: 'Railgun', dmg: 900, rate: 1.5, mag: 4, spread: 0, turn: 1.7, reload: 2.8, kick: 14, thru: 1, pc: 1, wl: 4, v: 2600, far: .95, len: 22, snd: 'rail', odd: 1, fx: 'rail', price: 1600000, ammo: 12, ammoCost: 1800 },
 ];
 // Things you swing. reach = how far, r = how wide, stun = seconds they stay down, at = who sells it. Press 1 again to switch.
 const MELEE = [
@@ -123,17 +190,17 @@ const MELEE = [
   { id: 'crowbar', name: 'Crowbar', dmg: 45, rate: .46, reach: 17, r: 15, len: 10, c: '#7e2620' },
   { id: 'machete', name: 'Machete', dmg: 72, rate: .5, reach: 19, r: 18, sweep: 1, len: 12, c: '#b9c2c6', price: 650, at: 'tools', text: 'Hits everyone in front of you.' },
   { id: 'sledge', name: 'Sledgehammer', dmg: 115, rate: 1, reach: 20, r: 18, stun: 1.7, sweep: 1, len: 15, c: '#6d5436', head: 1, price: 1400, at: 'tools', text: 'Slow and huge. Doors and glass cases break in one hit.' },
-  { id: 'baton', name: 'Stun baton', dmg: 30, rate: .55, reach: 17, r: 15, stun: 2.6, len: 9, c: '#3a6ad0', price: 2200, at: 'guns', text: 'They go down and stay down for a bit.' },
-  { id: 'katana', name: 'Katana', dmg: 125, rate: .46, reach: 23, r: 20, sweep: 1, len: 17, c: '#e4ebee', price: 9000, at: 'guns', quiet: 1, text: 'Long reach, clean cut. Hits everyone in front of you.' },
+  { id: 'baton', name: 'Stun baton', dmg: 30, rate: .55, reach: 17, r: 15, stun: 2.6, len: 9, c: '#3a6ad0', price: 2200, at: 'guns', hm: 3, text: 'They go down and stay down for a bit.' },
+  { id: 'katana', name: 'Katana', dmg: 125, rate: .46, reach: 23, r: 20, sweep: 1, len: 17, c: '#e4ebee', price: 9000, at: 'guns', hm: 5, quiet: 1, text: 'Long reach, clean cut. Hits everyone in front of you.' },
   { id: 'pin', name: 'The Kingpin’s pin', dmg: 110, rate: .62, reach: 21, r: 20, stun: 2, sweep: 1, len: 13, c: '#f0eadc', price: 12000, at: 'boss', text: 'A bowling pin the size of your leg.' },
 ];
 // Gun mods. price is a share of the gun's price (k), never less than min
 const MODS = [
-  { id: 'sup', name: 'Suppressor', k: .45, min: 220, text: 'Almost silent. Only people right next to you hear it.', ok: g => !g.pellets && !g.quiet && !g.blast },
+  { id: 'sup', name: 'Suppressor', k: .45, min: 220, text: 'Almost silent. Only people right next to you hear it.', ok: g => !g.pellets && !g.quiet && !g.blast && !g.odd },
   { id: 'sight', name: 'Red dot sight', k: .35, min: 150, text: 'Much tighter shots, a bit more range.', ok: g => !g.blast },
   { id: 'mag', name: 'Extended mag', k: .3, min: 140, text: 'Half again as many rounds before you reload.', ok: g => g.mag > 2 },
   { id: 'grip', name: 'Grip', k: .3, min: 140, text: 'Less kick. Swings and reloads faster.', ok: () => true },
-  { id: 'ap', name: 'Piercing rounds', k: .5, min: 300, text: 'A quarter more damage, and they go through shields.', ok: g => !g.pellets && !g.blast },
+  { id: 'ap', name: 'Piercing rounds', k: .5, min: 300, text: 'A quarter more damage, and they go through shields.', ok: g => !g.pellets && !g.blast && !g.odd && !g.ap },
 ];
 // Car upgrades. cost is a share of the car's price, one number per level
 const TUNES = [

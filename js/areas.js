@@ -65,12 +65,12 @@ function gateTick(dt) { // bump into a barrier and it tells you what opens it
 const homeNow = () => world.homes[st.hm], nextHome = () => HOMES[st.hm + 1];
 function buyHome() {
   const h = nextHome(); if (!h || st.stash.cash < h.price) return false; st.stash.cash -= h.price; // homes are paid for out of the safe
-  st.hm++; applyGates(); snd.play('win'); gpsPick = st.met ? 1 : 2; gpsT = 0; save();
+  st.hm++; applyGates(); snd.play('win'); gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === (st.met ? 'Home' : 'Gerald'))); gpsT = 0; save();
   louNews('home'); hooks.opened(h, st.hm === HOMES.length - 1); hooks.changed(); return true;
 }
 
 /* ---------- cars you own ---------- */
-const myCar = () => st.cars[st.car], saleCol = {}, colorFor = t => saleCol[t] || (saleCol[t] = pick(NICE[t] || PAINT)), fixPrice = q => Math.round(CARS[q.t].price * .08 / 10) * 10;
+const myCar = () => st.cars[st.car], saleCol = {}, colorFor = t => saleCol[t] || (saleCol[t] = pick(NICE[t] || PAINT)), fixPrice = q => Math.round(Math.min(CARS[q.t].price, 900000) * .08 / 10) * 10;
 const spawnHomeCar = () => { if (!(P.car && P.car.mine)) carHome(); }, friendHasCar = () => MATES.find(q => q.car && q.car.mine && !q.pass);
 function buyCar(t, out) {
   const k = CARS[t], busy = friendHasCar(); if (st.cash < k.price) return; if (!busy && st.trunk.length > k.trunk) { hooks.toast('Too many bags for that trunk. Sell some first.'); return; }

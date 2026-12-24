@@ -66,7 +66,7 @@ function carHome(force) { // it waits outside your place, with whatever is in it
   const h = homeNow().park, q = myCar(); unmake(c => c.mine || (hyp(c.x - h.x, c.y - h.y) <= 34 && !inUse(c))); mkCar(q.t, h.x, h.y, h.a, { mine: 1, col: q.c });
 }
 function carAt(out) { // straight off the lot
-  if (NET.guest) { TEAM.sync(); NET.tell('tc', out === world.usedOut ? 2 : 3); return; } unmake(c => c.mine || (hyp(c.x - out.x, c.y - out.y) <= 50 && !inUse(c))); mkCar(myCar().t, out.x, out.y, out.a, { mine: 1, col: myCar().c });
+  if (NET.guest) { TEAM.sync(); NET.tell('tc', 2 + world.carlots.findIndex(l => l.out === out)); return; } unmake(c => c.mine || (hyp(c.x - out.x, c.y - out.y) <= 50 && !inUse(c))); mkCar(myCar().t, out.x, out.y, out.a, { mine: 1, col: myCar().c });
 }
 
 /* ---------- going down, and getting back up ---------- */

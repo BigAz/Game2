@@ -5,7 +5,7 @@ const fistGuns = {}, fistGun = () => { const m = meleeNow(); return fistGuns[m.i
 function nextMelee() { const l = MELEE.filter(ownMelee); if (l.length < 2) return; st.mel = l[(l.findIndex(m => m.id === meleeNow().id) + 1) % l.length].id; snd.play('click'); hooks.toast(meleeNow().name); }
 
 /* ---------- mods ---------- */
-const modsOf = id => (st.mods && st.mods[id]) || [], modCost = (g, m) => Math.max(m.min, Math.round(g.price * m.k / 10) * 10), modCache = new Map();
+const modsOf = id => (st.mods && st.mods[id]) || [], modCost = (g, m) => Math.max(m.min, Math.round(Math.min(g.price, 160000) * m.k / 10) * 10), modCache = new Map();
 function modGun(id) { // the gun with everything you bolted onto it
   const l = modsOf(id), g = gunOf(id); if (!l.length) return g; const key = id + l.join(); let q = modCache.get(key); if (q) return q; q = { ...g }; const has = m => l.includes(m);
   if (has('sup')) { q.quiet = 1; q.sup = 1; q.len += 5; q.snd = 'pip'; } if (has('sight')) { q.spread *= .5; q.far = (q.far || 1) * 1.15; q.turn *= 1.08; q.dot = 1; } if (has('mag')) q.mag = Math.round(q.mag * 1.5); if (has('grip')) { q.kick *= .5; q.turn *= 1.16; q.reload *= .78; } if (has('ap')) { q.dmg *= 1.25; q.ap = 1; }
