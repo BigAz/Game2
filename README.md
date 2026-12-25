@@ -127,6 +127,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | F at a car | Get in or out |
 | E | Use, buy, sell, stow bags |
 | Shift | Run |
+| Right click or C (hold) | Aim. The camera slides out ahead of you and your shots are tighter, but you can't see beside you, and you walk slower |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch weapons. 1 is melee, press it again to swap |
 | R | Reload |
@@ -141,6 +142,7 @@ Open the same link on your phone and turn it sideways. The touch controls show u
 
 - **Left thumb:** walk. Push further to run. In a car, point where you want to go and the car turns that way.
 - **Right thumb:** aim. Push all the way out to shoot. A quick tap shoots at whoever's closest.
+- **The crosshair button:** tap it to aim farther ahead, tap it again to stop.
 - **Buttons** only show up when they do something. The red one is for tapping (smash, grab, break free), the dark one is for using things. Hold it if it fills up.
 - In a car there's **Brake** (keep holding it to back up) and **Drift**.
 - Tap the small map to pause, and tap your gun to switch weapons.

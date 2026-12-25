@@ -302,7 +302,7 @@ function spawnTraffic(cop) { const pat = cop === 'patrol', o = cop === true ? lk
 let copN = 0;
 const COPCARS = [0, 1, 2, 3, 4, 5], COPFOOT = [0, 2, 3, 5, 7, 9]; // most police cars and officers on foot at each heat level
 const onFoot = () => people.reduce((n, p) => n + (p.kind === 'cop' && !p.dead && ours(p)), 0), chasing = () => cars.reduce((n, c) => n + (c.cop && !c.patrol && !c.boom && ours(c) ? 1 : 0), 0);
-const viewR = () => view.w / 2 / cam.z * 1.15;
+const viewR = () => view.w / 2 / cam.z * 1.15 + (AIM.k ? hyp(cam.x - ME.x, cam.y - ME.y) : 0); // aiming lets you see farther, so nobody shows up out of thin air there
 function nextStreet(c) { // pick where to go at the end of this street, and the line to take through the junction
   const e = edges[c.e], n = endOf(e, c.dir), h = roadP(e, c.dir, e.len, 0), o = n.arms.filter(p => p.e !== e && edgeOpen(p.e)); let w = 0, f = c.hunting && o.length ? huntStreet(c, n, o, h) : null; if (!f) for (const p of o) { const k = .5 + Math.max(0, Math.cos(p.a) * h.tx + Math.sin(p.a) * h.ty) * 1.2; w += k; if (R() * w < k) f = p.e; } f = f || e;
   const dir = f === e ? -c.dir : f.a === n.id ? 1 : -1; c.nx = { e: f, dir }; c.nt = turnPath(n, e, c.dir, f, dir);
@@ -485,8 +485,8 @@ function playerTick(dt) {
   const th = TC.on && !mini, ix = th ? TC.mx * TC.mv : (keys.d ? 1 : 0) - (keys.a ? 1 : 0), iy = th ? TC.my * TC.mv : (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
   if (P.car) { const c = P.car; if (!P.pass) { if (TC.on) tcDrive(c); else { c.thr = -iy; c.st = ix; c.brake = !!keys[' ']; } } P.x = c.x; P.y = c.y; P.vx = c.vx; P.vy = c.vy; }
   else {
-    const n = hyp(ix, iy) || 1; P.sprint = (TC.on ? TC.run : keys.shift) && (ix || iy) && P.stam > .02 && !P.spent; P.stam = clamp(P.stam + (P.sprint ? -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
-    const sp = (P.sprint ? 112 : TC.on ? 60 * clamp(TC.mag * 1.5, .3, 1) : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
+    const n = hyp(ix, iy) || 1; P.sprint = (TC.on ? TC.run : keys.shift) && (ix || iy) && P.stam > .02 && !P.spent && !P.aim; P.stam = clamp(P.stam + (P.sprint ? -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
+    const sp = (P.sprint ? 112 : TC.on ? 60 * clamp(TC.mag * 1.5, .3, 1) : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.aim ? .65 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
     P.x += P.vx * dt; P.y += P.vy * dt; P.walk += hyp(P.vx, P.vy) * dt; for (const p of props) if (!p.down && Math.abs(p.x - P.x) < 12 && Math.abs(p.y - P.y) < 12) { const dx = P.x - p.x, dy = P.y - p.y, d = hyp(dx, dy) || 1; if (d < 11) { P.x = p.x + dx / d * 11; P.y = p.y + dy / d * 11; } } offBlocks(P, 6.8); pushOut(P, 6.8, blocksWalk); carPush(P, 6);
   }
   aimTick(dt);

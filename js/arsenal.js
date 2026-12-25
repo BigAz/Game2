@@ -18,7 +18,7 @@ function swing(g) { // one hit with whatever is in your hand
   for (const r of [8, 16, g.reach + 6]) { const x = P.x + Math.cos(P.a) * r, y = P.y + Math.sin(P.a) * r; if (tileAt(x, y) === S.GLASS) { breakGlass(idx(x / T | 0, y / T | 0), P.a); break; } }
 }
 function fireGun(g) { // one pull of the trigger, or one round of a burst
-  st.mags[g.id]--; P.flash = g.quiet ? .015 : .05; for (let k = 0; k < (g.pellets || 1); k++) shoot(P, P.a + (R() - .5) * 2 * g.spread, g, g.dmg, 0); P.w += (R() - .5) * g.kick * .5; cam.shake = Math.max(cam.shake, g.kick * (g.quiet ? .4 : .7)); snd.play(gunSound(g)); if (!g.bow) part(P.x + Math.cos(P.a) * 9, P.y + Math.sin(P.a) * 9, 1, { v: 70, a: P.a + Math.PI / 2, arc: .7, c: '#c9a04a', r: 1.2, life: .5, k: 1 });
+  st.mags[g.id]--; P.flash = g.quiet ? .015 : .05; for (let k = 0; k < (g.pellets || 1); k++) shoot(P, P.a + (R() - .5) * 2 * g.spread * (P.aim ? .6 : 1), g, g.dmg, 0); P.w += (R() - .5) * g.kick * .5; cam.shake = Math.max(cam.shake, g.kick * (g.quiet ? .4 : .7)); snd.play(gunSound(g)); if (!g.bow) part(P.x + Math.cos(P.a) * 9, P.y + Math.sin(P.a) * 9, 1, { v: 70, a: P.a + Math.PI / 2, arc: .7, c: '#c9a04a', r: 1.2, life: .5, k: 1 });
   noise(P.x, P.y, g.quiet ? 75 : 380); if (patrolSees(g.quiet ? 150 : 340)) crime(24); else if (people.some(p => !p.dead && p.kind === 'cop' && seen(p))) crime(4); if (heat > 0 && copEyes()) goDeadly('You opened fire. They’re shooting back.'); const b = inB(); if (b && !b.tower && !b.home && !g.quiet) b_hot(b);
 }
 function burstTick(dt, g) { if (!(P.bq > 0)) return; if ((P.bt -= dt) > 0) return; if (st.mags[g.id] > 0 && g.burst) fireGun(g); P.bq--; P.bt = .07; }
