@@ -22,7 +22,7 @@ function funMarks() { // the closest one of each
 function funAct() {
   if (P !== ME || P.dead || P.car || mini || live() || inRedJob()) return null; const w = (k, x, y, label, o) => ({ k: 'fun', w: k, x, y, label, hold: 0, ...o }), at = (q, r) => hyp(P.x - q.x, P.y - q.y) < r, no = (x, y) => hunted() ? w('no', x, y, 'Not with cops around') : null; const b = hallAt();
   if (b) { const s = hallSpots(b); for (const m of s.m) if (at(m, 17)) return no(m.x, m.y) || w('arcade', m.x, m.y - m.up * 6, 'Play ' + ARC[m.g].n, { g: m.g }); for (let i = 0; i < s.t.length; i++) if (Math.abs(P.x - s.t[i].x) < 62 && Math.abs(P.y - s.t[i].y) < 44) { const q = funWho('pool', b.id + '.' + i); return no(s.t[i].x, s.t[i].y) || w('pool', s.t[i].x, s.t[i].y, q ? 'Play pool against ' + q.name : 'Play pool', { id: b.id + '.' + i, q }); } return null; }
-  const f = fightLot(); if (f && hyp(P.x - f.x, P.y - f.y) < 118 && FC.here) { const q = funWho('fight', f.i); return no(f.x, f.y) || w('fight', f.x, f.y, q ? 'Fight ' + q.name : 'Talk to Mama Dukes', { id: f.i, q }); }
+  const f = fightLot(); if (f && FC.here && hyp(P.x - f.x, P.y - f.y) < 122) { const q = funWho('fight', f.i), m = ringSpots(f)[MAMA]; return no(m.x, m.y) || w('fight', m.x, m.y, q ? 'Fight ' + q.name : 'Talk to Mama Dukes', { id: f.i, q }); }
   const p = fishSpot(); if (p) return no(P.x, P.y) || w('fish', P.x, P.y, 'Fish here'); return null;
 }
 function funDo(a) { if (a.w === 'no') { hooks.toast(a.label); return; } if (P.gun !== 'fists' && a.w !== 'fish') P.gun = 'fists'; if (a.w === 'arcade') arcadeOpen(a.g); else if (a.w === 'fish') fishStart(); else if (a.w === 'pool') a.q ? poolJoin(a.q, a.id) : poolMenu(a.id); else if (a.w === 'fight') a.q ? fightJoin(a.q, a.id) : fightMenu(a.id); }
