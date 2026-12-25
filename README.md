@@ -228,6 +228,7 @@ None of this is a mission, and it doesn't pay much.
 From chapter 2 on, Juno holds a race meet every night. The flag on your map shows where. Drive up and press E.
 
 - **Small money** or **big money**: four cars, and the first one back takes everything.
+- Every car in a race runs the same: same top speed, same pickup, same turning. A Rust Bucket has the same shot as a race car, so the best driver wins. Online, a friend in a slow car gets matched to the fastest car in the race. It goes back to normal after.
 - **Your car or theirs**: one on one. You need two cars before anybody lets you do this.
 - Win five and Juno races you for her own car, which you can't buy.
 

@@ -6,7 +6,7 @@
 const WX = { k: '', a: 0, t: 0, next: 210, snow: 0, out: null, zaps: 0, last: '', tell: 0, tr: [], phone: 0, noise: null, flake: null, chunks: new Map(), said: '' };
 const WXT = { fog: ['Fog’s rolling in. Cops can’t see as far.', 'The fog’s clearing up.'], storm: ['There’s a big storm coming in.', 'The storm’s moving on.'], snow: ['It’s snowing. Go easy on the brakes.', 'It stopped snowing.'] };
 const wxA = k => WX.k === k ? WX.a : 0, wxCalm = () => live() || inRedJob(); // on a heist the weather stays out of it
-const fogK = () => 1 - .56 * wxA('fog'), slip = c => WX.snow > .05 && !deepAt(c) ? Math.min(1, WX.snow * 1.15) * clamp(1.5 - (c.grip || 1) * .5, .2, 1.1) : 0; // how badly this car slides right now
+const fogK = () => 1 - .56 * wxA('fog'), slip = (c, gr = c.grip) => WX.snow > .05 && !deepAt(c) ? Math.min(1, WX.snow * 1.15) * clamp(1.5 - (gr || 1) * .5, .2, 1.1) : 0; // how badly this car slides right now
 const wxCell = (x, y) => cellOf(x / T, y / T), wxOut = (x, y) => { const o = WX.out; if (!o) return false; const [i, j] = wxCell(x, y); return o.l.some(q => q[0] === i && q[1] === j); }, noPower = b => !!WX.out && !b.op && !b.deep && !(live() && b === H.b) && wxOut((b.x + b.w / 2) * T, (b.y + b.h / 2) * T);
 function wxStart(k, t) { if (WX.k === k) { WX.t = t; return; } WX.k = k; WX.t = t; WX.last = k; WX.zaps = 0; if (k) wxSay(WXT[k][0]); }
 const wxSay = s => { if (quietNow() || !live()) hooks.toast(s); };

@@ -225,10 +225,10 @@ function mkCar(type, x, y, a, o) { const c = Object.assign({ nid: NET.id(), own:
 const backMax = c => clamp(c.max * .34, 72, 115); // top speed in reverse: about as fast as you can run
 function drive(c, dt) {
   const ca = Math.cos(c.a), sa = Math.sin(c.a); let f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
-  const sl = slip(c), wet = (c.brake ? 1.3 : 4.6) * (c.hold || 1) * (c.grip || 1) * (1 - .64 * sl); // wet road: the back end slides
-  const rm = backMax(c); f += c.thr * c.acc * (c.thr < 0 && f > 0 ? 2.2 : c.thr < 0 ? .6 * Math.max(0, 1 + f / rm) : 1 - Math.max(0, f) / c.max) * dt; if (c.thr < 0 && f < -rm) f = lerp(f, -rm, 1 - Math.exp(-2 * dt)); f *= Math.exp(-(c.thr ? .15 : .9) * dt); if (c.brake) f *= Math.exp(-1.6 * (1 - .5 * sl) * dt);
+  const E = evenOut(c), sl = slip(c, E.grip), wet = (c.brake ? 1.3 : 4.6) * (E.hold || 1) * (E.grip || 1) * (1 - .64 * sl); // wet road: the back end slides
+  const rm = backMax(E); f += c.thr * E.acc * (c.thr < 0 && f > 0 ? 2.2 : c.thr < 0 ? .6 * Math.max(0, 1 + f / rm) : 1 - Math.max(0, f) / E.max) * dt; if (c.thr < 0 && f < -rm) f = lerp(f, -rm, 1 - Math.exp(-2 * dt)); f *= Math.exp(-(c.thr ? .15 : .9) * dt); if (c.brake) f *= Math.exp(-1.6 * (1 - .5 * sl) * dt);
   l *= Math.exp(-wet * dt); c.steer = lerp(c.steer || 0, c.st, Math.min(1, dt * 7));
-  c.a += c.steer * c.turn * clamp(f / 110, -1, 1) * (1 - .3 * clamp(Math.abs(f) / 340, 0, 1)) * (c.brake ? 1.35 : 1) * dt;
+  c.a += c.steer * E.turn * clamp(f / 110, -1, 1) * (1 - .3 * clamp(Math.abs(f) / 340, 0, 1)) * (c.brake ? 1.35 : 1) * dt;
   const cb = Math.cos(c.a), sb = Math.sin(c.a); c.slip = Math.abs(l); c.f = f;
   // most of the old velocity carries on, so the car turns before it changes direction
   const ox = f * ca - l * sa, oy = f * sa + l * ca, nx = f * cb - l * sb, ny = f * sb + l * cb; c.vx = lerp(ox, nx, .72); c.vy = lerp(oy, ny, .72);

@@ -77,7 +77,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   const HOOD = {}; for (const [k, l] of Object.entries({ i4: 'junker pip hatch sedan wagon taxi buggy', i6: 'coupe sport rs drift rally conv roadster gt', v8: 'muscle low monster suv lux king stunt limo police pursuit jeep iron pickup crew', v12: 'super hyper viper lm eclipse zero gold1 jet', dsl: 'van camper mover washvan tow garbage armor swat bus apc nomad', ev: 'hush' })) for (const t of l.split(' ')) HOOD[t] = k;
   const EN = new WeakMap();
   function motor(c, dt) { // revs, from how fast you're going and which gear that would be
-    let e = EN.get(c); if (!e) EN.set(c, e = { g: 0, r: .1, up: 0 }); const m = MOTOR[HOOD[c.type] || 'i4'], v = Math.abs(c.f === undefined ? Math.hypot(c.vx, c.vy) : c.f), top = 1 / (1 / c.max + .15 / c.acc), n = m[2], hi = i => top * Math.pow((i + 1) / n, .82) * 1.03; e.up -= dt;
+    let e = EN.get(c); if (!e) EN.set(c, e = { g: 0, r: .1, up: 0 }); const m = MOTOR[HOOD[c.type] || 'i4'], v = Math.abs(c.f === undefined ? Math.hypot(c.vx, c.vy) : c.f), top = topSpeed(evenOut(c)), n = m[2], hi = i => top * Math.pow((i + 1) / n, .82) * 1.03; e.up -= dt;
     if (e.g < n - 1 && v > hi(e.g) * .96) { e.g++; e.up = .16; } else if (e.g > 0 && v < hi(e.g - 1) * .72) e.g--; const thr = Math.max(0, Math.abs(c.thr || 0)); let r = clamp(v / hi(e.g), 0, 1.04); if (thr && e.g === 0) r = Math.max(r, .34 * thr); if (e.up > 0) r *= .82; e.r += (r - e.r) * (1 - Math.exp(-dt * (r > e.r ? 9 : 6))); e.thr = (e.thr || 0) + (thr * (e.up > 0 ? .2 : 1) - (e.thr || 0)) * (1 - Math.exp(-dt * 12)); return e;
   }
   function engine(k, c, dt, v0, dop, cut0, pan) { // two recordings, low and high revs, blended
