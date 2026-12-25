@@ -2183,5 +2183,400 @@ const VOICE = {
   "loufog.mp3",
   9.6,
   100.5
+ ],
+ "Tomorrow you walk out of here. First thing, you go to Dot’s, and you eat a burger for me. Promise.": [
+  "cut-tin.mp3",
+  4.87,
+  0.12
+ ],
+ "And don’t cry at the gate. People will see.": [
+  "cut-tin.mp3",
+  2.13,
+  5.74
+ ],
+ "Me? What did I do? Hey. Where are we going?": [
+  "cut-tin.mp3",
+  2.05,
+  8.61
+ ],
+ "See? In and out. Nobody even knows we’re here.": [
+  "cut-tin.mp3",
+  2.13,
+  11.41
+ ],
+ "They brought chairs.": [
+  "cut-tin.mp3",
+  1.07,
+  14.29
+ ],
+ "That’s a pair of threes, man. I can see them in your glasses.": [
+  "cut-tin.mp3",
+  3.2,
+  16.11
+ ],
+ "You already owe me your lunch, your left shoe and two hours of phone.": [
+  "cut-tin.mp3",
+  3.12,
+  20.06
+ ],
+ "Who was that?": [
+  "cut-tin.mp3",
+  0.89,
+  23.93
+ ],
+ "Then tell her the sink’s broken.": [
+  "cut-tin.mp3",
+  1.54,
+  25.57
+ ],
+ "Two o’clock. The warehouse. No alarms, no dogs, nobody. We’re going to be rich by breakfast.": [
+  "cut-tin.mp3",
+  5.17,
+  27.87
+ ],
+ "What? Relax. Nobody’s listening. It’s us and that one guy.": [
+  "cut-tin.mp3",
+  3.15,
+  33.79
+ ],
+ "He’s going to come get me, you know.": [
+  "cut-tin.mp3",
+  1.61,
+  37.69
+ ],
+ "You’ll see.": [
+  "cut-tin.mp3",
+  0.81,
+  40.05
+ ],
+ "Any day now.": [
+  "cut-tin.mp3",
+  0.95,
+  41.61
+ ],
+ "Not you. Him. Get up.": [
+  "cut-more.mp3",
+  1.35,
+  0.12
+ ],
+ "Redline.": [
+  "cut-more.mp3",
+  0.82,
+  2.22
+ ],
+ "You’re late. We brought chairs.": [
+  "cut-more.mp3",
+  1.67,
+  3.78
+ ],
+ "Somebody’s robbing us.": [
+  "cut-more.mp3",
+  1.74,
+  6.2
+ ],
+ "Somebody’s robbing everybody. It’s that kind of city.": [
+  "cut-more.mp3",
+  3.36,
+  8.7
+ ],
+ "And if somebody starts collecting them?": [
+  "cut-more.mp3",
+  2.4,
+  12.81
+ ],
+ "Double or nothing.": [
+  "cut-more.mp3",
+  1.33,
+  15.95
+ ],
+ "Put the cards away. She’s coming.": [
+  "cut-more.mp3",
+  1.8,
+  18.04
+ ],
+ "That’s the Landlord.": [
+  "cut-more.mp3",
+  1.23,
+  20.59
+ ],
+ "He’s in my hotel. He bought a suite. He tipped the bellman.": [
+  "cut-more.mp3",
+  3.88,
+  22.57
+ ],
+ "That’s not funny.": [
+  "cut-more.mp3",
+  1.28,
+  27.19
+ ],
+ "He moved out.": [
+  "cut-more.mp3",
+  1.07,
+  29.23
+ ],
+ "Where to?": [
+  "cut-more.mp3",
+  1.03,
+  31.04
+ ],
+ "Nine places.": [
+  "cut-more.mp3",
+  1.18,
+  32.82
+ ],
+ "Nine?": [
+  "cut-more.mp3",
+  0.75,
+  34.75
+ ],
+ "He keeps buying houses.": [
+  "cut-more.mp3",
+  1.66,
+  36.26
+ ],
+ "Forty people. No bodies, and no jail I can call.": [
+  "cut-more.mp3",
+  3.88,
+  38.66
+ ],
+ "Ellis Ward. Went out for milk.": [
+  "cut-more.mp3",
+  2.78,
+  43.29
+ ],
+ "Go home, Vance.": [
+  "cut-more.mp3",
+  1.61,
+  46.82
+ ],
+ "Captain, where do they all go?": [
+  "cut-more.mp3",
+  1.96,
+  49.18
+ ],
+ "Where do who go?": [
+  "cut-more.mp3",
+  1.31,
+  51.9
+ ],
+ "She kept a list. Forty names, up on the wall like that. Who keeps a list?": [
+  "cut-more.mp3",
+  5.09,
+  53.95
+ ],
+ "It’s me. Somebody’s still counting.": [
+  "cut-more.mp3",
+  2.4,
+  59.79
+ ],
+ "What things?": [
+  "cut-more.mp3",
+  0.96,
+  62.94
+ ],
+ "I’m leaving town. We’re all leaving town.": [
+  "cut-more.mp3",
+  2.22,
+  64.65
+ ],
+ "Who?": [
+  "cut-more.mp3",
+  0.79,
+  67.62
+ ],
+ "How many beds did you say you had?": [
+  "cut-more.mp3",
+  2.22,
+  69.17
+ ],
+ "This one’s free.": [
+  "cut-more.mp3",
+  1.19,
+  72.14
+ ],
+ "They were out of the good kind.": [
+  "cut-more.mp3",
+  1.75,
+  74.07
+ ],
+ "There was a line.": [
+  "cut-more.mp3",
+  1.22,
+  76.57
+ ],
+ "Yeah, that’s the one. Got out with forty bucks, and just bought a trailer.": [
+  "cut-ger.mp3",
+  3.64,
+  0.12
+ ],
+ "No, I’m not going to say hello. Okay. I’m going to say hello.": [
+  "cut-ger.mp3",
+  5.5,
+  4.51
+ ],
+ "First time over the river? Look at that. Somebody left a bike outside with no lock on it. It’s just sitting there.": [
+  "cut-ger.mp3",
+  6.14,
+  10.76
+ ],
+ "You keep looking at my hand. I had ten fingers when I had a brother. That’s all I’m saying. Watch the road.": [
+  "cut-ger.mp3",
+  5.65,
+  17.65
+ ],
+ "I know this place. I printed these here. Four hundred of them. Ellis. My little brother.": [
+  "cut-ger.mp3",
+  4.38,
+  24.05
+ ],
+ "A lady came to see me. She wanted names. People nobody would miss. She paid by the name.": [
+  "cut-ger.mp3",
+  5.18,
+  29.18
+ ],
+ "I said no. So she shut the car door on my hand, and she told me to think about it.": [
+  "cut-ger.mp3",
+  4.33,
+  35.11
+ ],
+ "That Friday, Ellis went out for milk.": [
+  "cut-ger.mp3",
+  3.06,
+  40.19
+ ],
+ "I never stopped looking. So when I heard they took Tino, I went and stood in the rain outside your place.": [
+  "cut-ger.mp3",
+  5.61,
+  44.0
+ ],
+ "This came under my door. There’s no name on it. It smells like coffee.": [
+  "cut-ger.mp3",
+  3.88,
+  50.36
+ ],
+ "Forty names. Bed nineteen. Ellis Ward.": [
+  "cut-ger.mp3",
+  4.83,
+  54.99
+ ],
+ "Eleven years. He’s alive. I’m going to yell at him so much.": [
+  "cut-ger.mp3",
+  5.51,
+  60.57
+ ],
+ "I’m not crying. That’s jet fuel.": [
+  "cut-ger.mp3",
+  2.16,
+  66.83
+ ],
+ "Fourteen homes. You know what’s funny? You only ever needed one, with two beds.": [
+  "cut-ger.mp3",
+  4.28,
+  69.74
+ ],
+ "Whatever’s left to do, do it. Then go get your boy.": [
+  "cut-ger.mp3",
+  2.96,
+  74.77
+ ],
+ "You’re eleven years late.": [
+  "cut-ger.mp3",
+  1.51,
+  78.48
+ ],
+ "Twelve of you. Twelve numbers. Nobody gets through my door without all of them.": [
+  "cut-land.mp3",
+  5.08,
+  0.12
+ ],
+ "Then I make up another bed.": [
+  "cut-land.mp3",
+  2.2,
+  5.95
+ ],
+ "Is he comfortable? Good. I get paid either way.": [
+  "cut-land.mp3",
+  4.57,
+  8.9
+ ],
+ "You must be the new neighbor. I love what you did to get it.": [
+  "cut-land.mp3",
+  3.76,
+  14.22
+ ],
+ "Me? I’m in beds. I’ve got forty of them. They’re always full.": [
+  "cut-land.mp3",
+  3.76,
+  18.73
+ ],
+ "That’s a big house for one person. Was somebody else supposed to be here?": [
+  "cut-land.mp3",
+  4.61,
+  23.24
+ ],
+ "There’s a small hole in your left shoe. You should get that looked at.": [
+  "cut-land.mp3",
+  3.94,
+  28.6
+ ],
+ "Then he tipped with your money.": [
+  "cut-land.mp3",
+  1.79,
+  33.3
+ ],
+ "Look at the lamps. I’m not laughing.": [
+  "cut-land.mp3",
+  2.23,
+  35.84
+ ],
+ "I want him alive. I already made the bed.": [
+  "cut-land.mp3",
+  2.98,
+  38.82
+ ],
+ "Ten homes. I counted. You and I collect the same thing, you know.": [
+  "cut-land.mp3",
+  4.33,
+  42.55
+ ],
+ "The difference is, somebody lives in all of mine.": [
+  "cut-land.mp3",
+  3.18,
+  47.62
+ ],
+ "Stop taking my numbers, and I’ll let you visit him. Just once. Good night.": [
+  "cut-land.mp3",
+  6.86,
+  51.56
+ ],
+ "Pack their things. If the last lamp goes out, we move everybody.": [
+  "cut-land.mp3",
+  4.08,
+  59.17
+ ],
+ "Go ahead. I never liked any of you.": [
+  "cut-land.mp3",
+  2.43,
+  64.0
+ ],
+ "Let him come.": [
+  "cut-land.mp3",
+  1.37,
+  67.18
+ ],
+ "Hello? ...Hello?": [
+  "cut-land.mp3",
+  3.63,
+  69.3
+ ],
+ "Forty.": [
+  "cut-land.mp3",
+  1.37,
+  73.67
+ ],
+ "That’s not funny. Turn the lights back on.": [
+  "cut-land.mp3",
+  2.89,
+  75.79
  ]
 };

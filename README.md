@@ -107,6 +107,16 @@ The city keeps track of you too. The radio and the newspaper give you a name bas
 
 All the words are in `js/story.js`.
 
+### Cutscenes
+Every chapter opens with a short one when you move into the new place, and there's one at the very end. Each one shows you a bit more of what's going on behind your back: who runs Redline, why Gerald helps you, and what Tino's up to in there. None of them give you a mission.
+
+- Click, tap or press Space for the next line. Esc or the Skip button skips the whole thing.
+- To watch one again, pause and open the You tab. Pick a chapter, or click one of your homes.
+- Some of them change with what you've done: your nickname, your car, how many big scores you've finished, and what happened to Detective Vance.
+- **Online,** everybody gets the cutscene when somebody buys the next home. If you're being chased or you're driving, yours waits until you're not busy. The city keeps going while you watch, but nothing can hurt you.
+
+The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutart.js`, and `js/cutscene.js` plays them.
+
 ## Controls
 | Key | What it does |
 |---|---|

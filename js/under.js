@@ -100,7 +100,7 @@ const redGoal = () => tale().out || inPrison() ? null : inRed(ME) ? ['Redline', 
 /* ---------- he's home ---------- */
 function homeScene() {
   const t = tale(); if (t.out) return; if (inPrison() && !guest()) endJob(1, 3, true); RL.done = 1; t.out = 1; t.outT = st.played; t.loud = RL.all ? 2 : RL.al; const q = TINO_OUT.end[t.end || (t.solved ? 'know' : '')]; talkReset(); people = people.filter(p => !p.tino); louNews('free'); save(); snd.play('win'); snd.score(0); RL.s = 3; palKey = '';
-  cards([['Tino', TINO_OUT.home[0]], ['Tino', TINO_OUT.home[1]], ['Tino', q], ['Gerald', TINO_OUT.gerald]], () => paper(PAPER_OUT.head, [PAPER_OUT.quiet, PAPER_OUT.shots, PAPER_OUT.loud][t.loud], () => { setMode('play'); hooks.stage('Tino’s home', 'The city’s still yours'); if (VOICE[TINO_OUT.nar]) snd.say(TINO_OUT.nar); hooks.tip('Tino’s out front with Gerald and the crew. Ask him to ride along. He’ll come on the bank job now, too.'); hooks.changed(); }));
+  cutscene('end', () => paper(PAPER_OUT.head, [PAPER_OUT.quiet, PAPER_OUT.shots, PAPER_OUT.loud][t.loud], () => { setMode('play'); hooks.stage('Tino’s home', 'The city’s still yours'); if (VOICE[TINO_OUT.nar]) snd.say(TINO_OUT.nar); hooks.tip('Tino’s out front with Gerald and the crew. Ask him to ride along. He’ll come on the bank job now, too.'); hooks.changed(); }));
 }
 function paper(head, sub, then) { // the last front page, and how it all went
   const el = $('payday'), n = nickName(), t = tale(), row = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`, stars = Object.values(st.did || {}).reduce((q, d) => q + (d.s || 0), 0), gangs = Object.values(st.dens || {}).filter(d => d.n).length; el.classList.add('solo');
