@@ -2185,398 +2185,398 @@ const VOICE = {
   100.5
  ],
  "Tomorrow you walk out of here. First thing, you go to Dot’s, and you eat a burger for me. Promise.": [
-  "cut-tin.mp3",
-  4.87,
+  "cs-tin.mp3",
+  6.3,
   0.12
  ],
  "And don’t cry at the gate. People will see.": [
-  "cut-tin.mp3",
-  2.13,
-  5.74
+  "cs-tin.mp3",
+  2.75,
+  7.17
  ],
  "Me? What did I do? Hey. Where are we going?": [
-  "cut-tin.mp3",
-  2.05,
-  8.61
+  "cs-tin.mp3",
+  3.34,
+  10.67
  ],
  "See? In and out. Nobody even knows we’re here.": [
-  "cut-tin.mp3",
-  2.13,
-  11.41
+  "cs-tin.mp3",
+  3.03,
+  14.76
  ],
  "They brought chairs.": [
-  "cut-tin.mp3",
-  1.07,
-  14.29
+  "cs-tin.mp3",
+  1.77,
+  18.53
  ],
  "That’s a pair of threes, man. I can see them in your glasses.": [
-  "cut-tin.mp3",
-  3.2,
-  16.11
+  "cs-tin.mp3",
+  3.4,
+  21.05
  ],
  "You already owe me your lunch, your left shoe and two hours of phone.": [
-  "cut-tin.mp3",
-  3.12,
-  20.06
+  "cs-tin.mp3",
+  3.85,
+  25.19
  ],
  "Who was that?": [
-  "cut-tin.mp3",
-  0.89,
-  23.93
+  "cs-tin.mp3",
+  0.73,
+  29.79
  ],
  "Then tell her the sink’s broken.": [
-  "cut-tin.mp3",
-  1.54,
-  25.57
+  "cs-tin.mp3",
+  1.71,
+  31.26
  ],
  "Two o’clock. The warehouse. No alarms, no dogs, nobody. We’re going to be rich by breakfast.": [
-  "cut-tin.mp3",
-  5.17,
-  27.87
+  "cs-tin.mp3",
+  6.25,
+  33.72
  ],
  "What? Relax. Nobody’s listening. It’s us and that one guy.": [
-  "cut-tin.mp3",
-  3.15,
-  33.79
+  "cs-tin.mp3",
+  4.62,
+  40.71
  ],
  "He’s going to come get me, you know.": [
-  "cut-tin.mp3",
-  1.61,
-  37.69
+  "cs-tin.mp3",
+  1.47,
+  46.08
  ],
  "You’ll see.": [
-  "cut-tin.mp3",
-  0.81,
-  40.05
+  "cs-tin.mp3",
+  0.9,
+  48.29
  ],
  "Any day now.": [
-  "cut-tin.mp3",
+  "cs-tin.mp3",
   0.95,
-  41.61
+  49.95
  ],
  "Not you. Him. Get up.": [
-  "cut-more.mp3",
-  1.35,
-  0.12
+  "cs-more.mp3",
+  2.65,
+  20.31
  ],
  "Redline.": [
-  "cut-more.mp3",
-  0.82,
-  2.22
+  "cs-more.mp3",
+  0.89,
+  23.71
  ],
  "You’re late. We brought chairs.": [
-  "cut-more.mp3",
-  1.67,
-  3.78
+  "cs-more.mp3",
+  2.4,
+  25.34
  ],
  "Somebody’s robbing us.": [
-  "cut-more.mp3",
+  "cs-more.mp3",
   1.74,
-  6.2
+  50.65
  ],
  "Somebody’s robbing everybody. It’s that kind of city.": [
-  "cut-more.mp3",
-  3.36,
-  8.7
+  "cs-more.mp3",
+  4.04,
+  0.12
  ],
  "And if somebody starts collecting them?": [
-  "cut-more.mp3",
-  2.4,
-  12.81
+  "cs-more.mp3",
+  2.82,
+  53.13
  ],
  "Double or nothing.": [
-  "cut-more.mp3",
-  1.33,
-  15.95
+  "cs-more.mp3",
+  1.2,
+  67.32
  ],
  "Put the cards away. She’s coming.": [
-  "cut-more.mp3",
-  1.8,
-  18.04
+  "cs-more.mp3",
+  2.17,
+  69.27
  ],
  "That’s the Landlord.": [
-  "cut-more.mp3",
-  1.23,
-  20.59
+  "cs-more.mp3",
+  1.31,
+  72.18
  ],
  "He’s in my hotel. He bought a suite. He tipped the bellman.": [
-  "cut-more.mp3",
-  3.88,
-  22.57
+  "cs-more.mp3",
+  4.57,
+  56.7
  ],
  "That’s not funny.": [
-  "cut-more.mp3",
-  1.28,
-  27.19
+  "cs-more.mp3",
+  1.33,
+  62.01
  ],
  "He moved out.": [
-  "cut-more.mp3",
-  1.07,
-  29.23
+  "cs-more.mp3",
+  0.88,
+  28.49
  ],
  "Where to?": [
-  "cut-more.mp3",
-  1.03,
-  31.04
+  "cs-more.mp3",
+  0.95,
+  74.24
  ],
  "Nine places.": [
-  "cut-more.mp3",
-  1.18,
-  32.82
+  "cs-more.mp3",
+  1.31,
+  30.11
  ],
  "Nine?": [
-  "cut-more.mp3",
-  0.75,
-  34.75
+  "cs-more.mp3",
+  0.71,
+  75.93
  ],
  "He keeps buying houses.": [
-  "cut-more.mp3",
-  1.66,
-  36.26
+  "cs-more.mp3",
+  1.74,
+  32.17
  ],
  "Forty people. No bodies, and no jail I can call.": [
-  "cut-more.mp3",
-  3.88,
-  38.66
+  "cs-more.mp3",
+  4.28,
+  4.91
  ],
  "Ellis Ward. Went out for milk.": [
-  "cut-more.mp3",
-  2.78,
-  43.29
+  "cs-more.mp3",
+  2.46,
+  9.93
  ],
  "Go home, Vance.": [
-  "cut-more.mp3",
-  1.61,
-  46.82
+  "cs-more.mp3",
+  1.4,
+  34.65
  ],
  "Captain, where do they all go?": [
-  "cut-more.mp3",
-  1.96,
-  49.18
+  "cs-more.mp3",
+  2.18,
+  13.15
  ],
  "Where do who go?": [
-  "cut-more.mp3",
-  1.31,
-  51.9
+  "cs-more.mp3",
+  2.15,
+  36.8
  ],
  "She kept a list. Forty names, up on the wall like that. Who keeps a list?": [
-  "cut-more.mp3",
-  5.09,
-  53.95
+  "cs-more.mp3",
+  5.8,
+  39.69
  ],
  "It’s me. Somebody’s still counting.": [
-  "cut-more.mp3",
-  2.4,
-  59.79
+  "cs-more.mp3",
+  2.26,
+  46.24
  ],
  "What things?": [
-  "cut-more.mp3",
-  0.96,
-  62.94
+  "cs-more.mp3",
+  1.0,
+  77.4
  ],
  "I’m leaving town. We’re all leaving town.": [
-  "cut-more.mp3",
-  2.22,
-  64.65
+  "cs-more.mp3",
+  2.49,
+  64.09
  ],
  "Who?": [
-  "cut-more.mp3",
-  0.79,
-  67.62
+  "cs-more.mp3",
+  0.66,
+  49.24
  ],
  "How many beds did you say you had?": [
-  "cut-more.mp3",
-  2.22,
-  69.17
+  "cs-more.mp3",
+  1.79,
+  16.07
  ],
  "This one’s free.": [
-  "cut-more.mp3",
-  1.19,
-  72.14
+  "cs-more.mp3",
+  0.96,
+  18.61
  ],
  "They were out of the good kind.": [
-  "cut-more.mp3",
-  1.75,
-  74.07
+  "cs-more.mp3",
+  2.06,
+  79.14
  ],
  "There was a line.": [
-  "cut-more.mp3",
-  1.22,
-  76.57
+  "cs-more.mp3",
+  1.31,
+  81.95
  ],
  "Yeah, that’s the one. Got out with forty bucks, and just bought a trailer.": [
-  "cut-ger.mp3",
-  3.64,
+  "cs-ger.mp3",
+  5.19,
   0.12
  ],
  "No, I’m not going to say hello. Okay. I’m going to say hello.": [
-  "cut-ger.mp3",
-  5.5,
-  4.51
+  "cs-ger.mp3",
+  6.51,
+  6.06
  ],
  "First time over the river? Look at that. Somebody left a bike outside with no lock on it. It’s just sitting there.": [
-  "cut-ger.mp3",
-  6.14,
-  10.76
+  "cs-ger.mp3",
+  6.96,
+  13.31
  ],
  "You keep looking at my hand. I had ten fingers when I had a brother. That’s all I’m saying. Watch the road.": [
-  "cut-ger.mp3",
-  5.65,
-  17.65
+  "cs-ger.mp3",
+  6.82,
+  21.02
  ],
  "I know this place. I printed these here. Four hundred of them. Ellis. My little brother.": [
-  "cut-ger.mp3",
-  4.38,
-  24.05
+  "cs-ger.mp3",
+  6.67,
+  28.58
  ],
  "A lady came to see me. She wanted names. People nobody would miss. She paid by the name.": [
-  "cut-ger.mp3",
-  5.18,
-  29.18
+  "cs-ger.mp3",
+  6.57,
+  36.0
  ],
  "I said no. So she shut the car door on my hand, and she told me to think about it.": [
-  "cut-ger.mp3",
-  4.33,
-  35.11
+  "cs-ger.mp3",
+  5.42,
+  43.31
  ],
  "That Friday, Ellis went out for milk.": [
-  "cut-ger.mp3",
-  3.06,
-  40.19
+  "cs-ger.mp3",
+  2.56,
+  49.48
  ],
  "I never stopped looking. So when I heard they took Tino, I went and stood in the rain outside your place.": [
-  "cut-ger.mp3",
-  5.61,
-  44.0
+  "cs-ger.mp3",
+  5.9,
+  52.78
  ],
  "This came under my door. There’s no name on it. It smells like coffee.": [
-  "cut-ger.mp3",
-  3.88,
-  50.36
+  "cs-ger.mp3",
+  4.52,
+  59.43
  ],
  "Forty names. Bed nineteen. Ellis Ward.": [
-  "cut-ger.mp3",
-  4.83,
-  54.99
+  "cs-ger.mp3",
+  4.07,
+  64.69
  ],
  "Eleven years. He’s alive. I’m going to yell at him so much.": [
-  "cut-ger.mp3",
-  5.51,
-  60.57
+  "cs-ger.mp3",
+  5.36,
+  69.51
  ],
  "I’m not crying. That’s jet fuel.": [
-  "cut-ger.mp3",
-  2.16,
-  66.83
+  "cs-ger.mp3",
+  2.91,
+  75.61
  ],
  "Fourteen homes. You know what’s funny? You only ever needed one, with two beds.": [
-  "cut-ger.mp3",
-  4.28,
-  69.74
+  "cs-ger.mp3",
+  6.56,
+  79.27
  ],
  "Whatever’s left to do, do it. Then go get your boy.": [
-  "cut-ger.mp3",
-  2.96,
-  74.77
+  "cs-ger.mp3",
+  3.95,
+  86.57
  ],
  "You’re eleven years late.": [
-  "cut-ger.mp3",
-  1.51,
-  78.48
+  "cs-ger.mp3",
+  2.61,
+  91.27
  ],
  "Twelve of you. Twelve numbers. Nobody gets through my door without all of them.": [
-  "cut-land.mp3",
-  5.08,
+  "cs-land.mp3",
+  5.75,
   0.12
  ],
  "Then I make up another bed.": [
-  "cut-land.mp3",
-  2.2,
-  5.95
+  "cs-land.mp3",
+  2.03,
+  6.62
  ],
  "Is he comfortable? Good. I get paid either way.": [
-  "cut-land.mp3",
-  4.57,
-  8.9
+  "cs-land.mp3",
+  3.5,
+  9.4
  ],
  "You must be the new neighbor. I love what you did to get it.": [
-  "cut-land.mp3",
-  3.76,
-  14.22
+  "cs-land.mp3",
+  3.67,
+  13.65
  ],
  "Me? I’m in beds. I’ve got forty of them. They’re always full.": [
-  "cut-land.mp3",
-  3.76,
-  18.73
+  "cs-land.mp3",
+  4.67,
+  18.07
  ],
  "That’s a big house for one person. Was somebody else supposed to be here?": [
-  "cut-land.mp3",
-  4.61,
-  23.24
+  "cs-land.mp3",
+  4.34,
+  23.49
  ],
  "There’s a small hole in your left shoe. You should get that looked at.": [
-  "cut-land.mp3",
-  3.94,
-  28.6
+  "cs-land.mp3",
+  3.66,
+  28.57
  ],
  "Then he tipped with your money.": [
-  "cut-land.mp3",
-  1.79,
-  33.3
+  "cs-land.mp3",
+  2.0,
+  32.98
  ],
  "Look at the lamps. I’m not laughing.": [
-  "cut-land.mp3",
-  2.23,
-  35.84
+  "cs-land.mp3",
+  2.38,
+  35.73
  ],
  "I want him alive. I already made the bed.": [
-  "cut-land.mp3",
-  2.98,
-  38.82
+  "cs-land.mp3",
+  3.16,
+  38.87
  ],
  "Ten homes. I counted. You and I collect the same thing, you know.": [
-  "cut-land.mp3",
-  4.33,
-  42.55
+  "cs-land.mp3",
+  4.38,
+  42.78
  ],
  "The difference is, somebody lives in all of mine.": [
-  "cut-land.mp3",
-  3.18,
-  47.62
+  "cs-land.mp3",
+  3.05,
+  47.91
  ],
  "Stop taking my numbers, and I’ll let you visit him. Just once. Good night.": [
-  "cut-land.mp3",
-  6.86,
-  51.56
+  "cs-land.mp3",
+  4.93,
+  51.7
  ],
  "Pack their things. If the last lamp goes out, we move everybody.": [
-  "cut-land.mp3",
-  4.08,
-  59.17
+  "cs-land.mp3",
+  3.66,
+  57.38
  ],
  "Go ahead. I never liked any of you.": [
-  "cut-land.mp3",
-  2.43,
-  64.0
+  "cs-land.mp3",
+  2.44,
+  61.78
  ],
  "Let him come.": [
-  "cut-land.mp3",
-  1.37,
-  67.18
+  "cs-land.mp3",
+  0.95,
+  64.97
  ],
  "Hello? ...Hello?": [
-  "cut-land.mp3",
-  3.63,
-  69.3
+  "cs-land.mp3",
+  1.84,
+  66.66
  ],
  "Forty.": [
-  "cut-land.mp3",
-  1.37,
-  73.67
+  "cs-land.mp3",
+  0.86,
+  69.25
  ],
  "That’s not funny. Turn the lights back on.": [
-  "cut-land.mp3",
-  2.89,
-  75.79
+  "cs-land.mp3",
+  2.71,
+  70.85
  ]
 };
