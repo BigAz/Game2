@@ -2080,24 +2080,24 @@ const VOICE = {
   57.75
  ],
  "Drive! Drive, drive, drive!": [
-  "rider2.mp3",
+  "folks.mp3",
   2.45,
-  0.12
+  96.34
  ],
  "My driver left. My own brother. Can you believe that?": [
-  "rider2.mp3",
+  "folks.mp3",
   4.52,
-  3.32
+  99.54
  ],
  "You’re good at this. You’ve done this before.": [
-  "rider2.mp3",
+  "folks.mp3",
   2.8,
-  8.59
+  104.81
  ],
  "I said it was a toy gun. He didn’t think it was funny.": [
-  "rider2.mp3",
+  "folks.mp3",
   3.65,
-  12.14
+  108.36
  ],
  "Somebody’s racing cars down by the water again. I’m supposed to tell you that’s bad. It’s bad. Who won?": [
   "lounews.mp3",
@@ -2578,5 +2578,170 @@ const VOICE = {
   "cs-land.mp3",
   2.71,
   70.85
+ ],
+ "Your break. Don’t scratch the felt.": [
+  "folks.mp3",
+  2.72,
+  0.12
+ ],
+ "Okay. Okay! Not bad.": [
+  "folks.mp3",
+  2.7,
+  3.59
+ ],
+ "Again. Put more money down.": [
+  "folks.mp3",
+  2.26,
+  7.04
+ ],
+ "Thank you for the money.": [
+  "folks.mp3",
+  1.18,
+  10.04
+ ],
+ "It’s all in the wrist. You don’t have one.": [
+  "folks.mp3",
+  2.95,
+  11.98
+ ],
+ "I’ve got ten minutes. You’ve got two.": [
+  "folks.mp3",
+  2.05,
+  15.67
+ ],
+ "Okay. Sign here.": [
+  "folks.mp3",
+  2.18,
+  18.47
+ ],
+ "Next!": [
+  "folks.mp3",
+  0.81,
+  21.39
+ ],
+ "Take your time. I always do.": [
+  "folks.mp3",
+  2.75,
+  22.95
+ ],
+ "Hm. First one I’ve lost since the winter.": [
+  "folks.mp3",
+  2.6,
+  26.44
+ ],
+ "Well played. I mean that.": [
+  "folks.mp3",
+  1.84,
+  29.79
+ ],
+ "Patience. That’s all it is.": [
+  "folks.mp3",
+  1.99,
+  32.37
+ ],
+ "Come back in ten years.": [
+  "folks.mp3",
+  1.33,
+  35.12
+ ],
+ "Good hit.": [
+  "folks.mp3",
+  1.13,
+  37.19
+ ],
+ "Sorry.": [
+  "folks.mp3",
+  0.73,
+  39.08
+ ],
+ "I invented this game. Ask anybody.": [
+  "folks.mp3",
+  2.91,
+  40.55
+ ],
+ "Lucky.": [
+  "folks.mp3",
+  0.79,
+  44.21
+ ],
+ "The table’s crooked.": [
+  "folks.mp3",
+  1.36,
+  45.75
+ ],
+ "I let you have that.": [
+  "folks.mp3",
+  1.58,
+  47.85
+ ],
+ "That’s how my grandpa did it.": [
+  "folks.mp3",
+  1.57,
+  50.18
+ ],
+ "You’re going to want to write this down.": [
+  "folks.mp3",
+  2.02,
+  52.49
+ ],
+ "Let’s see your homework.": [
+  "folks.mp3",
+  1.37,
+  55.26
+ ],
+ "Fascinating. Ow.": [
+  "folks.mp3",
+  1.95,
+  57.38
+ ],
+ "See me after class.": [
+  "folks.mp3",
+  1.29,
+  60.07
+ ],
+ "My wife thinks I’m at the gym.": [
+  "folks.mp3",
+  2.18,
+  62.11
+ ],
+ "I need to lie down. On something firm.": [
+  "folks.mp3",
+  4.42,
+  65.03
+ ],
+ "Whoa! I won? I never win!": [
+  "folks.mp3",
+  3.22,
+  70.2
+ ],
+ "No hard feelings, cuz. Hey, is that your car on fire?": [
+  "folks.mp3",
+  3.78,
+  74.17
+ ],
+ "You cheated! I know cheating!": [
+  "folks.mp3",
+  2.52,
+  78.7
+ ],
+ "Tell your mom I said hi.": [
+  "folks.mp3",
+  1.38,
+  81.96
+ ],
+ "Everybody gets one round. Make it a pretty one.": [
+  "folks.mp3",
+  3.21,
+  84.09
+ ],
+ "Nine years. It’s heavier than it looks. Take care of it.": [
+  "folks.mp3",
+  5.08,
+  88.04
+ ],
+ "Tell them you lasted a while.": [
+  "folks.mp3",
+  1.72,
+  93.88
  ]
 };

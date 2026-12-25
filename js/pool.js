@@ -41,7 +41,7 @@ function poolPlay(o) {
   const G = { title: 'Pool', sub: 'First to sink five', k: 'pool', foe: o.foe, q: o.q, bet: o.bet || 0, solo: o.solo, wait: 0, waiting: o.wait, seed: o.seed || 1 + (R() * 1e6 | 0), side: o.side || 0, turn: 0, sc: [0, 0], s: 'aim', a: 0, p: 0, drag: null, think: 0, got: [], acc: 0, t: 0, over: 0, sync: 0, tip: 0 };
   G.L = rackUp(G.seed); G.mine = () => G.solo || G.turn === G.side; const foeN = () => G.foe ? G.foe.name : G.q ? G.q.name : ''; G.sub = G.waiting ? 'Practicing until a friend shows up' : G.solo ? 'Practice' : 'Against ' + foeN() + (G.bet ? ', for ' + usd(G.bet) : '');
   if (!G.solo) { G.head = G.bet ? usd(G.bet) + ' on it' : 'First to sink five'; G.title = G.sub = ''; }
-  const say = (l, k) => { G.word = [pick(l), 3.4]; };
+  const say = (l, k) => { G.word = funTalk(pick(l), 3.4); };
   const ev = (k, b, v) => { if (k === 0) { clack(clamp(v / 190, 0, 1)); } else if (k === 1) { G.got.push(b.n); snd.play('thud'); bleep(150, .16, 'sine', .3, 60); } else if (v > 30) bleep(210, .05, 'triangle', Math.min(.2, v / 900), 120); };
   const shoot0 = (a, p) => { const c = G.L[0], v = 26 + p * p * 150 + p * 62; c.vx = Math.cos(a) * v; c.vy = Math.sin(a) * v; G.s = 'roll'; G.got = []; G.stk = { a, x: c.x, y: c.y, t: 0, p }; G.p = 0; G.drag = null; clack(.3 + p * .7); G.acc = 0; };
   G.shot = (a, p) => { if (G.q) funTell(G.q, { m: 'shot', a, p, l: pack() }); shoot0(a, p); };
@@ -87,5 +87,5 @@ function poolPlay(o) {
     if (G.mine() && G.s === 'aim' && G.t < 7 && G.p < .05) ftext(c, TC.on ? 'Drag back, then let go to shoot' : 'Hold the mouse, pull back, and let go', w / 2, h - 9, 20, '#e9e2d0', 'center');
     if (G.s === 'over') { c.fillStyle = `rgba(8,7,10,${Math.min(.68, G.over * 1.6)})`; c.fillRect(0, 0, w, h); const z = Math.min(1, G.over * 3); ftext(c, G.end, w / 2, h * .46, Math.min(84, w / 11) * (1.3 - .3 * z), G.won ? '#cfe9b9' : '#ff7a68', 'center', 800, 1); if (!G.solo) ftext(c, G.sc[G.side] + ' to ' + G.sc[1 - G.side], w / 2, h * .46 + 50, 32, '#f3ead4', 'center'); if (G.over > .8) ftext(c, TC.on ? 'Tap to leave' : 'Click to leave', w / 2, h * .46 + 92, 21, '#b9b09b', 'center'); }
   };
-  funOpen(G); if (G.foe) { G.word = [G.foe.hi, 4]; funSay('Your break', 1.8); } else if (G.q) { snd.play('up'); funSay(G.mine() ? 'You break' : G.q.name + ' breaks', 2.2); }
+  funOpen(G); if (G.foe) { G.word = funTalk(G.foe.hi, 4); funSay('Your break', 1.8); } else if (G.q) { snd.play('up'); funSay(G.mine() ? 'You break' : G.q.name + ' breaks', 2.2); }
 }

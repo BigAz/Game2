@@ -43,7 +43,8 @@ function funLost(q) { if (!q) return; delete FUN.open[q.pid || 0]; FISHN[q.pid |
 function funOpen(G) {
   if (mini) mini = null; keys.eUsed = 1; FUN.on = G; FUN.msg = ''; FUN.b = ''; FUN.p = null; FUN.t = 0; setMode('fun', 'fun'); if (document.activeElement) document.activeElement.blur(); funSize(); $('funt').textContent = G.title; $('funs').textContent = tt(G.sub || ''); funBar();
 }
-function funClose() { const G = FUN.on; if (!G) return; if (G.leave && G.leave() === false) return; FUN.on = null; funOff(); setMode('play'); keys.eUsed = 1; keys.escape = false; hooks.changed(); }
+function funTalk(s, t = 3) { if (VOICE[s] && snd.voice) snd.say(s); return [s, Math.max(t, snd.dur(s) + .4)]; } // the pool players and the fighters, out loud. Gives back the words and how long they stay up
+function funClose() { const G = FUN.on; if (!G) return; if (G.leave && G.leave() === false) return; FUN.on = null; snd.hush(); funOff(); setMode('play'); keys.eUsed = 1; keys.escape = false; hooks.changed(); }
 function funEnd() { if (FUN.on) { FUN.on = null; funOff(); if (mode === 'fun') setMode('play'); } } // the game was closed from outside: you got busted, or left the match
 function funSize() { const c = FUN.cv = $('funcv'), w = innerWidth, h = innerHeight, d = Math.min(quality ? 2 : 1.25, devicePixelRatio || 1); if (FUN.w !== w || FUN.h !== h || c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); FUN.w = w; FUN.h = h; FUN.dpr = d; FUN.on && FUN.on.size && FUN.on.size(w, h); } FUN.x = c.getContext('2d'); }
 const funSay = (s, t = 2.4, c = '#fff3da') => { FUN.msg = s; FUN.msgT = t; FUN.msgC = c; };
