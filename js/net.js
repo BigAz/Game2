@@ -5,7 +5,7 @@
 'use strict';
 const BUILD = 68; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
-const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
+const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = /github\.io$/.test(location.hostname) ? location.host + location.pathname.replace(/\/(index\.html)?$/, '') : 'bigaz.github.io/redline';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
 const wrapA = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, q4 = v => Math.round(v * 4), now = () => performance.now();
 const mkLink = c => ({ c, fast: null, sure: null, held: [], m: null, info: null, pid: null, uid: '', name: '', live: false, evq: [], fxq: [], known: new Set(), offs: [], off: null, rxT: -1, rxL: 0, rxAt: now(), rtt: 0, gap: 1000 / NETHZ, jit: 60, snapN: 0, team: null }); // one connection. The host has one for every friend, a friend only has the one to the host

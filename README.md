@@ -2,7 +2,7 @@
 
 A gritty top-down open-world crime sandbox that runs in the browser. You just got out of prison with a pistol, a junk car and a crummy garage. Your homeboy Tino didn't. He's in a place called Redline, it isn't on any map, and nobody will tell you where it is. Rob small, sell it at the pawn shop, move up, and find him.
 
-**Play it here:** https://bigaz.github.io/Game2/
+**Play it here:** https://bigaz.github.io/redline/
 
 Three save files, plus one online game you share with friends, all kept in your browser.
 
