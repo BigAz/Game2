@@ -28,7 +28,7 @@ function smashOnce() { // one press of F
   if (i.phase === 'crack') { b.hot = 1; b.who = P; if (NET.guest) NET.tell('bs', b.id); mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
   o.shake = time + .14;
   if (i.phase === 'smash') {
-    o.sm = i.done + 1; P.swing = 1; cam.shake = Math.max(cam.shake, 2.5); noise(P.x, P.y, st.gear.cutter && o.t === 'C' && live(b) ? 0 : 130); const glass = o.t === 'C', last = o.sm >= i.n; snd.play(glass && last ? 'glass' : 'thud'); part(o.x, o.y, last ? 10 : 4, { v: 75, c: glass ? '#bfe0e4' : '#b08a5a', r: 1.4, life: .4, k: 1 });
+    o.sm = i.done + 1; P.swing = 1; cam.shake = Math.max(cam.shake, 2.5); noise(P.x, P.y, b.cq && o.t === 'C' ? 0 : 130); const glass = o.t === 'C', last = o.sm >= i.n; snd.play(glass && last ? 'glass' : 'thud'); part(o.x, o.y, last ? 10 : 4, { v: 75, c: glass ? '#bfe0e4' : '#b08a5a', r: 1.4, life: .4, k: 1 });
     if (last) { o.cracked = 1; if (o.t === 'R' || o.tile) snd.play('cash'); if (o.t === 'atm') { crime(14); hooks.toast('The ATM called it in.'); } } return true;
   }
   P.swing = .7;
@@ -37,10 +37,10 @@ function smashOnce() { // one press of F
     const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w, h: live(b) ? 1 : undefined })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; taleLoot(o, b); snd.play('cash'); hooks.changed(); return true;
   }
   if (a.L.guns) { o.gr = i.done + 1; lockerGrab(o.gr >= i.n); if (o.gr >= i.n) { o.got = true; taleLoot(o, b); o.back = time + 240; } hooks.changed(); return true; }
-  if (!o.val) o.val = lootValue(o, b, a.L); const v = Math.max(1, Math.round(o.val / i.n * (.7 + R() * .6)));
+  dyePop(o, b); if (!o.val) o.val = lootValue(o, b, a.L); const v = Math.max(1, Math.round(o.val / i.n * (.7 + R() * .6)));
   if (a.L.pocket && !(live(b) && o.t !== 'Q')) st.cash += v; else if (!addLoot({ n: pieceFor(o, b), v, w: (a.L.w || 2) / i.n, h: live(b) ? 1 : undefined })) return true;
   o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; taleLoot(o, b); o.back = time + 420; snd.play('cash'); } hooks.changed(); return true;
 }
 function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; b.who = P; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 const PLENTY = { store: .55, villa: .75 }; // big places have a lot more to grab, so each thing is worth a bit less
-function lootValue(o, b, L) { if (live(b) && o.t !== 'Q') return jobLoot(o, L); const m = WORTH[(o.tier || b.tier) - 1] * (PLENTY[b.plan] || 1) * tipMul(b); return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : (L.val || 0) * (.8 + R() * .4)) * m); }
+function lootValue(o, b, L) { if (live(b) && o.t !== 'Q') return jobLoot(o, L); const m = WORTH[(o.tier || b.tier) - 1] * (PLENTY[b.plan] || 1) * tipMul(b) * (o.mx || 1) * (o.dm || 1); return Math.round((L.cash ? L.cash[0] + R() * (L.cash[1] - L.cash[0]) : (L.val || 0) * (.8 + R() * .4)) * m); }

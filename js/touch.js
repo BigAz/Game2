@@ -90,7 +90,7 @@ function tcWord(e, s, v, red) { if (e.s1 !== s) { e.s1 = s; e.lastElementChild.t
 function tcButtons() {
   const car = ME.car, dead = ME.dead, m = mini, k = m ? m.k || 'dial' : '', free = !dead && !m, G1 = G0(), E = TC.el; let a = '', b = '', av = 0, red = 0; TC.want = 'e'; TC.want2 = 'e';
   if (m) { if (k === 'pick') a = 'Set'; else if (k === 'dial') a = 'Tap'; if (a) { TC.want = 'f'; red = 1; } } else if (dead) { if (ME.down > 0) { a = 'Give up'; TC.want = 'x'; av = quitT; } } else if (P.cuff > 0) { a = 'Break free'; TC.want = 'f'; red = 1; av = P.strug || 0; }
-  else if (act && act.mash) { a = act.label || 'Smash it'; TC.want = 'f'; red = 1; av = act.n ? act.done / act.n : 0; if (act.pick) b = 'Pick it quietly'; } else if (act) { a = act.label; av = act.p || 0; }
+  else if (act && act.mash) { a = act.label || 'Smash it'; TC.want = 'f'; red = 1; av = act.n ? act.done / act.n : 0; if (act.pick) b = act.pick; } else if (act) { a = act.label; av = act.p || 0; }
   let near0 = 0; if (free && !car) for (const c of cars) if (!c.boom && hyp(c.x - P.x, c.y - P.y) < 52) { near0 = 1; break; }
   tcShow('tact', !!a); if (a) tcWord(E.tact, a, av, red); tcShow('tact2', !!b); if (b) tcWord(E.tact2, b, act.p, 0);
   const st0 = free && !WATCH; tcShow('tmove', st0 && !(car && ME.pass)); tcShow('taim', st0); tcShow('tgun', st0); tcShow('tb-swap', st0); tcShow('tb-aim', st0 && !car); tcShow('tb-reload', st0 && !G1.melee && (st.mags[G1.id] || 0) < G1.mag && (st.ammo[G1.id] || 0) > 0); tcShow('tb-bag', st0 && !car && st.bags.length > 0); tcShow('tb-ride', st0 && !(P.cuff > 0) && (!!car || !!near0) && !(act && act.mash)); if (E.car1 !== !!car) { E.car1 = !!car; E['tb-ride'].innerHTML = tcIco(car ? 'out' : 'car'); }

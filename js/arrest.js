@@ -31,7 +31,7 @@ function arrestAI(p, dt, D) {
 }
 function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F fills yours
   tazeT -= dt; shoutT -= dt; P.stun = Math.max(0, (P.stun || 0) - dt); for (const z of zaps) z.t -= dt; while (zaps.length && zaps[0].t <= 0) zaps.shift();
-  let n = 0; if (heat > 0 && !deadly() && !(P.safe > 0) && (!P.car || hyp(P.car.vx, P.car.vy) < 40)) for (const p of people) if (p.kind === 'cop' && !p.dead && !(p.down > 0) && hyp(p.x - P.x, p.y - P.y) < (P.car ? 36 : 21) && los(p.x, p.y, P.x, P.y, blocksWalk)) n++;
+  let n = 0; if (heat > 0 && !deadly() && !(P.safe > 0) && (!P.car || hyp(P.car.vx, P.car.vy) < 40)) for (const p of people) if (p.kind === 'cop' && !p.dead && !(p.down > 0) && !inSmoke(P) && hyp(p.x - P.x, p.y - P.y) < (P.car ? 36 : 21) && los(p.x, p.y, P.x, P.y, blocksWalk)) n++;
   P.held = n; if (!n) { P.cuff = Math.max(0, (P.cuff || 0) - dt * .7); P.strug = Math.max(0, (P.strug || 0) - dt * .4); return; }
   if (!P.cuff && !st.tips.cuff) { st.tips.cuff = 1; hooks.tip('They’re trying to arrest you. Tap F fast to break free. Shoot or hurt a cop and they stop being nice.'); }
   P.cuff = (P.cuff || 0) + dt * (.2 + .07 * Math.min(n, 3)); P.strug = Math.max(0, (P.strug || 0) - dt * .12);
@@ -70,7 +70,7 @@ function ramGlass(k, c, sp) {
   breakGlass(k, Math.atan2(c.vy, c.vx)); ramHit(c, sp, .8, 5); if (c === P.car) ramIn(b); return true;
 }
 function ramDoor(d, c, sp) {
-  const b = buildings[d.b]; if (d.kind === 'V' || b.home) return false; d.down = 1; d.open = true; d.lock = 0; d.sm = 0; d.s = 1; d.a = Math.atan2(c.vy, c.vx); d.bits = [0, 1, 2, 3].map(() => [(R() - .5) * 26, 8 + R() * 26, R() * TAU]);
+  const b = buildings[d.b]; if (d.kind === 'V' || b.home || d.xm && d.lock) return false; d.down = 1; d.open = true; d.lock = 0; d.sm = 0; d.s = 1; d.a = Math.atan2(c.vy, c.vx); d.bits = [0, 1, 2, 3].map(() => [(R() - .5) * 26, 8 + R() * 26, R() * TAU]);
   NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('smash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
 }
 function ramHit(c, sp, k, d) { c.vx *= k; c.vy *= k; hurtCar(c, d + sp * .012); if (c === P.car) cam.shake = Math.max(cam.shake, 7); }

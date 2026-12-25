@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 65; // everybody needs the same version of the game
+const BUILD = 66; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -93,10 +93,10 @@ const NET = {
   city() { // everything that is broken, open or lying around, for someone who just arrived
     const br = [], fe = []; for (let k = 0; k < solid.length; k++) if (solid0[k] !== solid[k]) { if (solid[k] === S.BROKEN) br.push(k); else if (solid0[k] === S.FENCE && solid[k] === 0) fe.push(k); }
     const D = (l, f) => l.map((p, i) => [i, p]).filter(([, p]) => f(p)).map(([i, p]) => [i, +(p.a || 0).toFixed(2), p.down ? 1 : 0, p.out ? 1 : 0]);
-    return { br, fe, tr: D(trees, p => p.down), pr: D(props, p => p.down), la: D(lamps, p => p.down || p.out), d: doors.filter(d => d.lock !== d.lock0 || d.down).map(d => [d.id, d.lock, d.down ? 1 : 0, +(d.a || 0).toFixed(2), d.bits || 0]), pk: pickups, ob: objects.map((o, i) => o.got || o.cracked || o.sm || o.gr || o.open ? [i, +!!o.got, +!!o.cracked, o.sm || 0, +!!o.open, o.gr || 0, o.val || 0, o.tile && solid[o.tile] !== S.PROP ? 1 : 0] : 0).filter(Boolean), ct: cars.filter(c => c.trunk && c.trunk.length).map(c => [c.nid, c.trunk]) };
+    return { br, fe, tr: D(trees, p => p.down), pr: D(props, p => p.down), la: D(lamps, p => p.down || p.out), xt: xtCity(), d: doors.filter(d => d.lock !== (d.xm ? 1 : d.lock0) || d.down).map(d => [d.id, d.lock, d.down ? 1 : 0, +(d.a || 0).toFixed(2), d.bits || 0]), pk: pickups, ob: objects.map((o, i) => o.got || o.cracked || o.sm || o.gr || o.open ? [i, +!!o.got, +!!o.cracked, o.sm || 0, +!!o.open, o.gr || 0, o.val || 0, o.tile && solid[o.tile] !== S.PROP ? 1 : 0] : 0).filter(Boolean), ct: cars.filter(c => c.trunk && c.trunk.length).map(c => [c.nid, c.trunk]) };
   },
   arrive(c) {
-    this.rx = true; for (const k of c.br) solid[k] = S.BROKEN; for (const k of c.fe) solid[k] = 0; const F = (l, q) => { for (const [i, a, down, out] of q) { const p = l[i]; if (down) { p.down = time || .01; p.a = a; p.fall = 1; if (l === trees && solid[p.i] === S.TREE) solid[p.i] = 0; } if (out) p.out = 1; } }; F(trees, c.tr); F(props, c.pr); F(lamps, c.la);
+    this.rx = true; xtArrive(c.xt); for (const k of c.br) solid[k] = S.BROKEN; for (const k of c.fe) solid[k] = 0; const F = (l, q) => { for (const [i, a, down, out] of q) { const p = l[i]; if (down) { p.down = time || .01; p.a = a; p.fall = 1; if (l === trees && solid[p.i] === S.TREE) solid[p.i] = 0; } if (out) p.out = 1; } }; F(trees, c.tr); F(props, c.pr); F(lamps, c.la);
     for (const [id, lock, down, a, bits] of c.d) { const d = doors[id]; d.lock = lock; if (down) { d.down = 1; d.open = true; d.s = 1; d.a = a; d.bits = bits; for (const k of d.tiles) solid[k] = S.OPEN; } } for (const o of c.ob) this.onEv(['ob', ...o]); pickups.push(...c.pk); this.trunks = new Map(c.ct); chunks.clear(); this.rx = false;
   },
   leave() { // you, on purpose
@@ -184,7 +184,7 @@ const NET = {
       case 'gl': if (this.guest) breakGlass(a, b); else as(L ? L.m : ME, () => breakGlass(a, b)); break; case 'fe': if (solid[a] === S.FENCE) solid[a] = 0; dirty(a % MW, a / MW | 0); break;
       case 'do': doors[a].lock = b; doors[a].sm = c; break; case 'dd': { const q = doors[a]; Object.assign(q, { down: 1, open: true, lock: 0, sm: 0, s: 1, a: b, bits: c }); for (const t of q.tiles) solid[t] = S.OPEN; buildings[q.b].trespass = 1; break; }
       case 'ob': { const o = objects[a]; o.got = !!b; o.cracked = c; o.sm = d; o.open = f; o.gr = g; o.val = h; if (b) o.back = time + 240; if (o.tile) solid[o.tile] = i ? 0 : S.PROP; o.shake = time + .14; break; }
-      case 'wt': gotTip(a); break; case 'hl': heliNet(a, b, c, d); break; case 'rb': resetB(buildings[a]); break; case 'bf': { const H = new Set(a), A = new Set(b); for (const q of buildings) if (q) { q.hot = H.has(q.id) ? 1 : 0; q.alarm = A.has(q.id) ? 30 : 0; } break; }
+      case 'wt': gotTip(a); break; case 'mv': xtGot(a, b, c, d); break; case 'md': xtDaily(a, b); break; case 'hl': heliNet(a, b, c, d); break; case 'rb': resetB(buildings[a]); break; case 'bf': { const H = new Set(a), A = new Set(b); for (const q of buildings) if (q) { q.hot = H.has(q.id) ? 1 : 0; q.alarm = A.has(q.id) ? 30 : 0; } break; }
       case 'pk': if (!pickups.some(q => q.id === a.id)) pickups.push(a); break; case 'px': pickups = pickups.filter(q => q.id !== a); break; case 'cx': { const q = this.car(a); if (q) { if (ME.car === q) { exitCar(true); ME.car = null; ME.pass = 0; } cars.splice(cars.indexOf(q), 1); } for (const K of this.links) K.known.delete(a); break; } case 'ct': { const q = this.car(a); if (q) q.trunk = b; break; }
       case 'bu': { const p = this.who(a); if (p) p.burn = b; break; }
       case 'bl': { const Z = c || 1, D = hyp(ME.x - a, ME.y - b); cam.shake = Math.max(cam.shake, 12 * clamp(1 - D / 500, 0, 1)); if (!ME.car && D < 90 * Z) hurtP(110 * Z * (1 - D / (100 * Z)), 'You stood too close to an explosion.'); break; }
@@ -201,7 +201,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
     switch (k) {
       case '>': if (h) { const q = this.pal(a); if (q === ME) this.onAsk(L, b, c, d, x); else if (q) this.to(q, b, c, d, x); } break; // from one friend to another
       case 'fd': case 'ms': case 'cl': case 'ca': case 'ra': case 'nw': case 'sg': hooks.heard(k, a, b, c); pass(); break; // things everybody gets to know
-      case 'rc': raceSet(a); pass(); break; case 'rg': if (h) { if (a === 'lost') { const q = cars.find(q => q.nid === b); if (q) { q.mine = 0; q.own = 0; q.trunk = []; q.ai = 'traffic'; q.taken = 1; q.sp = 120; if (!takeLane(q)) q.gone = 1; } } else me(() => raceGo(a, b, c)); } break; case 'rw': raceOut(...a); break;
+      case 'mk': if (h) me(() => xtAsk(a, b)); break; case 'rc': raceSet(a); pass(); break; case 'rg': if (h) { if (a === 'lost') { const q = cars.find(q => q.nid === b); if (q) { q.mine = 0; q.own = 0; q.trunk = []; q.ai = 'traffic'; q.taken = 1; q.sp = 120; if (!takeLane(q)) q.gone = 1; } } else me(() => raceGo(a, b, c)); } break; case 'rw': raceOut(...a); break;
       case 'hv': HUNT.on = a; pass(); break; case 'hw': if (a === 'read') HUNT.read(); else if (h) me(() => HUNT.hear(a)); break;
       case 'se': EV.on = a ? { ...a, said: EV.on && EV.on.id === a.id ? EV.on.said : 0 } : null; pass(); break; case 'sa': if (h) me(() => streetAsk(a)); break; case 'fm': if (h) me(() => fameAsk(a, b)); else if (b === 'car') fmHonk(...c); else fmGot(a, b, c); break; case 'fr': fameGift(a, b); break; case 'fu': funGot(a, b); break; case 'wx': if (!h) wxGot(a); break; case 'sb': evTake(a); break; case 'sc': st.cash += a; hooks.toast('+' + usd(a) + '. ' + (b || '')); snd.play('cash'); break;
       case 'lg': strike(a, b); pass(); break; case 'rs': if (ME.car && ME.car.nid === b) setStation(a, 1); pass(); break;
@@ -239,7 +239,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
   guestStep(dt) { // the friend's turn: their own character for real, the rest of the city from the host
     safe('friends', () => this.mateStep(dt)); if (!P.dead) { safe('you', () => { playerTick(dt); gateTick(dt); }); if (mode === 'play') safe('things to use', () => actTick(dt)); } safe('crew', palsTick); safe('doors', () => doorsTick(dt)); safe('people', () => this.crowd(dt)); if (!P.dead) safe('cuffs', () => cuffTick(dt)); safe('cars', () => carsTick(dt), () => strikeOut(NOWCAR)); if (P.car) { P.x = P.car.x; P.y = P.car.y; }
     for (const c of cars) if (c.own && c !== P.car && !c.boom && !c.fire) { c.idle = (c.idle || 0) + dt; if (hyp(c.vx, c.vy) < 4 || c.idle > 4) { this.tell('gv', c.nid, this.carRow(c)); c.own = 0; c.sn = this.up.snapN; c.n = { t: this.up.rxT, x: c.x, y: c.y, a: c.a, vx: 0, vy: 0, w: 0 }; } }
-    safe('bullets', () => bulletsTick(dt), () => bullets.shift()); safe('bags', () => bagsTick(dt)); townTick(dt); for (const p of people) if (p.sw > 0) p.sw -= dt * 4; safe('sparks', () => fxTick(dt)); safe('scenery', () => sceneryTick(dt)); safe('GPS', () => gpsTick(dt)); checkUp(); if (heat === 0 && (sT += dt) > 12) { sT = 0; save(); }
+    safe('bullets', () => bulletsTick(dt), () => bullets.shift()); safe('bags', () => bagsTick(dt)); townTick(dt); safe('store tricks', () => xtTick(dt)); for (const p of people) if (p.sw > 0) p.sw -= dt * 4; safe('sparks', () => fxTick(dt)); safe('scenery', () => sceneryTick(dt)); safe('GPS', () => gpsTick(dt)); checkUp(); if (heat === 0 && (sT += dt) > 12) { sT = 0; save(); }
   },
 };
 hooks.net = () => { };
@@ -251,13 +251,13 @@ part = function (x, y, n, o) { if (NET.live) { if (NET.rx) return; if (n >= 5 &&
 decal = function (d) { if (NET.live) { if (NET.rx) return; if (d.k !== 'skid') NET.fx(d.x, d.y, 1000, 'd', short(d)); } DECAL(d); };
 snd.play = (n, x, y) => { if (NET.live) { if (P !== ME && x === undefined) { if (P.L && P.L.live) P.L.fxq.push(['s', n]); return; } if (NET.rx) return; const X = x === undefined ? LOUD.has(n) ? ME.x : undefined : x, Y = x === undefined ? ME.y : y; if (X !== undefined) NET.fx(X, Y, 620, 's', n, Math.round(X), Math.round(Y)); } SFX(n, x, y); };
 crime = function (n, at) { if (NET.guest) NET.tell('cr', n, [Math.round((at || ME).x), Math.round((at || ME).y)]); else $crime(n, at); };
-alarm = function (b, why) { if (b && b.mob && live(b) && jobRun().cut) return; if (NET.guest) { if (!b || b.alarm > 0) return; b.alarm = 40; NET.tell('al', b.id, why || 0); } else $alarm(b, why); };
+alarm = function (b, why) { if (xtJam(b)) return; if (b && b.mob && live(b) && jobRun().cut) return; if (NET.guest) { if (!b || b.alarm > 0) return; b.alarm = 40; NET.tell('al', b.id, why || 0); } else $alarm(b, why); };
 noise = function (x, y, r) { if (NET.guest) NET.tell('nz', Math.round(x), Math.round(y), r); else $noise(x, y, r); };
 scare = function (p) { if (!NET.guest) $scare(p); }; see = function () { if (!NET.guest) $see(); }; guardSee = function () { if (!NET.guest) $guardSee(); };
 goDeadly = function (why) { if (!NET.guest) $deadly(why); else if (!force) { force = 1; NET.tell('gd', why); } };
 b_hot = function (b) { if (!NET.guest) $hot(b); else if (b && !NET.rx) NET.tell('bh', b.id); }; b_seen = function (b) { if (!NET.guest) $seen(b); else if (b) NET.tell('bs', b.id); };
 hurt = function (p, d, a, mine, x) { // you see your hit land right away, then the host makes it official
-  if (!NET.guest || !p.net) { $hurt(p, d, a, mine, x); return; } if (p.dead || p.kind === 'ally') return; const sh = blocked(p, d, a, x); if (sh) SFX('clang', p.x, p.y); p.hp -= sh ? d * .1 : d; p.flash = .12; p.hitT = time; PARTS(p.x, p.y, 5, { v: 60, a, arc: 1.2, c: '#7d1a17', r: 1.6, life: .35 }); NET.tell('hu', p.nid, Math.round(d), +a.toFixed(2), mine ? 1 : 0, x || 0); if (p.hp <= 0) { p.dead = 1; p.pred = time; p.fall = 0; p.a = a; }
+  if (!NET.guest || !p.net) { $hurt(p, d, a, mine, x); return; } if (p.kind === 'dog') { NET.tell('hu', p.nid, 1, 0, 1, 0); return; } if (p.dead || p.kind === 'ally') return; const sh = blocked(p, d, a, x); if (sh) SFX('clang', p.x, p.y); p.hp -= sh ? d * .1 : d; p.flash = .12; p.hitT = time; PARTS(p.x, p.y, 5, { v: 60, a, arc: 1.2, c: '#7d1a17', r: 1.6, life: .35 }); NET.tell('hu', p.nid, Math.round(d), +a.toFixed(2), mine ? 1 : 0, x || 0); if (p.hp <= 0) { p.dead = 1; p.pred = time; p.fall = 0; p.a = a; }
 };
 
 /* ---------- keep the city going when the window is in the background ---------- */

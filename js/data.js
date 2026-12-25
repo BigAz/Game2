@@ -232,17 +232,24 @@ const TOOLS = [
   { id: 'crowbar', name: 'Crowbar', price: 150, text: 'Smashes things open in half the taps, and hits harder than fists.' },
   { id: 'gloves', name: 'Safecracker’s gloves', price: 900, text: 'Makes the red zone on a safe dial a lot wider.' },
 ];
-// Heist supplies. You can buy them now; the heists that use them come later.
+// The black market. Almost everything works one time. base = the price in the first neighborhood, keep = yours for good. See dark.js
 const BLACK = [
-  { id: 'picks', name: 'Lock picks', price: 900, text: 'For the safe at the laundromat. Opens locked doors too, without a sound.' },
-  { id: 'crew', name: 'Masks and radios', price: 9000, text: 'Nobody knows your face. Alarms bring fewer cops.' },
-  { id: 'cutter', name: 'Glass cutter', price: 14000, text: 'Opens cases without a sound on any job.' },
-  { id: 'nvg', name: 'Night vision', price: 22000, text: 'For when the lights go out.' },
-  { id: 'jammer', name: 'Signal jammer', price: 32000, text: 'Cops take 20 seconds longer on every job.' },
-  { id: 'cloner', name: 'Keycard cloner', price: 40000, text: 'Locked doors on a job open twice as fast.' },
-  { id: 'drill', name: 'Vault drill', price: 55000, text: 'Loud, slow, and goes through anything.' },
-  { id: 'charges', name: 'Breaching charges', price: 24000, text: 'For the doors a drill won’t open.' },
-  { id: 'emp', name: 'EMP kit', price: 95000, text: 'Cameras start every job switched off for a while.' },
+  { id: 'picks', name: 'Lock picks', base: 60, text: 'Opens one locked door without a sound. You also need a set for the safe at the laundromat.' },
+  { id: 'cracker', name: 'Code cracker', base: 170, text: 'Sticks to a keypad and finds the code in a few seconds. Nobody hears it.' },
+  { id: 'charges', name: 'Breaching charge', base: 240, text: 'Blows open one steel door. Everybody hears it, so be quick.' },
+  { id: 'jammer', name: 'Signal jammer', base: 160, text: 'Goes on the alarm box outside a store. No cameras, no calls and no alarm for 75 seconds. On a heist, the cops take 20 seconds longer.' },
+  { id: 'steak', name: 'Steak', base: 25, text: 'Medium rare. A guard dog will forget you were ever there.' },
+  { id: 'ink', name: 'Dye cleaner', base: 80, text: 'Saves the money when a dye pack goes off. Just have it on you, it works by itself.' },
+  { id: 'cutter', name: 'Glass cutter', base: 100, text: 'Opens every glass case in one place without a sound.' },
+  { id: 'smoke', name: 'Smoke bomb', base: 110, text: 'Nobody can see you in the smoke. Press 6 to drop it.' },
+  { id: 'bang', name: 'Flashbang', base: 120, text: 'Everybody close to you goes down for a few seconds, guards and cops too. Press 7.' },
+  { id: 'caller', name: 'Crooked dispatcher', base: 420, text: 'One call, and every cop goes home. It only works while they can’t see you. Press 8.' },
+  { id: 'plates', name: 'Fake plates', base: 140, text: 'The cops stop looking for the car you’re in. Press 9 while you’re driving.' },
+  { id: 'shot', name: 'Adrenaline shot', base: 300, text: 'When you’re about to go down, you stay on your feet instead. It works by itself.' },
+  { id: 'drill', name: 'Vault drill', base: 500, text: 'For one heist. Loud, slow, and goes through anything.' },
+  { id: 'emp', name: 'EMP kit', base: 600, text: 'For one heist. The cameras stay off for the first minute.' },
+  { id: 'crew', name: 'Masks and radios', base: 350, text: 'For one heist. When the alarm goes off, fewer cops come.' },
+  { id: 'nvg', name: 'Night vision', price: 22000, keep: 1, text: 'For when the lights go out. This one’s yours for good.' },
 ];
 
 // Gerald shows up outside your place when you buy your first home. He puts your crew together.

@@ -224,6 +224,33 @@ None of this is a mission, and it doesn't pay much.
 
 **With friends:** pick "Wait for a friend" at a pool table or at the ring, and they walk up and press E. High scores show up on each other's arcade machines, and everybody hears about it when somebody catches something big.
 
+## Stores that fight back
+Some stores put in extra protection, and it changes every day. Tags next to the front door tell you what's inside. Green means you have something for it.
+
+| Tag | What it does | What gets you past it |
+| --- | --- | --- |
+| Keypad door | Locks the back room | A code cracker, or point a gun at the clerk until they tell you the code |
+| Steel door | Locks the back room, and you can't kick it in | A breaching charge, or a rocket |
+| Cameras | Set off the alarm if they see you robbing the place | A signal jammer on the alarm box outside |
+| Dye packs | Turn the money pink, so it's worth a lot less | Dye cleaner |
+| Guard dog | Barks and bites | A steak. Loud noises scare it off for a bit |
+| Big delivery | Everything in there is worth more | Nothing to get past |
+
+The harder it is to get in, the more there is inside.
+
+## The black market
+There's one on the docks and four more vans around the city as it opens up. Almost everything works one time, and you can carry five of each. Prices go up as you move to better homes.
+
+- **For stores:** lock picks, code crackers, breaching charges, signal jammers, steak, dye cleaner and glass cutters.
+- **For getting away:** smoke bombs (6), flashbangs (7), a crooked dispatcher who sends the cops home (8), fake plates (9) and an adrenaline shot that keeps you on your feet once.
+- **For heists:** a vault drill, an EMP kit, and masks and radios. Gerald asks what you want to bring.
+- **Yours for good:** night vision.
+
+If you had black market gear from before, you get five of each thing you owned.
+
+## Cops and small stuff
+Hit a trash can, a light post, a bench or a parking meter in front of a patrol car and you only get a warning.
+
 ## Street races
 From chapter 2 on, Juno holds a race meet every night. The flag on your map shows where. Drive up and press E.
 
@@ -355,6 +382,6 @@ The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rai
 **Voices:** the narrator, Kevin, the cops, the whole crew, Juno, the pool players, the fighters and everybody in the cutscenes are recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, loot, faces, homes) are in `js/looks.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

@@ -2,9 +2,10 @@
 // Locked doors are simpler: hold E and they open without a sound.
 'use strict';
 const PICKTIME = 1.7; // seconds to pick a door
-function pickDoor(d) { d.lock = 0; d.sm = 0; snd.play('open'); hooks.toast('It’s open'); NET.ev('do', d.id, 0, 0); doorIn(d); }
+function altDo(a) { if (a.k === 'door') pickDoor(a.o); else if (useIt('cutter')) { a.b.cq = 1; snd.play('up'); hooks.toast('You can open every case in here without a sound now.'); } }
+function pickDoor(d) { if (!useIt('picks')) return; d.lock = 0; d.sm = 0; snd.play('open'); hooks.toast('It’s open'); NET.ev('do', d.id, 0, 0); doorIn(d); }
 function pickSafe(o, b) {
-  if (o.open) return; if (!live(b)) { hooks.toast(st.hm >= 1 ? 'You need a plan for this one. Talk to Gerald.' : 'Not a chance. Not yet.'); return; } if (!st.gear.picks) { hooks.toast('You need lock picks. The black market sells them.'); return; }
+  if (o.open) return; if (!live(b)) { hooks.toast(st.hm >= 1 ? 'You need a plan for this one. Talk to Gerald.' : 'Not a chance. Not yet.'); return; } if (!perk('picks')) { hooks.toast('You need lock picks. The black market sells them.'); return; }
   mini = { k: 'pick', o, b, pin: 0, n: 5, y: 0, ty: 0, h: 0, t: 0, f: 0, my: mouse.y, w: st.tools.gloves ? .085 : .06, goal: Array.from({ length: 5 }, () => .32 + R() * .5) }; mouse.hit = mouse.down = false; keys.eUsed = 1; hooks.toast('');
 }
 function pickTick(dt, m) { // the mouse (or W and S) lifts the pin. Your hand shakes a bit more with every pin

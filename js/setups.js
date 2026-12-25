@@ -25,7 +25,7 @@ function suBanner(q) { snd.play('win'); hooks.stage(q.name, 'Done. ' + q.perk, 1
 function setupsTick(dt) {
   const l = suOn(); if (!l.length) return; SU.t -= dt; const beat = SU.t <= 0; if (beat) SU.t = .5;
   for (const q of l) {
-    if (q.type === 'fetch') { if (!q.only && st.gear[q.gear]) { setupDone(q.id); return; } if (beat && !NET.guest) crateGuards(q); }
+    if (q.type === 'fetch') { if (gearFor(q)) { setupDone(q.id); return; } if (beat && !NET.guest) crateGuards(q); }
     else if (q.type === 'steal') { if (beat && !NET.guest) rideOut(q); }
     else if (q.type === 'tail') { if (beat && !NET.guest) rideOut(q); tailTick(q, dt); }
     else if (q.type === 'mark') { if (beat && !NET.guest) markOut(q); markTick(q, dt); }
@@ -85,7 +85,7 @@ function setupAct() {
 }
 function setupDo(a) {
   const q = a.q; if (!suGet(q.id)) return; if (a.w === 'ride') { const c = P.car, k = 1 - c.dent * .5; exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
-  else if (a.w === 'crate') { if (!q.only) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
+  else if (a.w === 'crate') { if (!q.only && (bmOf(q.gear) || {}).keep) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
   else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) { hooks.toast(CUTT + ' seconds before they fix it. Go.'); hooks.others('broke the first box. ' + CUTT + ' seconds to get the rest.'); } setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
   else if (a.w === 'lift') liftDone(q);
 }

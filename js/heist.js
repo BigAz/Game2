@@ -27,7 +27,7 @@ function setupSite(id) { // work out where the cameras, the alarm box and the do
   return Z;
 }
 function heistSetup() { for (const id in JOBS) SITES[id] = JOBS[id].place ? setupSite(id) : { id, b: null, cams: [] }; SITES.prison = { id: 'prison', b: null, cams: [] }; H.site = null; useSite(); }
-const camA = (c, i) => c.a + Math.sin(st.clock * 45 * .85 + i * 2.1) * .8, camOff = i => !live() || !!jobRun().cut && !(jobRun().pw) || (jobRun().off || [])[i] || H.ph < 1 || H.t < hackT() + (st.gear.emp ? 60 : 0), CAMR = 150, CAMW = .4;
+const camA = (c, i) => c.a + Math.sin(st.clock * 45 * .85 + i * 2.1) * .8, camOff = i => !live() || !!jobRun().cut && !(jobRun().pw) || (jobRun().off || [])[i] || H.ph < 1 || H.t < hackT() + (gearOn('ge') ? 60 : 0), CAMR = 150, CAMW = .4;
 const camSees = (c, i, q) => { const d = hyp(q.x - c.x, q.y - c.y); return d < CAMR && Math.abs(angd(camA(c, i), Math.atan2(q.y - c.y, q.x - c.x))) < CAMW && los(c.x, c.y, q.x, q.y); };
 
 /* ---------- looking around ---------- */
@@ -54,7 +54,7 @@ function countLoot() { // everything in the building adds up to what the job pay
 }
 const jobLoot = (o, L) => Math.round(lootMul(o, L) * H.mul * (.9 + R() * .2));
 /* ---------- the alarm ---------- */
-const grace = () => GRACE[st.job.way || 'loud'] + (crewWith('Hacker') ? 12 : 0) + (perk('lines') || perk('radio') || perk('power') ? 30 : 0) + (st.gear.jammer ? 20 : 0);
+const grace = () => GRACE[st.job.way || 'loud'] + (crewWith('Hacker') ? 12 : 0) + (perk('lines') || perk('radio') || perk('power') ? 30 : 0) + (gearOn('gj') ? 20 : 0);
 /* the cops' clock. On the night nobody gets there before it runs out, whatever anybody saw, heard or called in */
 const holding = () => live() && !jobRun().lo && !H.calling;
 function startClock(n) { // everybody on the job is in on it, so you all see the same countdown
@@ -64,7 +64,7 @@ function clockTick(dt) { // host
   setRun({ lo: 1 }); const q = duo().find(inside); if (q && !ALL.some(w => as(w, () => heat > 0))) as(q, () => crime(40)); // whoever set it off is gone, but they still come
 }
 function heistAlarm(b) { // cops need longer to get to this one, and they come in force
-  if (!live(b) || jobRun().alarm) return; setRun({ alarm: 1 }); b.alarm = 300; if (!jobRun().lo) startClock(grace()); heatGoal = Math.max(heatGoal, st.gear.crew ? 46 : 58); hooks.both('Alarm! Cops in ' + Math.round(respond) + ' seconds.');
+  if (!live(b) || jobRun().alarm) return; setRun({ alarm: 1 }); b.alarm = 300; if (!jobRun().lo) startClock(grace()); heatGoal = Math.max(heatGoal, gearOn('gc') ? 46 : 58); hooks.both('Alarm! Cops in ' + Math.round(respond) + ' seconds.');
 }
 function openVault() { const v = H.vault; if (!v || !v.lock) return; v.lock = 0; NET.ev('do', v.id, 0, 0); setRun({ vo: 1 }); snd.play('door', v.x, v.y); snd.play('win'); hooks.toast('The vault’s open.'); NET.all('to', 'The vault’s open.'); }
 function goLive() { // host: get the building ready for the night
@@ -116,10 +116,10 @@ function endJob(won, stars, prize) { if (won) HUNT.did(jobId(), jobRun().alarm);
 const toJob = () => { gpsHold = null; gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.job)); gpsT = 0; };
 function jobClick(w) {
   let [b, id] = w.split('-');
-  if (b === 'start') { const q = id || scoreNow(), J = JOBS[q], p = {}, again = didOf(q).n || 0; st.job = { ...(st.job || {}), cp: null }; for (const s of J.setups) if (s.type === 'fetch' && st.gear[s.gear] || s.type === 'case' && again) p[s.id] = 1; setJob({ id: q, s: 'prep', f: {}, p, c: 0, cg: 0, way: J.ways ? 'loud' : { laundry: 'quiet', museum: 'quiet' }[q] || 'loud', run: null }); H.was = ''; useSite(); suReset(); save(); hooks.others('started on the next score: ' + J.title + '.'); NET.all('sg', J.title, 'Get ready for it'); cards(again ? GO_AGAIN : J.pitch, () => { setMode('play'); toJob(); hooks.stage(J.title, 'Get ready for it'); }); return; }
+  if (b === 'start') { const q = id || scoreNow(), J = JOBS[q], p = {}, again = didOf(q).n || 0; st.job = { ...(st.job || {}), cp: null }; for (const s of J.setups) if (s.type === 'fetch' && gearFor(s) || s.type === 'case' && again) p[s.id] = 1; setJob({ id: q, s: 'prep', f: {}, p, c: 0, cg: 0, way: J.ways ? 'loud' : { laundry: 'quiet', museum: 'quiet' }[q] || 'loud', run: null }); H.was = ''; useSite(); suReset(); save(); hooks.others('started on the next score: ' + J.title + '.'); NET.all('sg', J.title, 'Get ready for it'); cards(again ? GO_AGAIN : J.pitch, () => { setMode('play'); toJob(); hooks.stage(J.title, 'Get ready for it'); }); return; }
   if (b === 'drop') { for (const l of [st.bags, st.trunk, st.stash.bags]) for (const q of l) for (const i of q.items) if (i.h) delete i.h; setJob({ s: '', run: null, p: {}, f: {} }); hooks.others('called off the job.'); save(); setMode('play'); return; }
   if (b === 'gps') { const k = GPSTO().findIndex(m => m && m.su === id); if (k >= 0) { gpsHold = null; gpsPick = k; gpsT = 0; snd.play('click'); setMode('play'); } return; }
-  if (b === 'fresh') { setJob({ cp: null }); w = 'night'; } if (b === 'night' || b === 'fresh') { if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (st.bags.length) { hooks.toast('You’re already carrying ' + (st.bags.length > 1 ? 'bags' : 'a bag') + '. Put ' + (st.bags.length > 1 ? 'them' : 'it') + ' away first, you’ll need your hands.'); return; } const cp = cpNow(); setJob({ s: 'live', run: cp ? { ...cp.run, id: 1 + (R() * 1e9 | 0), ph: cp.ph } : { id: 1 + (R() * 1e9 | 0), ph: 0, off: [0, 0, 0, 0], tw: R() * 1e6 | 0 } }); save(); setMode('play'); return; }
+  if (b === 'fresh') { setJob({ cp: null }); w = 'night'; } if (b === 'night' || b === 'fresh') { if (hunted()) { hooks.toast('Lose the cops first.'); return; } if (st.bags.length) { hooks.toast('You’re already carrying ' + (st.bags.length > 1 ? 'bags' : 'a bag') + '. Put ' + (st.bags.length > 1 ? 'them' : 'it') + ' away first, you’ll need your hands.'); return; } const cp = cpNow(), go = o => { setJob({ s: 'live', run: cp ? { ...cp.run, id: 1 + (R() * 1e9 | 0), ph: cp.ph } : { id: 1 + (R() * 1e9 | 0), ph: 0, off: [0, 0, 0, 0], tw: R() * 1e6 | 0, ...o } }); save(); setMode('play'); }; if (!cp && Object.keys(BRING).some(hasIt)) bringAsk(go); else go({}); return; }
   setJob({ way: b }); hooks.others('picked the ' + b + ' way in.'); snd.play('click'); drawShop();
 }
 function heistGoal() { // what the corner of the screen says during a job: a title, a line, and maybe a list to tick off
@@ -142,7 +142,7 @@ function drawSite(on, Z) {
 }
 const mark2 = (x, y) => { g.strokeStyle = 'rgba(159,224,138,.95)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 11, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x - 4, y - 12); g.lineTo(x - 1, y - 9); g.lineTo(x + 5, y - 16); g.stroke(); };
 function heistHud(F) { // rings around the mouse while you look around, and a warning when a camera is on you
-  const J = job(); if (H.snap) drawSnap(F); if (!J || J.s !== 'live') { if (RACE.on) raceHud(F); else { workHud(F); if (!HUNT.hud(F)) streetHud(F); } } if (!J) { setupHud(F); drawStage(F); return; } if (J.s === 'ready' || J.s === 'done') setupHud(F); if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
+  const J = job(); safe('store tags', () => xtHud(F)); if (H.snap) drawSnap(F); if (!J || J.s !== 'live') { if (RACE.on) raceHud(F); else { workHud(F); if (!HUNT.hud(F)) streetHud(F); } } if (!J) { setupHud(F); drawStage(F); return; } if (J.s === 'ready' || J.s === 'done') setupHud(F); if (J.s === 'prep') { setupHud(F); if (H.on && casing()) { const x = mouse.x, y = mouse.y; g.lineWidth = 5; g.strokeStyle = 'rgba(14,13,16,.7)'; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); g.strokeStyle = '#9fe08a'; g.beginPath(); g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(H.prog, 0, 1)); g.stroke(); tx2(P.gun !== 'fists' ? 'Put the gun away first. Press 1' : H.on.l, x, y - 38, F(19), '#f3ead4'); if (H.sus > .05) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y + 36, 84, 9); g.fillStyle = H.sus > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y + 38, 80 * H.sus, 5); tx2('Being watched', x, y + 62, F(15), '#e8c14f'); } } }
   if (J.s === 'live' && H.seen > .02 && !jobRun().alarm) { const x = (P.x - cam.x) * cam.z + view.w / 2, y = (P.y - cam.y) * cam.z + view.h / 2; g.textAlign = 'center'; g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 46, y - 74, 92, 11); g.fillStyle = '#ff4a38'; g.fillRect(x - 44, y - 72, 88 * H.seen, 7); tx2('Camera', x, y - 82, F(17), '#ff8a78'); }
   if (J.s === 'live') nightHud(F); drawStage(F);
 }
