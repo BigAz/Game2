@@ -21,6 +21,10 @@ function tcShrink() { // some places (full screen, or inside another page) don't
   const b = document.body.style, H = innerHeight, heard = TC.w && Math.abs(innerWidth - TC.w) < 30, k = TC.on && !heard && innerWidth > H && H < 470 && Math.min(screen.width, screen.height) < 600 ? tcK(H, innerWidth) : 1, was = window.FIT; window.FIT = k < 1 ? { w: Math.round(innerWidth / k), h: Math.round(H / k), k } : null; if (!FIT && !was || FIT && was && FIT.w === was.w && FIT.h === was.h) return;
   b.position = FIT ? 'absolute' : ''; b.width = FIT ? FIT.w + 'px' : ''; b.height = FIT ? FIT.h + 'px' : ''; b.transform = FIT ? 'scale(' + k + ')' : ''; b.transformOrigin = '0 0'; tcSizes(); resize(); for (const e of ['tmove', 'taim']) if (TC.el[e]) TC.el[e].home = 0;
 }
+function tcWatch() { // iPhones change the size of the page without telling anybody. So look for ourselves, a few times a second
+  const w = innerWidth, h = innerHeight; if (w !== TC.iw || h !== TC.ih) { TC.iw = w; TC.ih = h; tcFit(); tcShrink(); }
+  if (view.w !== (window.FIT ? FIT.w : innerWidth) || view.h !== (window.FIT ? FIT.h : innerHeight)) { resize(); for (const e of ['tmove', 'taim']) if (TC.el[e]) TC.el[e].home = 0; }
+}
 let tcRules = null;
 function tcSizes() { // when we shrink the page ourselves, the menus have to go by our size too, not by the phone's
   const e = document.documentElement.style; for (const [k, v] of [['--vh', 'h'], ['--vw', 'w']]) if (window.FIT) e.setProperty(k, FIT[v] / 100 + 'px'); else e.removeProperty(k);
@@ -121,7 +125,7 @@ const tcFull = () => { if (!TC.on || !TC.phone || !tcTop || document.fullscreenE
 function tcInit() {
   tcBuild(); const T0 = hooks.toast; hooks.toast = s => T0(P === ME ? tt(s) : s); const ft = g.fillText.bind(g), sk = g.strokeText.bind(g), mt = g.measureText.bind(g); g.fillText = (s, x, y) => ft(TC.on ? tt(s) : s, x, y); g.strokeText = (s, x, y) => sk(TC.on ? tt(s) : s, x, y); g.measureText = s => mt(TC.on ? tt(s) : s);
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch') tcSet(true); else if (e.pointerType === 'mouse' && e.isTrusted && TC.on && mode === 'play') tcSet(false); }, true); addEventListener('keydown', e => { if (e.isTrusted && TC.on && mode === 'play' && !e.isComposing) tcSet(false); }, true);
-  for (const k of ['touchend', 'click']) addEventListener(k, () => { if (TC.on) tcWake(); }, true); addEventListener('resize', tcFit); addEventListener('orientationchange', () => setTimeout(tcFit, 250)); document.addEventListener('visibilitychange', () => { if (document.hidden && TC.on && mode === 'play') pause(); });
+  for (const k of ['touchend', 'click']) addEventListener(k, () => { if (TC.on) tcWake(); }, true); addEventListener('resize', tcFit); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (TC.on) tcWatch(); }); setInterval(() => { if (TC.on) tcWatch(); }, 200); addEventListener('orientationchange', () => setTimeout(tcFit, 250)); document.addEventListener('visibilitychange', () => { if (document.hidden && TC.on && mode === 'play') pause(); });
   for (const k of ['play', 'online_', 'resume']) $(k).addEventListener('click', tcFull); if (matchMedia('(pointer:coarse)').matches && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) tcSet(true);
   if (TC.on && tcTop && /iPhone/.test(navigator.userAgent) && !navigator.standalone) { const p = document.createElement('small'); p.id = 'thome'; p.textContent = 'For full screen, tap Share, then Add to Home Screen.'; $('titlein').append(p); }
 }

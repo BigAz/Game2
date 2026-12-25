@@ -336,7 +336,7 @@ const RADIO_SUN = [
 ];
 const RADIO_HOT = [
   'Lot of sirens out there tonight. If they’re for you, I’d turn left.',
-  'Police scanner’s lit up like Christmas. Keep your head down.',
+  'Police scanner’s lit up like a pinball machine. Keep your head down.',
   'Police are looking for a suspect described as, quote, driving like an absolute maniac. So, that’s everybody. Good luck, officers.',
   'Ooh, sirens. If that’s you, don’t go home. Don’t go to your mom’s either. They always check your mom’s.',
   'To whoever’s getting chased right now: turn the radio down, you need to focus. No, wait. Up! Turn it up!',
