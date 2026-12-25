@@ -92,8 +92,7 @@ function noise(x, y, r) { // a loud sound: guards and police come looking, every
   const hush = denYard(x, y); // nobody calls the cops about noise from a gang hideout
   for (const p of people) { if (p.dead) continue; const d = hyp(p.x - x, p.y - y); if (d > r) continue; if (p.kind === 'guard') { if (d < r * .8 && bAt(p.x, p.y) === bAt(x, y)) { p.mad = 1; } } else if (p.kind === 'cop') { see(); } else if (p.kind === 'gang') { if (d < r * .55) riled(p); } else if (hush && p.kind === 'ped') { if (p.st !== 'up') { p.st = 'run'; p.t = 5; p.told = 1; } } else if (p.st !== 'up') scare(p); }
 }
-let screamT = 0;
-function scare(p) { if ((p.kind === 'ped' || p.kind === 'res') && p.st !== 'run' && time > screamT && R() < .4) { screamT = time + 6; snd.play(R() < .5 ? 'scream' : 'gasp', p.x, p.y); } p.who = P; if (!p.at) p.at = { x: P.x, y: P.y }; if (p.kind === 'ped') { p.st = 'run'; p.t = 5 + R() * 4; if (!p.told) { p.told = 1; p.call = 2 + R() * 2; } } else if (p.kind === 'clerk' || p.kind === 'res') { if (p.st !== 'up') { p.st = 'run'; if (!p.call) p.call = 2.2; } } }
+function scare(p) { p.who = P; if (!p.at) p.at = { x: P.x, y: P.y }; if (p.kind === 'ped') { p.st = 'run'; p.t = 5 + R() * 4; if (!p.told) { p.told = 1; p.call = 2 + R() * 2; } } else if (p.kind === 'clerk' || p.kind === 'res') { if (p.st !== 'up') { p.st = 'run'; if (!p.call) p.call = 2.2; } } }
 const patrolSees = (r, z = r * fogK()) => cars.some(c => c.patrol && hyp(c.x - P.x, c.y - P.y) < z && los(c.x, c.y, P.x, P.y, s => isOpaque(s)));
 const seen = p => MATE && !NET.guest ? !!(p.eyes && p.eyes[P.pid || 0]) : p.sees; // can this person and the current player see each other?
 const copEyes = () => cars.some(c => c.cop && hyp(c.x - P.x, c.y - P.y) < 340 * fogK() && los(c.x, c.y, P.x, P.y, isOpaque)) || people.some(p => p.kind === 'cop' && !p.dead && seen(p) && hyp(p.x - P.x, p.y - P.y) < 340);
@@ -447,7 +446,7 @@ function strollAI(p, dt, D) { // walk along the sidewalk, round the corner or ov
   move(p, q.x, q.y, 36, dt); if (time - (p.stk || 0) > 1.4) { if (p.sx !== undefined && hyp(p.x - p.sx, p.y - p.sy) < 8) { p.off = 50 + R() * 26; if (R() < .4) p.s += 20; } p.stk = time; p.sx = p.x; p.sy = p.y; }
 }
 function clerkAI(p, dt, D, b) {
-  if (!b.shop && threat(p)) { if (p.st !== 'up') { p.st = 'up'; b.hot = 1; b.who = p.who = P; if (p.kind === 'clerk') snd.play('gasp'); } p.up = 5; p.call = p.call || 4; }
+  if (!b.shop && threat(p)) { if (p.st !== 'up') { p.st = 'up'; b.hot = 1; b.who = p.who = P; } p.up = 5; p.call = p.call || 4; }
   if (p.st === 'up') { p.a += angd(p.a, Math.atan2(P.y - p.y, P.x - p.x)) * Math.min(1, dt * 6); if ((p.up -= dt) < 0) { p.st = 'run'; p.call = 1.6; } return; }
   if (p.kind === 'res' && p.sees && bAt(P.x, P.y) === p.b && p.st === 'idle') { p.st = 'run'; p.call = 4; b.hot = 1; b.who = p.who = P; hooks.toast('They saw you. They’re calling the cops.'); }
   if (b.hot && p.st === 'idle') as(culprit(b), () => scare(p));
@@ -464,7 +463,7 @@ function guardAI(p, dt, D, b) {
     if (b.deep && (!b.op || b.soft && !jobRun().alarm)) { redEyes(p, dt, D, inside); return; }
     const front = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.05, bad = !calm(b) || P.gun !== 'fists';
     if (p.sees && front && inside && bad && D < 260) p.sus = (p.sus || 0) + dt * (D < 70 ? 3 : 1.25) * sneaky(b, D); else p.sus = Math.max(0, (p.sus || 0) - dt * .4);
-    if (p.sus >= 1) { p.mad = 1; p.cool = .5; b.hot = 1; p.call = 3; b.who = p.who = P; snd.play('gasp'); }
+    if (p.sus >= 1) { p.mad = 1; p.cool = .5; b.hot = 1; p.call = 3; b.who = p.who = P; snd.play('static'); }
     roam(p, dt, 40); return;
   }
   if (b.mob && !p.told && !(b.alarm > 0)) { p.told = 1; p.call = 3.5; p.who = P; } // he gets on the phone

@@ -43,7 +43,7 @@ function lookTick(dt) { // point at something and hold still long enough to reme
   const q = SPOTS().find(s => !f[s.id] && hyp(wx - s.x, wy - s.y) < 28 && hyp(P.x - s.x, P.y - s.y) < 250 && los(P.x, P.y, s.x, s.y)); if (!q) { H.prog = Math.max(0, H.prog - dt * 2); return; }
   H.on = q; if (P.gun !== 'fists') { H.prog = 0; return; } if (H.last !== q.id) { H.last = q.id; H.prog = 0; } H.prog += dt / .85;
   if (people.some(p => p.b === H.b.id && p !== q.who && !p.dead && p.sees && hyp(p.x - P.x, p.y - P.y) < 180 && Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1)) H.sus += dt * .55;
-  if (H.sus >= 1) { H.sus = H.prog = 0; H.ban = time + 14; snd.play('gasp'); hooks.toast('They noticed you staring. Act normal for a bit.'); return; }
+  if (H.sus >= 1) { H.sus = H.prog = 0; H.ban = time + 14; snd.play('fail'); hooks.toast('They noticed you staring. Act normal for a bit.'); return; }
   if (H.prog >= 1) { H.prog = 0; takeSnap(q.l); st.job = { ...st.job, f: { ...f, [q.id]: 1 } }; const n = foundN(); if (n >= needN()) setupDone('case'); else { hooks.toast(q.l + ' spotted. ' + n + ' of ' + needN() + '.'); hooks.others('spotted this: ' + q.l + '. ' + n + ' of ' + needN() + '.'); } hooks.changed(); save(); }
 }
 /* ---------- the money ---------- */

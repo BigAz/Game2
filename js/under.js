@@ -57,7 +57,7 @@ const mkTino = (x, y) => mkP('ally', x, y, { ...TINOK, name: 'Tino', gun: 'pisto
 function wakeRed() { if (RL.al) return; RL.al = 1; RL.t = 0; RL.n = 0; const b = world.red; b.alarm = 1e9; b.hot = 1; for (const p of people) if (p.b === b.id && p.kind === 'guard') p.mad = 1; hooks.both('The whole place is awake.'); tellRL(); }
 function redEyes(p, dt, D, inside) { // the red card gets you in, so they think you work here. Until you run, pull a gun, stand too close, or walk by with a prisoner
   const front = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.050, gun = P.gun !== 'fists', out = RL.s > 0, k = !p.sees || !front || !inside ? 0 : gun ? D < 260 ? D < 80 ? 3 : 1.400 : 0 : out ? D < 230 ? D < 70 ? 1.800 : .550 : 0 : P.sprint && D < 200 ? .7 : D < 34 ? .4 : 0;
-  p.sus = k ? (p.sus || 0) + dt * k : Math.max(0, (p.sus || 0) - dt * .35); if (p.sus >= 1) { p.mad = 1; p.cool = .6; p.call = 2.500; p.who = P; snd.play('gasp'); } roam(p, dt, 40);
+  p.sus = k ? (p.sus || 0) + dt * k : Math.max(0, (p.sus || 0) - dt * .35); if (p.sus >= 1) { p.mad = 1; p.cool = .6; p.call = 2.500; p.who = P; snd.play('static'); } roam(p, dt, 40);
 }
 const wardenHere = () => people.find(p => p.kind === 'guard' && p.sp && p.sp.k === 'B' && p.b === world.red.id && !p.dead && !p.mad);
 function deepAlarm(b) { if (b === world.red) wakeRed(); else b.alarm = 0; }

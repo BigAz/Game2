@@ -56,7 +56,7 @@ function markAI(p, dt) { // host: walks along and looks over his shoulder now an
 }
 function markTick(q, dt) { // each player: is he looking at you, and are you doing something you shouldn't?
   const p = suMan(); if (!p || P.dead || p.st === 'run' || p.st === 'run2' || p.st === 'up') { SU.ms = 0; return; } const D = hyp(p.x - P.x, p.y - P.y), f = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.15, busy = act && act.w === 'lift' && holdT > .08; SU.ms = clamp((SU.ms || 0) + (f && D < 80 && !P.car ? dt * (busy ? 9 : .55) : -dt * .3), 0, 1); p.sus = SU.ms;
-  if (SU.ms >= 1) { SU.ms = 0; snd.play('gasp'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); hooks.others('got noticed. The mark took off, so give it a minute.'); if (NET.guest) NET.all('su', 'spook'); else spook(); }
+  if (SU.ms >= 1) { SU.ms = 0; snd.play('fail'); hooks.toast(busy ? 'He felt your hand. He’s gone, try again in a minute.' : 'He got nervous and left. Try again in a minute.'); hooks.others('got noticed. The mark took off, so give it a minute.'); if (NET.guest) NET.all('su', 'spook'); else spook(); }
 }
 function spook() { const p = suMan(); if (!p) return; p.role = ''; p.st = 'run2'; p.t = 12; p.told = 1; p.name = ''; SU.mkB = time + 25; }
 function liftDone(q) { const p = suMan(); if (p) floatText(p.x, p.y - 14, 'Got it', '#9fe08a'); if (NET.guest) NET.all('su', 'lift'); else if (p) { p.role = ''; p.name = ''; } snd.play('grab'); setupDone(q.id); }

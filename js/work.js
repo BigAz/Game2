@@ -116,7 +116,7 @@ const TIPS1 = ['Somebody just dropped off a big delivery. It’s on your map, an
 function newTip() { // host
   const l = buildings.filter(b => goodPlace(b) && !b.shop && (D => D > 450 && D < 3000)(nearD(near1(b).x, near1(b).y)) && objects.some(o => o.b === b.id && !o.got && LOOT[o.t] && !LOOT[o.t].guns)); if (!l.length) return; const now = l.filter(b => b.tier - 1 === st.hm), b = pick(now.length && R() < .8 ? now : l); NET.ev('wt', b.id); gotTip(b.id); hooks.line(st.met ? 'Gerald' : 'Tip', pick(['house', 'villa', 'mansion', 'trailer'].includes(b.plan) ? TIPS2 : TIPS1));
 }
-function gotTip(id) { const b = buildings[id]; if (!b) return; WK.tip = { b: id, t: TIPT }; gpsT = 0; snd.play('msg'); hooks.toast(plName(b)[0].toUpperCase() + plName(b).slice(1) + ': everything in there is worth double for 4 minutes.'); }
+function gotTip(id) { const b = buildings[id]; if (!b) return; WK.tip = { b: id, t: TIPT }; gpsT = 0; hooks.toast(plName(b)[0].toUpperCase() + plName(b).slice(1) + ': everything in there is worth double for 4 minutes.'); }
 
 /* ---------- on screen ---------- */
 function drawWork(on) {
