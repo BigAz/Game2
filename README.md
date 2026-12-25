@@ -347,7 +347,7 @@ You can drive through shop and house windows and doors, but it's loud and it set
 
 To add a song, put an mp3 in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
 
-The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay, breaking glass by kave_msri. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
+The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The breaking glass is by kave_msri, also from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
 
 **Voices:** the narrator, Kevin, the cops, the whole crew, Juno, the pool players, the fighters and everybody in the cutscenes are recorded with [ElevenLabs](https://elevenlabs.io).
 
