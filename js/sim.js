@@ -292,9 +292,10 @@ function exitCar(force) {
 // traffic follows a lane along the street, then a curve through the junction into the next one
 const NC = (i, j) => nodeOf.get(i + ',' + j), DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], streets = edges.filter(e => !e.gone && !e.cut);
 const streetsNear = (x, y, r) => streets.filter(e => e.bb[0] < x + r && e.bb[2] > x - r && e.bb[1] < y + r && e.bb[3] > y - r && edgeOpen(e));
-function spawnTraffic(cop) { const pat = cop === 'patrol', o = cop === true ? lk : P, near = streetsNear(o.x, o.y, cop === true ? 950 : 1150); if (!near.length) return;
+const BACKUP = 150; // in a chase, how far past the edge of your screen the next police car starts
+function spawnTraffic(cop) { const pat = cop === 'patrol', chase = cop === true && !unseen, off = chase ? BACKUP : 60, o = cop === true ? lk : P, near = streetsNear(o.x, o.y, chase ? 1100 : cop === true ? 950 : 1150); if (!near.length) return;
   for (let k = 0; k < 14; k++) {
-    const e = pick(near), dir = R() < .5 ? 1 : -1, n0 = endOf(e, -dir), n1 = endOf(e, dir), s = lerp(armR(e, n0), e.len - armR(e, n1), R()), p = roadP(e, dir, s, LANE), D = hyp(p.x - P.x, p.y - P.y), lead = cop === true && !unseen && P.car ? 2.8 : 0, far = cop === true ? hyp(p.x - lk.x - (lead && P.car.vx * lead), p.y - lk.y - (lead && P.car.vy * lead)) : D; if (D < viewR() + 60 || (MATE && seenBy(p.x, p.y, 60)) || far > (cop === true ? unseen ? 780 : 950 : 1150) || (cop === true && unseen && far < 380) || (cop === true && p.tx * (lk.x - p.x) + p.ty * (lk.y - p.y) < 0) || // backup comes from the way you're heading
+    const e = pick(near), dir = R() < .5 ? 1 : -1, n0 = endOf(e, -dir), n1 = endOf(e, dir), s = lerp(armR(e, n0), e.len - armR(e, n1), R()), p = roadP(e, dir, s, LANE), D = hyp(p.x - P.x, p.y - P.y), lead = cop === true && !unseen && P.car ? 2.8 : 0, far = cop === true ? hyp(p.x - lk.x - (lead && P.car.vx * lead), p.y - lk.y - (lead && P.car.vy * lead)) : D; if (D < viewR() + off || (MATE && seenBy(p.x, p.y, off)) || far > (cop === true ? unseen ? 780 : 1050 : 1150) || (cop === true && unseen && far < 380) || (cop === true && p.tx * (lk.x - p.x) + p.ty * (lk.y - p.y) < 0) || // backup comes from the way you're heading
       cars.some(c => hyp(c.x - p.x, c.y - p.y) < 80)) continue;
     const lane = { ai: 'traffic', e: e.id, dir, s, f: 60 }; return mkCar(cop ? 'police' : randType(p.x, p.y), p.x, p.y, Math.atan2(p.ty, p.tx), pat ? { cop: 1, patrol: 1, col: '#22262b', sp: 92, ...lane } : cop ? { cop: 1, ai: 'cop', crew: 2, col: '#22262b', role: copN++ % 2, vx: p.tx * 230, vy: p.ty * 230 } : { sp: 98 + R() * 46, ...lane });
   }
@@ -344,9 +345,9 @@ function patrolTick(c, dt) { // lights on, cruising, looking for trouble
 let blockT = 6;
 function roadblock(dt) { // at high heat they shut the road ahead of you
   if (level() < 3 || !P.car || cars.some(c => c.block && ours(c)) || chasing() >= COPCARS[level()] || (blockT -= dt) > 0 || lastSeen > 4) return; const v = P.car, sp = hyp(v.vx, v.vy); if (sp < 120) return; blockT = 1;
-  const o = onRoad(v.x, v.y, 62); if (!o) return; let e = o.e, dir = o.tx * v.vx + o.ty * v.vy >= 0 ? 1 : -1, u = (dir > 0 ? o.s : e.len - o.s) + viewR() + 130;
+  const o = onRoad(v.x, v.y, 62); if (!o) return; let e = o.e, dir = o.tx * v.vx + o.ty * v.vy >= 0 ? 1 : -1, u = (dir > 0 ? o.s : e.len - o.s) + viewR() + 220;
   for (let k = 0; k < 4 && u > e.len - armR(e, endOf(e, dir)) - 40; k++) { const n = endOf(e, dir), h = roadP(e, dir, e.len, 0); let b = null, bc = .3; for (const p of n.arms) { const c = Math.cos(p.a) * h.tx + Math.sin(p.a) * h.ty; if (p.e !== e && edgeOpen(p.e) && c > bc) { bc = c; b = p.e; } } if (!b) return; u -= e.len; dir = b.a === n.id ? 1 : -1; e = b; }
-  if (u < armR(e, endOf(e, -dir)) + 40) return; const mid = roadP(e, dir, u, 0), a0 = Math.atan2(mid.ty, mid.tx); if (hyp(mid.x - P.x, mid.y - P.y) < viewR() + 40) return;
+  if (u < armR(e, endOf(e, -dir)) + 40) return; const mid = roadP(e, dir, u, 0), a0 = Math.atan2(mid.ty, mid.tx); if (hyp(mid.x - P.x, mid.y - P.y) < viewR() + 130) return;
   for (const o of [-1, 1]) { const x = mid.x - mid.ty * o * 25, y = mid.y + mid.tx * o * 25; for (const q of cars) if (q !== P.car && hyp(q.x - x, q.y - y) < 50) q.gone = 1; const c = mkCar('police', x, y, a0 + Math.PI / 2 + o * .12, { cop: 1, block: 1, ai: 'cop', crew: 0, col: '#22262b', role: 0 }); if (onFoot() < COPFOOT[level()]) mkCop(x + mid.tx * 26, y + mid.ty * 26, c); }
   blockT = 40; hooks.both('Roadblock ahead.');
 }
@@ -577,7 +578,7 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = mark.x; lk.y = lost.y = mark.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() < .6 && lost.va !== undefined ? lost.va + (R() - .5) * 2 : R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
   if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
-  heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 2.6) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
+  heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 3.1) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
   if (!deepAt(mark)) as(mark, () => { roadblock(dt); ramTick(dt); });
 }
 
