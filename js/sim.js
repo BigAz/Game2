@@ -579,15 +579,25 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
 }
 
 /* ---------- GPS ---------- */
-let gps = { pts: [], len: 0 }, gpsT = 0, gpsPick = 0, myPin = null; // T cycles through these; the last one is off
+let gps = { pts: [], len: 0 }, gpsT = 0, gpsPick = 0, gpsHold = null, gpsEnd = 0, myPin = null; // T cycles through these; the last one is off. gpsHold: the place it's set to, whatever its spot in the list. gpsEnd: how long "You're here" stays up
 const GPSTO = () => { const l = []; for (const m of marks()) { const k = l.findIndex(q => q.l === m.l && q.pal === m.pal); if (k < 0) l.push(m); else if (hyp(m.x - P.x, m.y - P.y) < hyp(l[k].x - P.x, l[k].y - P.y)) l[k] = m; } return [...l, null]; }, // the nearest one of each kind
-  gpsGoal = () => { const l = GPSTO(); return l[gpsPick % l.length]; };
+  gpsSet = i => { gpsHold = null; gpsPick = i; gpsT = gpsEnd = 0; };
+function gpsKeep() { // places come and go, so find the one it's set to again. Gives back that place, or nothing when it's off
+  const l = GPSTO(), off = l.length - 1, h = gpsHold, find = f => l.findIndex(m => m && f(m)); if (h) {
+    let k = h.off || h.job && !live() ? off : h.job ? find(m => m.job) : h.pin ? find(m => m.pin) : h.pal ? find(m => m.pal === h.pal) : find(m => m.l === h.l && m.su === h.su);
+    if (k < 0 && h.su) { k = find(m => m.su === h.su); if (k < 0) k = find(m => m.job || m.su); } // that part's done, so on to the next one
+    if (k < 0 && h.job) { gpsPick = off; return null; } gpsPick = k < 0 ? off : k; } // in a heist it waits for the next thing to do
+  gpsPick = gpsPick < 0 ? off : gpsPick % l.length; const m = l[gpsPick]; gpsHold = !m ? { off: 1 } : m.job && live() ? { job: 1 } : { l: m.l, su: m.su, pal: m.pal, pin: m.pin }; return m;
+}
+const gpsThere = (o, B) => { // close, in or right up against the building, or on the street out front
+    const d = hyp(o.x - P.x, o.y - P.y); if (d < 130) return true; const b = buildings[bAt(o.x, o.y)]; if (b && hyp(Math.max(b.x * T - P.x, 0, P.x - (b.x + b.w) * T), Math.max(b.y * T - P.y, 0, P.y - (b.y + b.h) * T)) < 64) return true;
+    return hyp(B.x - P.x, B.y - P.y) < 100 && (B.d < 310 || ground[(o.y / T | 0) * MW + (o.x / T | 0)] === G.WATER); },
+  gpsDone = o => { if (o.pin) myPin = null; gpsSet(GPSTO().length - 1); gpsT = .3; gpsEnd = time + 2.6; gps = { pts: [], len: 0 }; };
 function edgePts(e, s0, s1) { const o = [], n = Math.max(1, Math.round(Math.abs(s1 - s0) / 48)); for (let i = 0; i <= n; i++) o.push(edgeAt(e, lerp(s0, s1, i / n))); return o; }
 function gpsTick(dt) {
-  if ((gpsT -= dt) > 0) return; gpsT = .3; if (deepAt(P)) { gps = { pts: [], len: 0 }; return; } if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const on = (gpsGoal() || {}).pin; myPin = null; if (on) gpsPick = GPSTO().length - 1; }
-  if (gps.o && gps.o.pal && gpsPick === gps.pick && (gpsGoal() || {}).pal !== gps.o.pal) { const l = GPSTO(), k = l.findIndex(m => m && m.pal === gps.o.pal); gpsPick = k < 0 ? l.length - 1 : k; } // the friend you were following moved in the list, or can't be followed right now
-  if (raceGps()) return; const o = gpsGoal(); if (!o) { gps = { pts: [], len: 0 }; return; }
-  const A = onRoad(P.x, P.y), B = onRoad(o.x, o.y), pts = [{ x: P.x, y: P.y }], turns = [];
+  if ((gpsT -= dt) > 0) return; gpsT = .3; if (deepAt(P)) { gps = { pts: [], len: 0 }; return; } if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const o = gpsKeep(); if (o && o.pin) gpsDone(o); else myPin = null; }
+  if (raceGps()) return; const o = gpsKeep(); if (!o) { gps = { pts: [], len: 0 }; return; }
+  const A = onRoad(P.x, P.y), B = onRoad(o.x, o.y), pts = [{ x: P.x, y: P.y }], turns = []; if (mode === 'play' && !(o.su || o.pal || o.job && live()) && gpsThere(o, B)) { gpsDone(o); return; } // you made it, so it turns off
   if (A.e === B.e) pts.push(...edgePts(A.e, A.s, B.s)); else { // shortest way over the junctions
     const N = nodes.length, D = new Float64Array(N).fill(1e9), F = new Array(N).fill(null), done = new Uint8Array(N), back = s => P.car && hyp(P.car.vx, P.car.vy) > 40 && (A.tx * P.car.vx + A.ty * P.car.vy) * s < 0 ? 260 : 0; D[A.e.a] = A.s + back(-1); D[A.e.b] = A.e.len - A.s + back(1);
     for (;;) { let b = -1; for (let q = 0; q < N; q++) if (!done[q] && D[q] < 1e9 && (b < 0 || D[q] < D[b])) b = q; if (b < 0) break; done[b] = 1; for (const p of nodes[b].arms) if (edgeOpen(p.e)) { const q = p.e.a === b ? p.e.b : p.e.a, w = D[b] + p.e.len + 30; if (w < D[q]) { D[q] = w; F[q] = [b, p.e]; } } }
@@ -596,5 +606,5 @@ function gpsTick(dt) {
   }
   pts.push({ x: o.x, y: o.y }); let len = 0; for (let i = 1; i < pts.length; i++) len += hyp(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
   let turn = null, run = 0; for (let i = 1; i < pts.length - 1; i++) { run += hyp(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if (!turns.includes(i) || run < 40) continue; const a = pts[Math.max(0, i - 3)], b = pts[i], c = pts[Math.min(pts.length - 1, i + 3)], q = angd(Math.atan2(b.y - a.y, b.x - a.x), Math.atan2(c.y - b.y, c.x - b.x)); if (Math.abs(q) > .62) { turn = { d: run, s: Math.sign(q) }; break; } } // only junctions count as a turn, not bends in the road
-  gps = { pts, len, turn, o, pick: gpsPick };
+  gps = { pts, len, turn, o }; if (len < 700) gpsT = .1;
 }

@@ -158,7 +158,8 @@ Pick something up to look at it.
 - **The car lots** have a turntable and a speedometer, with a white mark for the car you drive now. Upgrades happen on the lift.
 - **Gerald's board** has a poster for every big score, your crew, and the list of things to do before the night.
 - **Home** has five rooms. The first one shows the homes around yours, and the lights in the next one come on as your safe fills up. The last one is the wall, with everything you've found about Tino on it.
-- **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin.
+- **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin. Scroll to zoom in on the map and drag it to look around. On a phone, pinch and drag. The arrow button brings you back to yourself.
+- **The GPS turns off by itself** when you get to your pin or the place you picked. It stays on during a heist, for setups and when you follow a friend.
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.

@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 57; // everybody needs the same version of the game
+const BUILD = 58; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -82,7 +82,7 @@ const NET = {
   mate(h, L) { return { pid: h.pid, uid: h.uid, L, x: ME.x, y: ME.y, a: 0, vx: 0, vy: 0, w: 0, ad: 90, hp: MAXHP, gun: 'fists', walk: 0, swing: 0, flash: 0, car: null, dead: 0, player: 1, name: h.name || 'Player ' + (h.pid + 1), vr: 700, bagv: [], shirt: '#4d4636', stripe: PCOL[h.pid], hair: ['#1d1714', '#3b2a1c', '#6d5a3a', '#241a14'][h.pid], skin: ['#8d5a3c', '#c99773', '#a87050', '#e0b48f'][h.pid], cuff: 0, stun: 0, safe: 1 }; },
   add(h, L) { const q = this.mate(h, L); MATES = [...MATES.filter(z => z.pid !== h.pid), q].sort((a, b) => a.pid - b.pid); setAll(); return q; },
   enter() { // the friend steps into the host's city, with the character they have there
-    const L = this.up, h = L.info; this.guest = true; this.reset(); ME.pid = h.pid; ME.stripe = PCOL[h.pid]; this.uid = h.you; this.as = h.nm; MATES = []; L.m = this.add({ pid: 0, uid: h.uid, name: h.name }, L); for (const q of h.all) this.add(q, L); streetReset(1); people = []; pickups = []; bullets = []; cars = []; L.team = mkTeam(L); L.team.start(); heat = heatGoal = respond = onWay = 0; if (!blocksWalk(tileAt(ME.x + 26 * h.pid, ME.y))) ME.x += 26 * h.pid; L.live = this.live = true; this.state = 'live'; palKey = ''; this.put(L, 'sure', { go: 1 }); this.flush(); gpsPick = GPSTO().findIndex(m => m && m.pal); gpsT = 0; hooks.net(); hooks.toast('You’re in ' + MATE.name + '’s city.'); save();
+    const L = this.up, h = L.info; this.guest = true; this.reset(); ME.pid = h.pid; ME.stripe = PCOL[h.pid]; this.uid = h.you; this.as = h.nm; MATES = []; L.m = this.add({ pid: 0, uid: h.uid, name: h.name }, L); for (const q of h.all) this.add(q, L); streetReset(1); people = []; pickups = []; bullets = []; cars = []; L.team = mkTeam(L); L.team.start(); heat = heatGoal = respond = onWay = 0; if (!blocksWalk(tileAt(ME.x + 26 * h.pid, ME.y))) ME.x += 26 * h.pid; L.live = this.live = true; this.state = 'live'; palKey = ''; this.put(L, 'sure', { go: 1 }); this.flush(); gpsHold = null; gpsPick = GPSTO().findIndex(m => m && m.pal); gpsT = 0; hooks.net(); hooks.toast('You’re in ' + MATE.name + '’s city.'); save();
   },
   welcome(L) { // host side of the same moment
     if (L.live || !L.info) return; const one = !this.live; if (one) { this.guest = false; this.reset(); ME.pid = 0; ME.stripe = PCOL[0]; } for (const q of MATES) this.evTo(q, 'pj', { pid: L.pid, uid: L.uid, name: L.name });
@@ -113,7 +113,7 @@ const NET = {
     MATES = MATES.filter(q => q !== m); setAll(); if (mark === m) mark = ME; for (const c of cars) if (c.own === m.pid && !this.guest) { c.own = 0; c.n = null; c.thr = c.st = 0; } for (const l of [people, buildings]) for (const k of l) if (k) { if (k.tg === m) k.tg = null; if (k.who === m) k.who = ME; } if (RL.who === m) RL.who = MATE || ME;
   },
   alone() { // the host's city goes on without the others
-    if (ME.car && !cars.includes(ME.car)) ME.car = null; ME.pass = 0; if (titleish()) { hooks.net(); return; } applyGates(); palKey = ''; gpsPick = 0; gpsT = 0; if (!ME.dead && !isOpenAt(ME.x, ME.y)) { ME.car = null; this.home(); } if (!cars.some(c => c.mine) && !ME.dead) spawnHomeCar(); hooks.net(); save();
+    if (ME.car && !cars.includes(ME.car)) ME.car = null; ME.pass = 0; if (titleish()) { hooks.net(); return; } applyGates(); palKey = ''; gpsHold = null; gpsPick = 0; gpsT = 0; if (!ME.dead && !isOpenAt(ME.x, ME.y)) { ME.car = null; this.home(); } if (!cars.some(c => c.mine) && !ME.dead) spawnHomeCar(); hooks.net(); save();
   },
   end(quiet) { // close everything
     clearTimeout(this.timer); const p = this.peer, l = this.links, was = this.live; if (!this.guest) for (const m of [...MATES]) this.lose(m); oneCase(); MATES = []; setAll(); this.peer = null; this.links = []; this.live = this.guest = false; this.role = null; this.as = ''; this.state = ''; this.code = ''; ME.pid = 0; delete ME.stripe; mark = ME; for (const c of cars) c.own = 0; for (const L of l) L.live = false; setTimeout(() => { for (const L of l) try { L.c.close(); } catch (e) { } try { p && p.destroy(); } catch (e) { } }, was ? 300 : 0); if (!quiet) hooks.net();

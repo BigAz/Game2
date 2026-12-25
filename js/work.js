@@ -97,7 +97,7 @@ function workOn() { // see suOn in setups.js
 function workAct(B) { // pull up at a buyer in the car they asked for
   const q = workOn()[0]; if (!q || q.type !== 'steal' || work().on.by !== B.id || !P.car || P.pass || P.car.type !== q.car || P.car.col !== q.col) return null; return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to ' + B.name };
 }
-const toWork = () => { const k = GPSTO().findIndex(m => m && m.su === 'work'); if (k >= 0) { gpsPick = k; gpsT = 0; } };
+const toWork = () => { const k = GPSTO().findIndex(m => m && m.su === 'work'); if (k >= 0) { gpsHold = null; gpsPick = k; gpsT = 0; } };
 function workMarks() {
   const o = [], w = work().on, J = workJ(); if (WK.tip) { const b = buildings[WK.tip.b], f = frontOf(b); o.push({ x: f.x, y: f.y, c: '#ffd24a', l: 'Big delivery', su: 'tip' }); } if (!w) return o; const B = buyerOf(w.by), add = (p, l) => o.push({ x: p.x, y: p.y, c: '#ffd24a', l, su: 'work' });
   if (w.s) add(B, 'Bring it to ' + B.name); else if (J.t === 'order') add(B, 'Sell them to ' + B.name); else if (J.t === 'place') { const b = buildings[w.bid]; if (b) add(bAt(P.x, P.y) === b.id ? objects[w.oi] : frontOf(b), J.name); } return o; // the rest comes from setupMarks

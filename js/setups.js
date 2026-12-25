@@ -17,7 +17,7 @@ const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine && (!q.
 function setupDone(id) {
   if (id === 'work') { workGot(); return; }
   const J = st.job, q = JOBS[J.id].setups.find(z => z.id === id); if (!q || (J.p || {})[id]) return; const p = { ...(J.p || {}), [id]: 1 }, l = JOBS[J.id].setups, ok = l.filter(z => z.must).every(z => p[z.id]), was = J.s; setJob({ p, s: ok ? 'ready' : 'prep' });
-  suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') hooks.line('Gerald', JOBS[J.id].ready); gpsT = 0; if (ok && was !== 'ready') { gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
+  suBanner(q); NET.all('su', 'ok', id); if (ok && was !== 'ready') hooks.line('Gerald', JOBS[J.id].ready); gpsT = 0; if (ok && was !== 'ready') { gpsHold = null; gpsPick = Math.max(0, GPSTO().findIndex(m => m && m.l === 'Gerald')); } save();
 }
 function suBanner(q) { snd.play('win'); hooks.stage(q.name, 'Done. ' + q.perk, 1); hooks.changed(); }
 
