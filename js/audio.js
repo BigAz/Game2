@@ -88,7 +88,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   }
 
   const FLOOR = {}; for (const [k, l] of Object.entries({ grass: 'GRASS', sand: 'SAND', wood: 'WOOD OAK', carpet: 'RED BLUE', tile: 'TILE WHITE MARBLE', metal: 'STEEL' })) for (const g of l.split(' ')) FLOOR[G[g]] = k; // the rest is concrete
-  const step = (p, v) => { const k = FLOOR[ground[idx(p.x / T | 0, p.y / T | 0)]] || 'concrete', me = p === you(); hear('st_' + k, me ? { v } : { x: p.x, y: p.y, v, far: 260 }); if (indoor < .5 && mood.wet > .35 && !bAt(p.x, p.y)) hear('st_wet', me ? { v: v * mood.wet } : { x: p.x, y: p.y, v: v * .6, far: 200 }); };
+  const step = (p, v) => { const k = WX.snow > .35 && !bAt(p.x, p.y) && !deepAt(p) ? 'sand' : FLOOR[ground[idx(p.x / T | 0, p.y / T | 0)]] || 'concrete', me = p === you(); hear('st_' + k, me ? { v } : { x: p.x, y: p.y, v, far: 260 }); if (indoor < .5 && mood.wet > .35 && !bAt(p.x, p.y)) hear('st_wet', me ? { v: v * mood.wet } : { x: p.x, y: p.y, v: v * .6, far: 200 }); };
   snd.thunder = d => { if (!A) return; const ins = indoor > .5, c = you().car; hear('thunder', { v: lerp(1.05, .3, Math.min(1, d * 1.3)), cut: ins ? lerp(620, 260, d) : d < .24 ? c ? 3200 : 0 : lerp(2600, 480, d), r: lerp(1.02, .62, d), pan: Math.random() - .5 }); }; // d: how far off it hit
   const wn = { t: 0, sea: 0, green: 0, crowd: 0, fire: null, pan: 0 }; let vox = [], T0 = { birds: 3, dog: 9, heart: 0, alarm: 0, shell: 0 }, rl = 0, walk0 = 0;
   function around(u) { // twice a second: is there water, grass, a crowd or a fire near you?

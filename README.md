@@ -181,6 +181,35 @@ Every couple of minutes something goes on near you. A white **!** on the small m
 - **Needs a driver.** Somebody just robbed a store and his ride left. Lose the cops and he splits it with you.
 - **Cash in the street.** Grab it before everybody else does.
 
+## Weather
+Most of the time it's just rain or sun. Every few minutes something bigger rolls in, and everybody online gets the same thing.
+
+- **Fog.** Cops can only see about half as far, and they give up sooner. So can you, so drive slow.
+- **Storms.** Lightning can knock out the power on a block or two. The streetlights go dark, and so do the alarms, for about two minutes. The dark blocks show up on your map. People can still call the cops.
+- **Snow.** It covers the ground, the roofs and the trees. Everybody leaves tracks, and every car slides, even the cops'.
+
+Big weather stays away on heist nights.
+
+## Getting famous
+At first nobody cares who you are. Big jobs, better homes and a lot of noise change that. The pause menu shows how famous you are.
+
+1. **People talk.** They look twice and whisper.
+2. **Well known.** They stop and take pictures.
+3. **Famous.** Fans ask for a picture with you. Some people call the cops for the reward: get out of their sight, pay them, or point a gun at them before the call ends.
+4. **A legend.** People dress like you, and cars honk.
+
+Fog and darkness make you harder to recognize. All the words are in `js/fame.js`.
+
+## Just for fun
+None of this is a mission, and it doesn't pay much.
+
+- **Pool halls** (the 8-ball on your map). First to sink five. Play Earl, Nina or Slow Hand Sam for cash, or practice. Pull back and let go to shoot.
+- **Arcade machines**, inside the pool halls: Getaway 88, Safe Cracker and Cash Snake. $2 a play. Beat the top score and the owner pays you.
+- **Fishing** (the fish on your map). Walk to the end of a pier and press E. Hold to throw the line, press when the bobber goes under, then hold to reel. Let go for a second when the line turns red. There are 11 kinds of fish, and one of them is Old Gus.
+- **Fight club** (the fist on your map), at night, once you have your second place. Six fighters, and the last one has a belt. Click to jab, right click to hook, hold S to block, Space to dodge. A dodge makes your next hit land harder.
+
+**With friends:** pick "Wait for a friend" at a pool table or at the ring, and they walk up and press E. High scores show up on each other's arcade machines, and everybody hears about it when somebody catches something big.
+
 ## Street races
 From chapter 2 on, Juno holds a race meet every night. The flag on your map shows where. Drive up and press E.
 

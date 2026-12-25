@@ -1,7 +1,7 @@
 // REDLINE - melee weapons and gun mods.
 'use strict';
 const meleeOf = id => MELEE.find(m => m.id === id) || MELEE[0], ownMelee = m => !m.price && m.id !== 'crowbar' || !!st.tools[m.id], meleeNow = () => { const m = meleeOf(st.mel); return ownMelee(m) ? m : MELEE[0]; };
-const fistGuns = {}, fistGun = () => { const m = meleeNow(); return fistGuns[m.id] || (fistGuns[m.id] = { ...GUNS[0], ...m, id: 'fists', melee: 1, turn: m.id === 'sledge' ? 4.5 : 7 }); };
+const fistGuns = {}, fistGun = () => { const m = meleeNow(); const w = m.id === 'hands' && st.tools.belt, k = m.id + (w ? '+' : ''); return fistGuns[k] || (fistGuns[k] = { ...GUNS[0], ...m, ...(w ? { dmg: Math.round((m.dmg || GUNS[0].dmg) * 1.6) } : {}), id: 'fists', melee: 1, turn: m.id === 'sledge' ? 4.5 : 7 }); };
 function nextMelee() { const l = MELEE.filter(ownMelee); if (l.length < 2) return; st.mel = l[(l.findIndex(m => m.id === meleeNow().id) + 1) % l.length].id; snd.play('click'); hooks.toast(meleeNow().name); }
 
 /* ---------- mods ---------- */

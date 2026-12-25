@@ -7,11 +7,11 @@ function strike(d, seed) { // d: 0 is right on top of you, 1 is miles away
   if (d < .24) SKY.cut = { x: cam.x + (r(1) - .5) * 700, y: cam.y + (r(2) - .5) * 460, t: 2.6 };
 }
 function skyTick(dt) {
-  if (!guest() && !titleish() && (SKY.t -= dt) <= 0) { SKY.t = 15 + R() * 34; const d = R() < .22 ? R() * .22 : .25 + R() * .75, s = R() * 1e6 | 0; NET.all('lg', d, s); strike(d, s); }
+  if (!guest() && !titleish() && (SKY.t -= dt) <= 0) { const big = wxA('storm') > .5; SKY.t = big ? 5 + R() * 10 : 15 + R() * 34; const d = R() < (big ? .36 : .22) ? R() * .22 : .25 + R() * .75, s = R() * 1e6 | 0; NET.all('lg', d, s); strike(d, s); if (big && d < .24) wxZap(); }
   let k = 0; for (const q of SKY.q) { q.t += dt; if (!q.boom && q.t > .1 + q.d * 3.4) { q.boom = 1; snd.thunder(q.d); if (q.d < .24) cam.shake = Math.max(cam.shake, 3.4 - q.d * 8); } let v = 0; if (OPT.flash) q.on.forEach((t0, i) => { const u = q.t - t0; if (u >= 0) v = Math.max(v, q.amp[i] * Math.exp(-u / (i === 2 ? .2 : .075))); }); else v = .3 * Math.max(0, 1 - Math.abs(q.t - .45) / .45); q.v = v; k = Math.max(k, v * (1 - q.d * .55)); }
   SKY.q = SKY.q.filter(q => q.t < 6); SKY.k = k; if (SKY.cut && (SKY.cut.t -= dt) <= 0) SKY.cut = null;
 }
-const lampCut = l => SKY.cut && hyp(l.x - SKY.cut.x, l.y - SKY.cut.y) < 430 && (SKY.cut.t > 1.5 || Math.sin(blink * 41 + l.x) > -.2); // out for a second, then they flicker back on
+const lampCut = l => WX.out && wxOut(l.x, l.y) || SKY.cut && hyp(l.x - SKY.cut.x, l.y - SKY.cut.y) < 430 && (SKY.cut.t > 1.5 || Math.sin(blink * 41 + l.x) > -.2); // out for a second, then they flicker back on
 function drawBolt() { // on the screen, over everything: only for the close ones, and only for a blink
   const lit = SKY.k * (1 - indoor * .8); if (lit > .02) { g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(186,206,255,${.2 * lit})`; g.fillRect(0, 0, view.w, view.h); g.globalCompositeOperation = 'source-over'; }
   if (indoor > .5) return; for (const q of SKY.q) { if (!q.b || !(q.v > .12) || q.t > .7) continue; const r = n => h2(q.seed, n, 11), x1 = view.w * (.12 + q.b.a * .76), y1 = view.h * q.b.y, x0 = x1 + (r(0) - .5) * view.w * .3, n = 15, pts = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([lerp(x0, x1, t) + (r(i + 20) - .5) * 58 * Math.sin(t * Math.PI), lerp(-20, y1, t) + (r(i + 50) - .5) * 16]); }

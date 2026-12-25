@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 48; // everybody needs the same version of the game
+const BUILD = 51; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = 'bigaz.github.io/Game2';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -108,6 +108,7 @@ const NET = {
     this.drop(L); if (!was) { hooks.net(); return; } this.lose(L.m); this.ev('pl', L.pid, why); if (!MATES.length) { this.live = false; this.state = 'waiting'; oneCase(); this.alone(); } hooks.net(); hooks.toast(why === 'bye' ? n + ' left the game.' : 'Lost the connection to ' + n + '.'); save();
   },
   lose(m) { // take them out of the city, along with whoever was only after them
+    funLost(m);
     if (!m || !MATES.includes(m)) return; if (cur) { leaveCase(m); const k = root(m.cs); cars = cars.filter(c => !(c.cop && !c.patrol && root(c.cs) === k) || ALL.some(q => q.car === c)); people = people.filter(p => !(p.kind === 'cop' && root(p.cs) === k)); }
     MATES = MATES.filter(q => q !== m); setAll(); if (mark === m) mark = ME; for (const c of cars) if (c.own === m.pid && !this.guest) { c.own = 0; c.n = null; c.thr = c.st = 0; } for (const l of [people, buildings]) for (const k of l) if (k) { if (k.tg === m) k.tg = null; if (k.who === m) k.who = ME; } if (RL.who === m) RL.who = MATE || ME;
   },
@@ -202,7 +203,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
       case 'fd': case 'ms': case 'cl': case 'ca': case 'ra': case 'nw': case 'sg': hooks.heard(k, a, b, c); pass(); break; // things everybody gets to know
       case 'rc': raceSet(a); pass(); break; case 'rg': if (h) { if (a === 'lost') { const q = cars.find(q => q.nid === b); if (q) { q.mine = 0; q.own = 0; q.trunk = []; q.ai = 'traffic'; q.taken = 1; q.sp = 120; if (!takeLane(q)) q.gone = 1; } } else me(() => raceGo(a, b, c)); } break; case 'rw': raceOut(...a); break;
       case 'hv': HUNT.on = a; pass(); break; case 'hw': if (a === 'read') HUNT.read(); else if (h) me(() => HUNT.hear(a)); break;
-      case 'se': EV.on = a ? { ...a, said: EV.on && EV.on.id === a.id ? EV.on.said : 0 } : null; pass(); break; case 'sa': if (h) me(() => streetAsk(a)); break; case 'sb': evTake(a); break; case 'sc': st.cash += a; hooks.toast('+' + usd(a) + '. ' + (b || '')); snd.play('cash'); break;
+      case 'se': EV.on = a ? { ...a, said: EV.on && EV.on.id === a.id ? EV.on.said : 0 } : null; pass(); break; case 'sa': if (h) me(() => streetAsk(a)); break; case 'fm': if (h) me(() => fameAsk(a, b)); else if (b === 'car') fmHonk(...c); else fmGot(a, b, c); break; case 'fr': fameGift(a, b); break; case 'fu': funGot(a, b); break; case 'wx': if (!h) wxGot(a); break; case 'sb': evTake(a); break; case 'sc': st.cash += a; hooks.toast('+' + usd(a) + '. ' + (b || '')); snd.play('cash'); break;
       case 'lg': strike(a, b); pass(); break; case 'rs': if (ME.car && ME.car.nid === b) setStation(a, 1); pass(); break;
       case 'rl': takeRL(a); pass(); break; case 'su': suNet(a, b); if (['ok', 'hush', 'fuse', 'pay'].includes(a)) pass(); break; case 'to': hooks.toast(a); pass(); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); else if (q && h) this.to(this.pal(q.own), 'hc', a, b); break; }
       case 'sh': if (L.team) L.team.apply(a); break; case 'kt': setKit(a === 'me' ? L.uid : a, b); if (h) for (const K of this.on()) if (K !== L) K.evq.push(['@', 'kt', L.uid, b]); break;

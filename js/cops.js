@@ -43,7 +43,7 @@ copCarAI = function (c, dt) {
   c.rail = 0;
   if (c.block) { c.thr = 0; c.st = 0; c.brake = 1; const D = hyp(P.x - c.x, P.y - c.y); if (spots(c, D, 330) && los(c.x, c.y, P.x, P.y)) see(); if (level() === 0 ? D > viewR() + 100 : D > viewR() + 260) c.gone = 1; return; }
   const D = hyp(P.x - c.x, P.y - c.y), v = hyp(c.vx, c.vy), clear = spots(c, D, 300) && los(c.x, c.y, P.x, P.y, s => blocksWalk(s));
-  if (c.crew && (clear || (!unseen && lastSeen < 2.5 && D < 320 && P.car && los(c.x, c.y, P.x, P.y)))) see(); // an empty cop car can't see you
+  if (c.crew && (clear || (!unseen && lastSeen < 2.5 && D < 320 * fogK() && P.car && los(c.x, c.y, P.x, P.y)))) see(); // an empty cop car can't see you
   if (level() === 0) { c.hunting = 0; if (c.crew && !people.some(p => p.car0 === c && !p.dead && !p.gone) && backOnPatrol(c)) return; c.thr = 0; c.brake = v > 20; if (v < 10 && D > viewR() + 100) c.gone = 1; return; }
   const slow = !P.car || hyp(P.car.vx, P.car.vy) < 45, near = hyp(lk.x - c.x, lk.y - c.y), cell = carF[(c.y / T / 2 | 0) * CW + (c.x / T / 2 | 0)], there = unseen && (hyp(lost.x - c.x, lost.y - c.y) < 150 || (cell >= 0 && cell < 9 && hyp(lost.x - c.x, lost.y - c.y) < 420));
   if (c.crew && (unseen ? there : slow && near < 175 && lastSeen < 6)) { c.hunting = 0; c.out = 1; c.thr = v > 25 ? -1 : 0; c.brake = 1; c.st = 0; if (v < 45) { let n = Math.min(c.crew, COPFOOT[level()] - onFoot()); for (; n > 0; n--) { const s = c.crew-- > 1 ? 1 : -1; mkCop(c.x - Math.sin(c.a) * s * 20, c.y + Math.cos(c.a) * s * 20, c); } } return; }

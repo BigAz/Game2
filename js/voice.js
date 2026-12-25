@@ -2123,5 +2123,65 @@ const VOICE = {
   "lounews.mp3",
   9.02,
   33.81
+ ],
+ "You can’t see your own shoes out there tonight. If you’ve got something to do that you don’t want seen, well. I’m not saying it. I’m just doing the weather.": [
+  "loufog.mp3",
+  9.47,
+  0.12
+ ],
+ "Fog advisory for the whole city. Drive slow, use your lights, and if you hear somebody yelling police, they’re guessing.": [
+  "loufog.mp3",
+  7.98,
+  10.34
+ ],
+ "Big storm tonight, folks. If the lights go out on your street, the alarms go out too. I probably shouldn’t have said that on the radio.": [
+  "loufog.mp3",
+  8.69,
+  19.06
+ ],
+ "Lightning hit the power lines again. The city says it’ll take two minutes to fix. The city said that about the bridge, too.": [
+  "loufog.mp3",
+  8.11,
+  28.5
+ ],
+ "It’s snowing. The city’s got one snow plow, and somebody stole it. If it was you, please plow my street first.": [
+  "loufog.mp3",
+  7.49,
+  37.36
+ ],
+ "Watch your brakes out there tonight. Everybody slides. Even the cops. Especially the cops.": [
+  "loufog.mp3",
+  6.18,
+  45.6
+ ],
+ "I got a call from a lady who says she stood behind a wanted criminal at the store. She said he had very nice manners. Keep your eyes open, folks.": [
+  "loufog.mp3",
+  10.0,
+  52.53
+ ],
+ "People are sending me pictures now. Blurry ones, mostly. If you’re going to photograph a criminal, hold the phone still. Come on.": [
+  "loufog.mp3",
+  8.62,
+  63.28
+ ],
+ "The reward’s gotten big enough that I had to think about it. For about a minute. Then I remembered I don’t leave this chair.": [
+  "loufog.mp3",
+  7.58,
+  72.65
+ ],
+ "There’s a store downtown selling the jacket now. The same jacket. Grown adults are walking around dressed like a bank robber, and I might get one.": [
+  "loufog.mp3",
+  10.07,
+  80.98
+ ],
+ "Somebody caught Old Gus. I’m not okay, folks. I’ve been after that fish for thirty years. I had a whole speech ready.": [
+  "loufog.mp3",
+  7.96,
+  91.8
+ ],
+ "Queen Bee lost last night. Nine years she had that belt. I’d tell you who beat her, but the first rule is don’t tell the guy with the radio show.": [
+  "loufog.mp3",
+  9.6,
+  100.5
  ]
 };
