@@ -33,7 +33,7 @@ function ringTick(dt) {
 function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.next = st.played + 90; msgs.length = 0; msgT = Math.min(msgT, .01); snd.hush(); hooks.toast(why); hooks.others('hung up.'); }
 function callTick() {
   const c = TL.call; if (!c) return; if (hyp(c.p.x - ME.x, c.p.y - ME.y) > 80 || ME.car) { hangUp('You hung up.'); return; } if (c.p.down) { hangUp('The line’s dead.'); return; } if (hunted() || ME.dead) { hangUp('You had to hang up.'); return; }
-  if (msgT > 0 || msgs.length) return; if (c.i < c.l.length) { hooks.line('Tino', c.l[c.i++]); return; }
+  if (msgT > 0 || msgs.some(m => m[0] === 'Tino')) return; if (c.i < c.l.length) { hooks.line('Tino', c.l[c.i++]); const k = msgs.findIndex(m => m[0] === 'Tino'); if (k > 0) msgs.unshift(...msgs.splice(k, 1)); return; } /* tips and everybody else wait until he's off the phone */
   const t = tale(), q = c.c; TL.call = null; TL.did = st.played; TL.last = q.hm === undefined ? 'r' : 's'; TL.next = st.played + (q.hm === undefined ? 200 : 230); if (q.id) t.calls[q.id] = 1; snd.play('hang'); for (const id of [].concat(q.clue || [])) addClue(id, 'Tino, on the phone'); hooks.changed(); save();
 }
 
@@ -115,7 +115,7 @@ function taleAct() {
   if (P !== ME) return null; const r = TL.ring; if (r && !P.car && hyp(r.p.x - P.x, r.p.y - P.y) < 30) return { k: 'tale', w: 'phone', x: r.p.x, y: r.p.y, hold: 0, label: 'Pick up the phone' }; return underAct();
 }
 function taleDo(a) {
-  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
+  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.warm(TL.call.l); snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
   if (a.w === 'ride') { RIDE.n = a.n; RIDE.t = 9; RIDE.away = 0; $('rider').innerHTML = faceOf(a.n) + '<b>' + a.n + '</b>'; hooks.toast(a.n + ' gets in when you do.'); snd.play('door'); return; }
   underDo(a);
 }

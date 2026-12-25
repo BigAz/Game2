@@ -37,10 +37,13 @@ hooks.heard = (k, a, b, c) => {
   if (k === 'fd') { if (!c || !hunted() && time - (TL.hotT || -9) > 4) hooks.feed(a, b); } else if (k === 'ms') { if (!TL.call || a !== 'Tino') oneLine(a, b); } else if (k === 'cl') { const q = NET.pal(a); snd.play('paper'); TL.clueT = time + 110; hooks.clue(b, '', q && q !== ME ? q.name : ''); }
   else if (k === 'ca') { TL.ring = null; TL.did = st.played; TL.last = a ? 's' : 'r'; TL.next = Math.max(TL.next || 0, st.played + 230); snd.play('pick'); } else if (k === 'ra') airFrom(a, b); else if (k === 'nw') gotNews(a); else if (k === 'sg') hooks.stage(a, b);
 };
+/* Tino on a payphone: his next line starts when he's done with the last one, not when you've had time to read it */
+const onPhone = (w, s) => w === 'Tino' && !!VOICE[s] && VOICE[s][0].startsWith('tph'), moreCall = () => !!TL.call && TL.call.i < TL.call.l.length; let phS = '', phT = 0;
+function phoneTick(dt) { if (!phS) return; phT += dt; const l = snd.left(phS); if (l >= 0 && phT < VOICE[phS][1] + 4) msgT = Math.max(.005, l - .16); } /* every recording ends with about a third of a second of quiet */
 function talkTick(dt) {
   taleTick(dt);
   if (st.cash !== shownCash) hooks.changed(); if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').classList.remove('on'); if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
-  $('msg').classList.toggle('wait', bannerT > 0); if (bannerT > 0) { /* tips wait for the chapter title to go away */ } else if (msgT > 0) { if ((msgT -= dt) <= 0) { $('msg').hidden = true; if (radioOn <= 0) snd.talk = 0; } } else if (msgs.length) { const [w, s] = msgs.shift(); $('mwho').textContent = w; $('mface').innerHTML = faceOf(w); $('mtext').textContent = tt(s); $('msg').hidden = false; $('msg').style.top = Math.max(TC.on && view.h < 486 ? 86 : 122, $('obj').offsetTop + $('obj').offsetHeight + (TC.on ? 7 : 12)) + 'px'; msgT = 3 + s.length * .055; snd.play('msg'); if (VOICE[s] && !seq) { if (radioOn > 0) radioOff(); snd.say(s); snd.talk = 1; msgT = Math.max(msgT, VOICE[s][1] + .9); } }
+  $('msg').classList.toggle('wait', bannerT > 0); if (bannerT > 0) { /* tips wait for the chapter title to go away */ } else if (msgT > 0) { phoneTick(dt); if ((msgT -= dt) <= 0) { if (!phS || !moreCall()) { $('msg').hidden = true; if (radioOn <= 0) snd.talk = 0; } phS = ''; } } else if (msgs.length) { const [w, s] = msgs.shift(); $('mwho').textContent = w; $('mface').innerHTML = faceOf(w); $('mtext').textContent = tt(s); $('msg').hidden = false; $('msg').style.top = Math.max(TC.on && view.h < 486 ? 86 : 122, $('obj').offsetTop + $('obj').offsetHeight + (TC.on ? 7 : 12)) + 'px'; msgT = 3 + s.length * .055; phS = onPhone(w, s) && !seq ? s : ''; phT = 0; if (!phS) snd.play('msg'); if (VOICE[s] && !seq) { if (radioOn > 0) radioOff(); snd.say(s); snd.talk = 1; msgT = Math.max(msgT, VOICE[s][1] + .9); } }
   while (FEED.length && FEED[0].t < 0) FEED.shift().e.remove(); for (const f of FEED) { f.t -= dt; f.e.classList.toggle('off', f.t < .5); }
   if (radioOn > 0) { radioOn -= dt; if (NET.live && AIR && AIR.on) radioOn = Math.min(radioOn, airLeft()); if (radioOn <= 0) { $('radio').hidden = true; snd.talk = 0; radioT = 16 + R() * 12; } }
   else if (rq.length && airLeft() <= 0) hooks.radio(rq.shift()); else if (AIR && !AIR.on && airLeft() > 1.2 && canHear() && !live() && msgT <= 0 && !msgs.length) tuneIn();
@@ -95,7 +98,7 @@ function filePop(i, s) { popI = i;
 }
 $('fp3').onclick = () => openFiles(popI);
 let bannerT = 0, endAt = 0;
-const talkReset = () => { msgs.length = 0; msgT = 0; $('msg').hidden = true; radioOn = 0; rq.length = 0; if (!NET.live) AIR = null; $('radio').hidden = true; snd.talk = 0; snd.hush(); toastT = 0; $('toast').classList.remove('on'); };
+const talkReset = () => { msgs.length = 0; msgT = 0; phS = ''; $('msg').hidden = true; radioOn = 0; rq.length = 0; if (!NET.live) AIR = null; $('radio').hidden = true; snd.talk = 0; snd.hush(); toastT = 0; $('toast').classList.remove('on'); };
 hooks.dead = lost => {
   const bust = P.bust; document.body.classList.add(bust ? 'nabbed' : 'killed'); $('banner').classList.remove('on'); talkReset(); const why = bust ? 'The police got you.' : P.why || 'You got shot.', n = st.lostBags;
   setTimeout(() => { if (!P.dead || mode !== 'play') return; talkReset(); $('dead').classList.toggle('bust', !!bust); $('dead').querySelector('h2').textContent = bust ? 'BUSTED' : 'KIA'; deadBtn();
