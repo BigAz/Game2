@@ -2010,94 +2010,94 @@ const VOICE = {
   260.35
  ],
  "New face. Good. I’m Juno. You pay, you race, first one back gets it all. That’s the whole rulebook.": [
-  "juno.mp3",
-  5.23,
+  "juno2.mp3",
+  7.54,
   0.12
  ],
  "Back again. I like that.": [
-  "juno.mp3",
-  1.65,
-  6.1
+  "juno2.mp3",
+  2.33,
+  8.41
  ],
  "You’re late. We were about to start without you.": [
-  "juno.mp3",
-  2.57,
-  8.5
+  "juno2.mp3",
+  2.61,
+  11.49
  ],
  "Same rules. Don’t hit my car.": [
-  "juno.mp3",
-  2.15,
-  11.82
+  "juno2.mp3",
+  1.97,
+  14.85
  ],
  "Nice night for it. The road’s wet, so somebody’s going to cry.": [
-  "juno.mp3",
-  3.66,
-  14.73
+  "juno2.mp3",
+  4.29,
+  17.56
  ],
  "You’re walking? Come back with a car.": [
-  "juno.mp3",
-  2.15,
-  19.14
+  "juno2.mp3",
+  2.42,
+  22.6
  ],
  "Okay. Okay! Somebody count it out.": [
-  "juno.mp3",
-  2.41,
-  22.04
+  "juno2.mp3",
+  3.16,
+  25.76
  ],
  "You drive like you stole it. Did you steal it?": [
-  "juno.mp3",
-  2.45,
-  25.2
+  "juno2.mp3",
+  2.9,
+  29.67
  ],
  "They’re going to be mad about that all week.": [
-  "juno.mp3",
-  2.32,
-  28.39
+  "juno2.mp3",
+  2.54,
+  33.32
  ],
  "Second place is just the first one to lose.": [
-  "juno.mp3",
-  2.61,
-  31.47
+  "juno2.mp3",
+  2.71,
+  36.61
  ],
  "It’s not the car. Sorry. It’s not the car.": [
-  "juno.mp3",
-  2.59,
-  34.83
+  "juno2.mp3",
+  2.94,
+  40.07
  ],
  "Five wins. Nobody gets five. So race me. You win, you take my car. I’ve never had to say the other part.": [
-  "juno.mp3",
-  6.17,
-  38.17
+  "juno2.mp3",
+  7.34,
+  43.76
  ],
  "Take the keys. Don’t say anything nice, I’ll cry. Just drive her like I would.": [
-  "juno.mp3",
-  4.31,
-  45.09
+  "juno2.mp3",
+  5.16,
+  51.84
  ],
  "That’s why I’ve still got it.": [
-  "juno.mp3",
-  1.8,
-  50.15
+  "juno2.mp3",
+  1.51,
+  57.75
  ],
  "Drive! Drive, drive, drive!": [
-  "rider.mp3",
-  1.85,
+  "rider2.mp3",
+  2.45,
   0.12
  ],
  "My driver left. My own brother. Can you believe that?": [
-  "rider.mp3",
-  2.79,
-  2.72
+  "rider2.mp3",
+  4.52,
+  3.32
  ],
  "You’re good at this. You’ve done this before.": [
-  "rider.mp3",
-  2.05,
-  6.26
+  "rider2.mp3",
+  2.8,
+  8.59
  ],
  "I said it was a toy gun. He didn’t think it was funny.": [
-  "rider.mp3",
-  2.65,
-  9.06
+  "rider2.mp3",
+  3.65,
+  12.14
  ],
  "Somebody’s racing cars down by the water again. I’m supposed to tell you that’s bad. It’s bad. Who won?": [
   "lounews.mp3",
