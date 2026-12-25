@@ -365,7 +365,7 @@ You can drive through shop and house windows and doors, but it's loud and it set
 
 - **Lightning** lights up the whole city, and the thunder comes a moment later. The closer it hits, the sooner you hear it. You can turn the flashes off in the pause menu.
 
-**The car radio** has five stations. X and Z switch between them, and your friends hear the same song at the same spot.
+**The car radio** has six stations. X and Z switch between them, and your friends hear the same song at the same spot.
 
 | Station | What's on |
 |---|---|
@@ -374,8 +374,11 @@ You can drive through shop and house windows and doors, but it's loud and it set
 | 96.9 Night Drive | 80s synth |
 | 101.7 Smoke | Jazz |
 | 106.5 Full Blast | Rock |
+| 107.9 Mixtape | Your own songs |
 
-To add a song, put an mp3 in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
+**Your own songs:** pause, open Options, and press Add songs. Pick mp3s off your computer or phone and they play on 107.9. They stay in your browser. They don't get uploaded, and your friends don't hear them, but friends can add their own.
+
+To add a song for everybody, put an mp3 that's free to use in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
 
 The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The breaking glass is by kave_msri, also from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
 
