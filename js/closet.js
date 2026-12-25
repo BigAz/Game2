@@ -1,0 +1,22 @@
+// REDLINE - the clothes stores, and the closet you have at home. What's in them is in wear.js.
+'use strict';
+let wearTab = 'top'; const TABW = { top: ['shirt', 'Outfits'], hat: ['hat', 'Hats'], mask: ['mask', 'Masks'] };
+const wearFit = (k, id) => { const f = st.fit, o = { t: f.top, h: f.hat, m: '' }; if (k === 'top') o.t = id; if (k === 'hat') { o.h = id; } if (k === 'mask') { o.m = id; if (/pig|bunny|clown|robot|shark|bag|weld|gas/.test(id)) o.h = ''; } return o; }; // what you'd look like
+const wearing = (k, id) => st.fit[k] === id;
+function wearCard(k, q, home) {
+  const own = ownW(q.id), on = wearing(k, q.id), spare = k === 'top' && st.fit.spare === q.id, what = k === 'top' ? 'You’re wearing it.' : k === 'hat' ? 'It’s on your head.' : tt('It’s in your pocket. Tap H to put it on.');
+  return `<h3>${q.name}</h3><p>${q.text}</p>${q.perk ? `<p class="perk">${LOOK.icon('star')}<span>${q.perk}</span></p>` : k === 'mask' ? '<p class="perk plain"><span>Every mask works the same. Pick the one you like.</span></p>' : ''}${on ? `<p class="ok">${what}</p>` : spare ? `<p class="ok">${tt('It’s your spare. Hold H to change into it.')}</p>` : ''}<div class="acts">${!own ? btn('wb:' + q.id, `Buy it, ${usd(q.price)}`, poor(q.price), 'go') : on ? k === 'top' ? '' : btn('wo:' + k, k === 'hat' ? 'Take it off' : 'Leave it at home') : btn('wo:' + q.id, k === 'top' ? 'Put it on' : k === 'hat' ? 'Put it on' : 'Carry this one', 0, 'go') + (k === 'top' && !spare ? btn('ws:' + q.id, 'Carry it as your spare') : '')}</div>${own ? '' : need(q.price)}`;
+}
+const railOf = (k, l, on, home) => l.map(q => pickB(q.id, q.id === on, 'wear w-' + k, `<span class="hg">${WART.item(k, q.id)}</span><span class="tag${ownW(q.id) ? ' own' : poor(q.price) ? ' no' : ''}">${ownW(q.id) ? wearing(k, q.id) ? k === 'mask' ? 'On you' : 'Wearing' : k === 'top' && st.fit.spare === q.id ? 'Spare' : 'Yours' : usd(q.price)}</span>`, `aria-label="${esc(q.name)}" title="${esc(q.name)}"`)).join('');
+PLACE.wear = () => {
+  const S0 = storeOf(shopAt) || storeOf('skin'), W = storesOf('wear'), hmOf = q => storeOf(q.at).hm, l = KINDW[wearTab].filter(q => q.price && hmOf(q) <= S0.hm).sort((a, b) => hmOf(b) - hmOf(a) || a.price - b.price), up = W[W.indexOf(S0) + 1]; let on = sel.wear; if (!l.some(q => q.id === on)) on = sel.wear = (l.find(q => !ownW(q.id) && !poor(q.price)) || l[0]).id;
+  return { t: S0.name, note: S0.text + ' ' + (up ? 'Nicer clothes: ' + up.name + (up.hm > st.hm ? ', when you own the ' + HOMES[up.hm].name + '.' : ' in ' + placeOf(up) + '.') : 'Nobody sells anything nicer.'), cls: 'ws-' + S0.id, bg: surface(S0.bg), tabs: Object.entries(TABW).map(([k, [i, t]]) => `<button data-tab="${k}" class="${k === wearTab ? 'on' : ''}" aria-pressed="${k === wearTab}">${LOOK.icon(i)}${t}</button>`).join(''), html: `<div class="wall rail k-${wearTab}">${railOf(wearTab, l, on)}</div><div class="mirror"><div class="glass">${WART.full(wearFit(wearTab, on), YOUSK(), YOUHR())}</div></div><aside class="mat">${wearCard(wearTab, wearOf(wearTab, on))}</aside>` };
+};
+HOMETAB.wear = () => { // your closet
+  const l = k => KINDW[k].filter(q => ownW(q.id)); let on = sel.wear, k = on && ownW(on) ? kindOfW(on) : 'top'; if (!on || !ownW(on)) { on = sel.wear = st.fit.top; k = 'top'; }
+  return `<div class="closet wall">${Object.entries(TABW).map(([z, [, t]]) => `<h3>${t}</h3><div class="rail k-${z}">${l(z).length ? railOf(z, l(z), on, 1) : `<p>${z === 'mask' ? 'No masks yet. Clothes stores sell them, starting at $20.' : 'Nothing yet. Clothes stores are on your map.'}</p>`}</div>`).join('')}</div><div class="mirror"><div class="glass">${WART.full(wearFit(k, on), YOUSK(), YOUHR())}</div></div><aside class="mat">${wearCard(k, wearOf(k, on), 1)}</aside>`;
+};
+function wearClick(a, b) { // the buttons
+  const f = st.fit; if (a === 'wb') { const k = kindOfW(b), q = wearOf(k, b); if (ownW(b) || st.cash < q.price) return; st.cash -= q.price; snd.play('cash'); f.own = { ...f.own, [b]: 1 }; if (k === 'top') { if (!f.spare || f.spare === b) f.spare = f.top; f.top = b; } else f[k] = b; if (k === 'top' && !st.tips.spare) { st.tips.spare = 1; hooks.tip('You carry one spare outfit with you. When the cops lose sight of you, hold H to change into it.'); } }
+  else if (a === 'wo') { if (b === 'hat' || b === 'mask') { f[b] = ''; if (b === 'mask') f.on = 0; } else { const k = kindOfW(b); if (k === 'top') { f.spare = f.top; f.top = b; } else f[k] = b; } snd.play('click'); } else if (a === 'ws') { f.spare = b; snd.play('click'); } dressUp();
+}

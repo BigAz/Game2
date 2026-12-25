@@ -84,7 +84,7 @@ function drawFighter(c, f, X, gy, u, t) { // bones first, then thick lines over 
 
 /* ---------- the fight ---------- */
 function fightPlay(o) {
-  const look = q => ({ skin: q.skin, hair: q.hair, sh: '#23262e', top: q.shirt, stripe: q.stripe || '#8c2a24', cap: q.cap, big: 1, hs: 'side' }), me = mkFighter({ ...look(ME), hp: 100 }, 1), foe = mkFighter(o.foe || { ...look(o.q), hp: 100 }, -1), F0 = o.foe, hard = o.i || 0;
+  const look = q => ({ skin: q.skin, hair: q.hair, sh: '#23262e', top: q.shirt, stripe: q.stripe || (!q.fit || q.fit.t === 'old' ? '#8c2a24' : ''), cap: q.cap, big: 1, hs: 'side' }), me = mkFighter({ ...look(ME), hp: 100 }, 1), foe = mkFighter(o.foe || { ...look(o.q), hp: 100 }, -1), F0 = o.foe, hard = o.i || 0;
   const G = { title: 'Fight club', sub: F0 ? 'Against ' + F0.name + '. Win ' + usd(o.pay) : 'Against ' + o.q.name, k: 'fight', q: o.q, s: 'intro', t: 0, me, foe, hype: .2, slow: 0, shake: 0, fx: [], ai: { t: 1, q: [] }, bar: 'fbar', sand: 0, say: null }; const name = F0 ? F0.name : o.q.name, belt = st.tools.belt ? 1.15 : 1, hold = {};
   const tell = m => { if (G.q) funTell(G.q, m); }, pop = (f, s, col, n = 26) => G.fx.push({ x: f === me ? -1 : 1, s, c: col, t: 0, n, y: R() * .05 });
   const busy = f => f.stun > 0 || f.down || f.act === 'hurt' || FMOVE[f.act] && f.t < FMOVE[f.act].e * (f.es || 1);

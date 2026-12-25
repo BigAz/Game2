@@ -33,8 +33,8 @@ const HUNT = {
   knows(c) { const h = st.hunt; return !!(h && h.car && c && c.mine && h.car.t === c.type && h.car.c === c.col && st.played - h.kt < 900 && !h.truce); }, // she passed your car around
   say(s, wait = 0) { if (!guest()) this.q.push([time + wait, s]); },
   add(n, quiet) { const h = this.q0(); if (!h || guest()) return; const a = Math.round(h.c); h.c = clamp(h.c + n, 0, 100); const b = Math.round(h.c); if (!quiet && b !== a) hooks.both('Vance’s case on you: ' + b + '%.'); gpsT = 0; },
-  did(id, loud) { if (guest()) return; if (!st.hunt) { st.hunt = { c: 0, kt: 0, pay: 0, n: 0, w: 0 }; this.next = 240; } const h = this.q0(); if (!h) { if (id === 'prison' && !st.hunt.dead) this.say(VANCE.prison, 40); return; } this.add(loud ? 24 : 17, 1); if (VANCE[id]) this.say(VANCE[id], 55); if (id === 'prison') h.truce = 1; },
-  saw(n, x, y) { if (this.q0() && !guest() && n >= 18 && !live() && st.played - (st.hunt.sT || 0) > 280) { this.sc = { x, y, t: time }; if (this.next < 1e8) this.next = Math.min(this.next, 24); } },
+  did(id, loud) { if (guest()) return; if (!st.hunt) { st.hunt = { c: 0, kt: 0, pay: 0, n: 0, w: 0 }; this.next = 240; } const h = this.q0(); if (!h) { if (id === 'prison' && !st.hunt.dead) this.say(VANCE.prison, 40); return; } this.add((loud ? 24 : 17) * (1 - .4 * ALL.filter(q => q.mk).length / ALL.length), 1); if (VANCE[id]) this.say(VANCE[id], 55); if (id === 'prison') h.truce = 1; },
+  saw(n, x, y) { if (!(P.mk && R() < .6) && this.q0() && !guest() && n >= 18 && !live() && st.played - (st.hunt.sT || 0) > 280) { this.sc = { x, y, t: time }; if (this.next < 1e8) this.next = Math.min(this.next, 24); } },
   tell(o) { this.on = o ? { ...(this.on || {}), ...o } : null; const j = JSON.stringify(this.on); if (j !== this.sent || this.mn !== MATES.length) { this.sent = j; this.mn = MATES.length; NET.all('hv', this.on); } },
   reset() { this.on = this.T = this.sc = null; this.q = []; this.sent = ''; this.next = Math.max(this.next, 45); },
   car(x, y, a, o) { return mkCar('sedan', x, y, a, { keep: 1, evn: 'hv', ai: 'script', taken: 1, col: '#4b5057', f: 0, ...o }); },

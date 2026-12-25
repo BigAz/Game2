@@ -34,7 +34,7 @@ const raceMark = () => { const m = !RACE.on && raceMeet(); return m ? [{ x: m.x,
 const slotOf = (m, i) => { const p = roadP(m.e, m.dir, m.s - 40 - (i >> 1) * 64 - (i % 2) * 16, i % 2 ? -23 : 23); return { x: p.x, y: p.y, a: Math.atan2(p.ty, p.tx) }; };
 function raceBet(k) { const p = EVPAY(), r = v => Math.max(50, Math.round(v / 50) * 50); return k === 'small' ? r(p * .15) : k === 'big' ? r(p * .4) : k === 'juno' ? r(p * .5) : 0; }
 function slipCar() { // the car they're putting up tonight. A bit better than yours
-  const q = raceSt(), have = new Set(st.cars.map(c => c.t)), v = Math.max(1200, CARS[myCar().t].price), l = STORES.filter(s => s.k === 'cars' && s.hm <= st.hm + 2).flatMap(s => s.stock).filter(t => !have.has(t) && CARS[t].price > v * .8 && CARS[t].price < v * 2.4 + 9000 && topSpeed(CARS[t]) > 165 && CARS[t].W < 24); return l.length ? l[(q.d * 7 + q.n) % l.length] : null;
+  const q = raceSt(), have = new Set(st.cars.map(c => c.t)), v = Math.max(1200, CARS[myCar().t].price), l = STORES.filter(s => s.k === 'cars' && s.hm <= st.hm + 2).flatMap(s => s.stock).filter(t => !have.has(t) && CARS[t].price > v * .8 && CARS[t].price < v * 2.4 + 9000 && topSpeed(CARS[t]) > 165 && CARS[t].W < 24 && !CARS[t].bike); return l.length ? l[(q.d * 7 + q.n) % l.length] : null;
 }
 
 /* ---------- the route ---------- */
@@ -81,7 +81,7 @@ function raceGo(k, car, slip) { // host, as whoever paid
   if (k === 'juno') unmake(c => c.evn === 'rkj'); crew.forEach((z, i) => rs.push({ k: 'p' + (z.pid || 0), p: z.pid || 0, nm: z === ME ? 'You' : z.name, i: 0, sl: nr + i > 3 ? 3 : nr + i }));
   for (const c of cars) if (c.ai === 'traffic' && !c.evn && !c.cop && !seenBy(c.x, c.y, 60)) c.gone = 1; raceSet({ id: ++RACE.id + (Date.now() % 1e6) * 100, m: m.n, k, rt, turn: sp.turn, sp, bet: raceBet(k), by: P.pid || 0, rs, s: 'count', slip }); RACE.T = { t: 0, over: 0, cop: k === 'big' && R() < .4 ? .3 + R() * .3 : 9 }; NET.all('rc', RACE.on); for (const z of crew) if (z !== P) NET.to(z, 'to', 'You’re in. First one back takes ' + usd(raceBet(k) * 4) + '.'), z === ME && hooks.toast('You’re in. First one back takes ' + usd(raceBet(k) * 4) + '.');
 }
-function raceKinds(c) { const v = CARS[c.type].price || 1000, l = STORES.filter(s => s.k === 'cars').flatMap(s => s.stock).filter(t => CARS[t].W < 23 && CARS[t].acc > 140 && t !== c.type).sort((a, b) => Math.abs(Math.log(CARS[a].price / Math.max(900, v))) - Math.abs(Math.log(CARS[b].price / Math.max(900, v)))).slice(0, 5); return l.sort(() => R() - .5).slice(0, 3); }
+function raceKinds(c) { const v = CARS[c.type].price || 1000, l = STORES.filter(s => s.k === 'cars').flatMap(s => s.stock).filter(t => CARS[t].W < 23 && CARS[t].acc > 140 && !!CARS[t].bike === !!c.bike && (t !== c.type || c.bike)).sort((a, b) => Math.abs(Math.log(CARS[a].price / Math.max(900, v))) - Math.abs(Math.log(CARS[b].price / Math.max(900, v)))).slice(0, 5); return l.sort(() => R() - .5).slice(0, 3); }
 
 /* ---------- running it ---------- */
 function raceTick(dt) {

@@ -92,7 +92,7 @@ function pockUse(id) {
 }
 function callOff() { if (heat <= 0) return; heat = 0; hooks.toast('He sent them all home.'); forget(); hooks.changed(); } // host, as whoever paid for it
 function platesOff(c) { c.hot = 0; if (HUNT.knows(c)) st.hunt.car = null; }
-function xtAsk(w, a) { if (w === 'call') callOff(); else if (w === 'plates') { const c = cars.find(c => c.nid === a); if (c) platesOff(c); } else if (w === 'warn') copWarn(); }
+function xtAsk(w, a) { if (w === 'call') callOff(); else if (w === 'plates') { const c = cars.find(c => c.nid === a); if (c) platesOff(c); } else if (w === 'warn') copWarn(); else if (w === 'wear') wearSlip(a); }
 function bangAt(x, y) { // white light, and everybody close by goes down
   snd.play('boom', x, y); part(x, y, 26, { v: 200, c: '#fff6d8', r: 3, life: .35, k: 3 }); if (hyp(ME.x - x, ME.y - y) < 420 && los(ME.x, ME.y, x, y)) XT.white = 1; if (NET.guest) return;
   for (const p of people) { if (p.dead || p.kind === 'pal' || p.kind === 'ally' || hyp(p.x - x, p.y - y) > 150 || !los(x, y, p.x, p.y)) continue; if (p.kind === 'dog') dogScare(p); else if (p.kind === 'clerk' || p.kind === 'res' || p.kind === 'ped') { p.st = 'up'; p.up = 6; p.call = 0; } else p.down = Math.max(p.down || 0, p.role === 'boss' ? 1.2 : 5); }

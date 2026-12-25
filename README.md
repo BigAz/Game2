@@ -63,7 +63,7 @@ The city is a big piece of land in the sea, with bays, lakes, small islands, a l
 
 Every kind of building has 3 or 4 floor plans, homes included. Which ones you get depends on your save file, so every save has a different city inside. You can switch your home between its 4 layouts from the home menu.
 
-There are 36 cars and 38 guns to buy, 8 melee weapons, and a black market on the docks. The better your home, the better the stores:
+There are 36 cars, 8 motorcycles and 38 guns to buy, 8 melee weapons, and a black market on the docks. The better your home, the better the stores:
 
 | Gun store | Where | Opens with | New there |
 |---|---|---|---|
@@ -92,6 +92,35 @@ Better gun stores also sell everything the cheaper ones do, and every gun store 
 - **Gun mods:** suppressor, red dot, extended mag, grip and piercing rounds. Pick a gun you own at any gun store.
 - **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. Sonny's has a stun baton and Loud & Clear Uptown has a katana.
 - **Car upgrades:** drive your car onto any car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
+
+## Clothes and masks
+Six clothes stores are around the city, and they show up as pink shirts on your map. There are 23 outfits, 11 hats and 14 masks to buy. You can see all of it on yourself, on foot, on your bike, in the cutscenes and on the wanted posters. Your closet is at home.
+
+- **Masks:** with one on, nobody can describe you, and Detective Vance gets less on you. But a patrol stops you if you just walk around in it, and clerks put their hands up when you walk in. On a heist you put it on by yourself.
+- **Changing clothes:** pick a spare outfit in your closet and it comes with you. When the cops lose sight of you, hold H to change. They're looking for somebody in the other clothes now, so you can walk right past them. Don't run, don't have your gun out, and don't get too close, or they recognize you.
+- If you wore a mask the whole time, taking it off works too.
+- Some clothes do something. Guards take longer to worry about a suit, a trench coat hides your gun, black clothes help at night, a track suit runs farther, and a safety vest means nobody cares what you break.
+- Online, everybody buys their own and everybody sees it.
+
+## Motorcycles
+Eight of them, from a $390 moped to a $2.3 million Needle, the fastest thing in the city. They're on the car lots with everything else, people ride them in traffic, and you can steal those.
+
+| Motorcycle | Where | Price |
+|---|---|---|
+| Buzz | Used cars, The Flats | $390 |
+| Scrambler | Southgate Motors | $7,400 |
+| Old Smoke | Big Sky Trucks, Millbrook | $23,000 |
+| Ace 750 | Apex Motors, Eastbank | $43,000 |
+| Wasp 900 | Strip Exotics | $215,000 |
+| Static | Pier Imports, Harbor Point | $410,000 |
+| Marshal | Hangar 9 Motors, Skyport | $660,000 |
+| Needle | Meridian Motorcars, Downtown | $2,300,000 |
+
+- They fit between cars, through alleys and anywhere you can walk.
+- There's room for one bag and one friend on the back. You can both shoot.
+- Hit something hard and you fly off. A bike helmet or a leather jacket makes that hurt a lot less.
+- You can't ram doors, fences or trees with one, and it can't take much.
+- Show up to a street race on a motorcycle and you race other motorcycles.
 
 ## The story
 There are no story missions, and nothing ever tells you to go do one. The story comes to you while you play, and you can ignore all of it.
@@ -132,6 +161,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | 1 to 5, Q | Switch weapons. 1 is melee, press it again to swap |
 | R | Reload |
 | G | Drop a bag, or hold it to throw |
+| H | Put your mask on or take it off. Hold it to change into your spare outfit |
 | T | Change where the GPS points |
 | X and Z in a car | Change the radio station |
 | M or Esc | Map and pause. Click the map to set your GPS |
@@ -145,10 +175,32 @@ Open the same link on your phone and turn it sideways. The touch controls show u
 - **The crosshair button:** tap it to aim farther ahead, tap it again to stop.
 - **Buttons** only show up when they do something. The red one is for tapping (smash, grab, break free), the dark one is for using things. Hold it if it fills up.
 - In a car there's **Brake** (keep holding it to back up) and **Drift**.
+- **The mask button:** tap it to put your mask on or take it off, hold it to change clothes. It shows up once you own a mask or picked a spare outfit.
 - Tap the small map to pause, and tap your gun to switch weapons.
 - **Full screen:** Android does it when you press Play. On an iPhone, tap Share, then Add to Home Screen, and open it from there.
 
 You can play online from a phone too, with friends on phones or computers.
+
+## With a controller
+Connect an Xbox, PlayStation or Switch Pro controller to your computer or phone and press any button on it. The words on the screen switch to your controller's buttons, and they switch back when you touch the keyboard, the mouse or the screen. The whole list is on the pause screen.
+
+| Xbox | PlayStation | On foot | In a car or on a bike |
+|---|---|---|---|
+| Left stick | Left stick | Walk, click it to run | Steer |
+| Right stick | Right stick | Aim, click it for fists or melee | Aim |
+| RT | R2 | Shoot or hit | Gas |
+| LT | L2 | Hold to aim farther ahead | Brake, then back up |
+| A | Cross | Use, buy, sell, stow | Use |
+| X | Square | Smash, get in, break free | Get out |
+| B | Circle | Drop a bag, hold to throw | Handbrake |
+| Y | Triangle | Next weapon | Next weapon |
+| RB | R1 | Reload | Shoot |
+| LB | L1 | Mask, hold to change clothes | Reload |
+| D-pad | D-pad | Left smoke bomb, right flashbang, up crooked dispatcher, down fake plates | Left and right change the radio station |
+| Menu | Options | Pause | Pause |
+| View | Create | Next GPS place | Next GPS place |
+
+In menus the left stick or the D-pad moves around, A picks, B goes back, LB and RB switch tabs, and X buys. On the map, the right stick moves it, LT and RT zoom, and X drops a pin in the middle. Vibration can be turned off in the options. Browsers don't let a controller turn the sound on, so click the screen once if it's quiet.
 
 ## The menus are places
 Pick something up to look at it.

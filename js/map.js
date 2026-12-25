@@ -116,7 +116,7 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
       lasers.push({ b: id, x0: (ox + Math.min(...xs)) * T, x1: (ox + Math.max(...xs) + 1) * T, y: cy, ph: rnd() * 3 });
     }
   }
-  if (b.dance) { b.dance.x *= T; b.dance.y *= T; }
+  if (b.dance) { b.dance.x *= T; b.dance.y *= T; } if (b.shop === 'wear') wearRoom(b);
 }
 function solidBlock(x, y, w, h, roof, name, o) {
   const id = buildings.length;

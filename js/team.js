@@ -2,7 +2,7 @@
 // cars, guns, tools, Gerald and the crew belong to all of you. What you carry on you is your own, pocket cash and gun attachments included.
 'use strict';
 const SETS = ['guns', 'tools', 'gear', 'paid'], copyOf = o => JSON.parse(JSON.stringify(o)), bagId = b => b.id || (b.id = Math.floor(R() * 2 ** 48).toString(36));
-const newKit = () => ({ cash: 40, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, bags: [], armor: 0, mel: 'hands', mods: {}, pock: {} }), kitOf = s => copyOf({ cash: s.cash, carry: s.carry, ammo: s.ammo, mags: s.mags, bags: s.bags, armor: s.armor, mel: s.mel, mods: s.mods || {}, pock: s.pock || {} }); // attachments are your own too, even though the guns are shared
+const newFit = () => ({ own: {}, top: 'old', hat: '', mask: '', spare: '', on: 0 }), newKit = () => ({ cash: 40, carry: ['pistol'], ammo: { pistol: 36 }, mags: { pistol: 12 }, bags: [], armor: 0, mel: 'hands', mods: {}, pock: {}, fit: newFit() }), kitOf = s => copyOf({ cash: s.cash, carry: s.carry, ammo: s.ammo, mags: s.mags, bags: s.bags, armor: s.armor, mel: s.mel, mods: s.mods || {}, pock: s.pock || {}, fit: s.fit || newFit() }); // attachments are your own too, even though the guns are shared
 function mergeJob(a, j) { // working on the same job: whatever any of you did counts
   if (a.id !== j.id) return j; const pre = q => q.s === 'prep' || q.s === 'ready'; if (pre(a) && pre(j)) { const g0 = a.cg || 0, g1 = j.cg || 0, p = { ...a.p, ...j.p }; return { ...j, p, f: { ...a.f, ...j.f }, cg: Math.max(g0, g1), c: g0 === g1 ? (a.c || 0) | (j.c || 0) : g0 > g1 ? a.c : j.c, s: JOBS[j.id].setups.filter(z => z.must).every(z => p[z.id]) ? 'ready' : 'prep' }; }
   if (j.s === 'live' && (a.s === 'done' || a.over && j.run && a.over === j.run.id)) return a; return a.s === 'live' && j.s === 'live' && (a.run || {}).id === (j.run || {}).id ? { ...j, run: mergeRun(a.run || {}, j.run || {}) } : j;
@@ -52,7 +52,7 @@ const TEAM = {
   hosted(L) { // what a friend gets when they walk in
     if (!st.id) st.id = Math.floor(R() * 2 ** 40).toString(36); st.kits = st.kits || {}; if (st.mate) { if (!st.kits[L.uid]) st.kits[L.uid] = st.mate; delete st.mate; } L.team = mkTeam(L); L.team.start(); return copyOf(st); // st.mate is from when online was for two
   },
-  flip(s, me, them, tips) { const kits = { ...s.kits }, mine = kits[me] || s.mate || newKit(); if (!mine.mods) mine.mods = copyOf(s.mods || {}); if (!mine.pock) mine.pock = {}; // from when attachments were shared: everybody keeps what they had
+  flip(s, me, them, tips) { const kits = { ...s.kits }, mine = kits[me] || s.mate || newKit(); if (!mine.mods) mine.mods = copyOf(s.mods || {}); if (!mine.pock) mine.pock = {}; if (!mine.fit) mine.fit = newFit(); // from when attachments were shared: everybody keeps what they had
     kits[them] = kitOf(s); delete kits[me]; delete s.mate; return Object.assign(s, mine, { kits, tips: tips || {} }); }, // the same save, seen from another seat
 };
 hooks.moved = hooks.redraw = () => { };

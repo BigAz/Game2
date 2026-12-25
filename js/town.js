@@ -2,11 +2,11 @@
 // Also draws the payphones, the two hidden doors, and everything below the city.
 'use strict';
 /* ---------- your face, on paper ---------- */
-const youFace = () => LOOK.face('you', { skin: ME.skin || '#c99773', shirt: ME.shirt || '#4d4636', hair: ME.hair || '#241a14' });
+const youFace = () => { const f = { t: st.fit.top, h: st.fit.hat, m: st.fit.pm || '' }; return WART.bust(f, YOUSK(), YOUHR()); }, yfKey = () => 'fyou' + st.fit.top + st.fit.hat + (st.fit.pm || '');
 const mugshot = (n, b) => `<div class="mug"><span>${youFace()}</span><p>${n ? '<b>' + esc(n) + '</b>' : '<b>Name unknown</b>'}${b ? '<em>' + usd(b) + ' reward</em>' : ''}</p></div>`;
 const posterC = { k: '', c: null };
 function poster() {
-  const n = nickName() || 'Name unknown', b = bounty(), f = pictOf('fyou', youFace), k = n + b + !!f; if (posterC.k === k) return posterC.c; const c = mk(132, 172), x = c.getContext('2d'); posterC.k = k; posterC.c = c; x.fillStyle = '#e9dcbc'; x.fillRect(0, 0, 132, 172); x.fillStyle = 'rgba(120,80,30,.14)'; for (let i = 0; i < 16; i++) { x.beginPath(); x.ellipse(h2(i, 3) * 132, h2(i, 4) * 172, 6 + h2(i, 5) * 20, 4 + h2(i, 6) * 12, i, 0, TAU); x.fill(); }
+  const n = nickName() || 'Name unknown', b = bounty(), f = pictOf(yfKey(), youFace), k = n + b + !!f + yfKey(); if (posterC.k === k) return posterC.c; const c = mk(132, 172), x = c.getContext('2d'); posterC.k = k; posterC.c = c; x.fillStyle = '#e9dcbc'; x.fillRect(0, 0, 132, 172); x.fillStyle = 'rgba(120,80,30,.14)'; for (let i = 0; i < 16; i++) { x.beginPath(); x.ellipse(h2(i, 3) * 132, h2(i, 4) * 172, 6 + h2(i, 5) * 20, 4 + h2(i, 6) * 12, i, 0, TAU); x.fill(); }
   x.strokeStyle = '#2a1c14'; x.lineWidth = 3; x.strokeRect(6, 6, 120, 160); x.fillStyle = '#2a1c14'; x.textAlign = 'center'; x.font = '800 37px "Saira Condensed","Arial Narrow",sans-serif'; x.fillText('WANTED', 66, 39); x.fillStyle = '#b9ab8a'; x.fillRect(31, 46, 70, 70); if (f) x.drawImage(f.cv, 0, 0, f.cv.width, f.cv.height * .86, 36, 47, 60, 69);
   x.fillStyle = '#2a1c14'; let s = 24; do x.font = `800 ${s--}px "Saira Condensed","Arial Narrow",sans-serif`; while (x.measureText(n).width > 112); x.fillText(n, 66, 136); x.fillStyle = '#a3261c'; x.font = '800 23px "Saira Condensed","Arial Narrow",sans-serif'; x.fillText(usd(b), 66, 159); return c;
 }

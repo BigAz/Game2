@@ -73,9 +73,9 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   const at3 = (x, y, R0) => { const u = you(), dx = x - u.x, d = Math.hypot(dx, y - u.y), k = Math.max(0, 1 - d / R0); return { d, k: k * k, pan: d < 24 ? 0 : clamp(dx / 460, -.8, .8), cut: 900 + 16000 * Math.pow(k, 1.8) }; };
 
   // what's under the hood. [idle, redline, gears, how loud]
-  const MOTOR = { i4: [820, 6300, 5, .9], i6: [820, 6900, 6, 1], v8: [700, 5900, 5, 1.1], v12: [1050, 8600, 7, 1.05], dsl: [640, 2900, 6, 1.1], ev: [0, 1, 1, .7] }, RPMS = { i4: [1500, 4600], i6: [1500, 5200], v8: [1200, 4200], v12: [1900, 6800], dsl: [900, 2300] };
-  const HOOD = {}; for (const [k, l] of Object.entries({ i4: 'junker pip hatch sedan wagon taxi buggy', i6: 'coupe sport rs drift rally conv roadster gt', v8: 'muscle low monster suv lux king stunt limo police pursuit jeep iron pickup crew', v12: 'super hyper viper lm eclipse zero gold1 jet', dsl: 'van camper mover washvan tow garbage armor swat bus apc nomad', ev: 'hush' })) for (const t of l.split(' ')) HOOD[t] = k;
-  const EN = new WeakMap();
+  const MOTOR = { i4: [820, 6300, 5, .9], i6: [820, 6900, 6, 1], v8: [700, 5900, 5, 1.1], v12: [1050, 8600, 7, 1.05], dsl: [640, 2900, 6, 1.1], ev: [0, 1, 1, .7], mc: [1500, 11200, 6, .8], vt: [620, 4300, 5, 1.1], sc: [2300, 7400, 1, .5], mx: [1300, 8800, 5, .85] }, RPMS = { mc: [1500, 4600], mx: [1500, 4600], sc: [1500, 4600], vt: [1200, 4200], i4: [1500, 4600], i6: [1500, 5200], v8: [1200, 4200], v12: [1900, 6800], dsl: [900, 2300] };
+  const HOOD = {}; for (const [k, l] of Object.entries({ i4: 'junker pip hatch sedan wagon taxi buggy', i6: 'coupe sport rs drift rally conv roadster gt', v8: 'muscle low monster suv lux king stunt limo police pursuit jeep iron pickup crew', v12: 'super hyper viper lm eclipse zero gold1 jet', dsl: 'van camper mover washvan tow garbage armor swat bus apc nomad', ev: 'hush static', mc: 'cafe wasp marshal needle', vt: 'chop', sc: 'moped', mx: 'dirt' })) for (const t of l.split(' ')) HOOD[t] = k;
+  const EN = new WeakMap(), RECAS = { mc: 'i4', mx: 'i4', sc: 'i4', vt: 'v8' };
   function motor(c, dt) { // revs, from how fast you're going and which gear that would be
     let e = EN.get(c); if (!e) EN.set(c, e = { g: 0, r: .1, up: 0 }); const m = MOTOR[HOOD[c.type] || 'i4'], v = Math.abs(c.f === undefined ? Math.hypot(c.vx, c.vy) : c.f), top = topSpeed(evenOut(c)), n = m[2], hi = i => top * Math.pow((i + 1) / n, .82) * 1.03; e.up -= dt;
     if (e.g < n - 1 && v > hi(e.g) * .96) { e.g++; e.up = .16; } else if (e.g > 0 && v < hi(e.g - 1) * .72) e.g--; const thr = Math.max(0, Math.abs(c.thr || 0)); let r = clamp(v / hi(e.g), 0, 1.04); if (thr && e.g === 0) r = Math.max(r, .34 * thr); if (e.up > 0) r *= .82; e.r += (r - e.r) * (1 - Math.exp(-dt * (r > e.r ? 9 : 6))); e.thr = (e.thr || 0) + (thr * (e.up > 0 ? .2 : 1) - (e.thr || 0)) * (1 - Math.exp(-dt * 12)); return e;
@@ -84,7 +84,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     const h = HOOD[c.type] || 'i4', m = MOTOR[h], e = motor(c, dt), load = e.thr, bad = c.dent > .6 && Math.random() < .12 ? .35 : 1;
     if (h === 'ev') { keep(k + 'a', 'e_ev_lo', v0 * (.12 + e.r * .5 + load * .3) * m[3], (.35 + e.r * 1.7) * dop, Math.min(cut0, 6000), pan); keep(k + 'b', 'e_ev_lo', 0); return; }
     const rpm = m[0] + e.r * (m[1] - m[0]), [a, b] = RPMS[h], w = clamp((rpm - a * 1.3) / (b * .8 - a * 1.3), 0, 1), vol = v0 * m[3] * bad * (.34 + load * .5 + e.r * .3), cut = Math.min(cut0, 700 + load * 5200 + e.r * 3400);
-    keep(k + 'a', 'e_' + h + '_lo', vol * Math.cos(w * Math.PI / 2), rpm / a * dop, cut, pan); keep(k + 'b', 'e_' + h + '_hi', vol * Math.sin(w * Math.PI / 2) * .85, rpm / b * dop, cut, pan);
+    keep(k + 'a', 'e_' + (RECAS[h] || h) + '_lo', vol * Math.cos(w * Math.PI / 2), rpm / a * dop, cut, pan); keep(k + 'b', 'e_' + (RECAS[h] || h) + '_hi', vol * Math.sin(w * Math.PI / 2) * .85, rpm / b * dop, cut, pan);
   }
 
   const FLOOR = {}; for (const [k, l] of Object.entries({ grass: 'GRASS', sand: 'SAND', wood: 'WOOD OAK', carpet: 'RED BLUE', tile: 'TILE WHITE MARBLE', metal: 'STEEL' })) for (const g of l.split(' ')) FLOOR[G[g]] = k; // the rest is concrete

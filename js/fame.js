@@ -29,7 +29,7 @@ const fmTell = (p, k, d) => { p.fmk = k; p.fmu = time + d; if (k === 'ph' || k =
 function fmGot(id, k, d) { const p = NET.who(id); if (p) fmTell(p, k, d); }
 const fmEnd = (p, k) => { p.fm = null; p.fmT = time + 50 + R() * 30; if (p.fmk) fmTell(p, '', 0); p.phone = 0; if (k) fsay(p, k, '#c9d2dc'); };
 const fmQuiet = () => !titleish() && !live() && !inRedJob() && !heat && !(EV.on && nearD(EV.on.x, EV.on.y) < 420) && !RACE.on;
-const fmFace = q => !q.dead && !q.car && !deepAt(q) && !bAt(q.x, q.y); // out on the street, where people can see your face
+const fmFace = q => !q.dead && !q.car && !q.mk && !deepAt(q) && !bAt(q.x, q.y); // out on the street, where people can see your face
 
 function fameTick(dt) {
   for (const f of FM.fl) f.t += dt; FM.fl = FM.fl.filter(f => f.t < .5); if (titleish()) return;

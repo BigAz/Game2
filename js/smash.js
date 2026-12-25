@@ -24,7 +24,7 @@ function smashOnce() { // one press of F
     if (o.sm >= i.n) { o.sm = 0; o.lock = 0; snd.play('smash'); doorIn(o); } NET.ev('do', o.id, o.lock, o.sm);
     return true;
   }
-  const b = a.b; if (a.L.pick && !o.open) { pickSafe(o, b); return true; } if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) crime(10); if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
+  const b = a.b; if (a.L.pick && !o.open) { pickSafe(o, b); return true; } if (!o.touched) { o.touched = 1; b_seen(b); if (b.street && copEyes()) { if (!topIs('vest') || o.t === 'atm') crime(10); else if (!st.tips.wvest) { st.tips.wvest = 1; hooks.tip('A cop looked right at you and kept going. The vest works.'); } } if (!st.tips.smash) { st.tips.smash = 1; hooks.tip('Smash it with F, then keep tapping F till it’s empty.'); } }
   if (i.phase === 'crack') { b.hot = 1; b.who = P; if (NET.guest) NET.tell('bs', b.id); mini = { o, b, p: 0, d: 1, hits: 0, z: .55 + R() * .3, w: st.tools.gloves ? .16 : .085 }; return true; }
   o.shake = time + .14;
   if (i.phase === 'smash') {

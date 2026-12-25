@@ -35,7 +35,7 @@ function cuffTick(dt) { // cops close enough to grab you fill the bar. Tapping F
   P.held = n; if (!n) { P.cuff = Math.max(0, (P.cuff || 0) - dt * .7); P.strug = Math.max(0, (P.strug || 0) - dt * .4); return; }
   if (!P.cuff && !st.tips.cuff) { st.tips.cuff = 1; hooks.tip('They’re trying to arrest you. Tap F fast to break free. Shoot or hurt a cop and they stop being nice.'); }
   P.cuff = (P.cuff || 0) + dt * (.2 + .07 * Math.min(n, 3)); P.strug = Math.max(0, (P.strug || 0) - dt * .12);
-  if (P.car && P.cuff > .5) { if (!P.pass) { P.car.thr = 0; P.car.brake = 1; } exitCar(true); P.stun = .5; hooks.toast('They pulled you out of the car.'); snd.play('door'); }
+  const c0b = onBike(P); if (P.car && P.cuff > .5) { if (!P.pass) { P.car.thr = 0; P.car.brake = 1; } exitCar(true); P.stun = .5; hooks.toast(c0b ? 'They pulled you off the bike.' : 'They pulled you out of the car.'); snd.play('door'); }
   if (P.cuff >= 1) busted();
 }
 function struggle() { // one tap of F while they have hold of you
