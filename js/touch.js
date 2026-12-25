@@ -10,15 +10,22 @@ const TTAB = [[/Tap F fast to break free/g, 'Tap Break free fast'], [/Tap F fast
 function tt(s) { if (!TC.on || typeof s !== 'string' || s.length < 7) return s; let r = ttSeen.get(s); if (r === undefined) { r = s; for (const [a, b] of TTAB) r = r.replace(a, b); if (ttSeen.size > 3000) ttSeen.clear(); ttSeen.set(s, r); } return r; }
 
 /* ---------- fitting the game on a small screen ---------- */
+const tcK = (h, w) => Math.min(clamp(h / 430, .66, Math.max(.9, h / 478)), w / 861); // how much to shrink. A short screen gets its own smaller layout, so the words can stay big enough to read
 function tcFit() { // a phone lays the page out like a small laptop, and shows all of it at once
   const m = document.querySelector('meta[name=viewport]'), sw = screen.width, sh = screen.height, long = Math.max(sw, sh), a = innerWidth / innerHeight; TC.phone = Math.min(sw, sh) < 600; const e = document.activeElement; if (e && e.tagName === 'INPUT') return; // the phone's keyboard is up
   const up = TC.on && TC.phone && a < 1; $('tturn').hidden = !up; if (up && mode === 'play' && !window.RLtest) pause();
-  const W = TC.on && TC.phone && a > 1 ? Math.round(Math.min(500 * a, long / .66)) : 0; if (tcTop && !TC.nometa && Math.abs(W - TC.w) > 6) { TC.w = W; m.content = W ? 'width=' + W + ',user-scalable=no' : 'width=device-width,initial-scale=1' + (TC.on ? ',user-scalable=no' : ''); }
+  const vv = window.visualViewport, w0 = vv && vv.scale > 0 ? vv.width * vv.scale : 0, rw = w0 > long * .6 && w0 < long * 1.03 ? w0 : long, W = TC.on && TC.phone && a > 1 ? Math.round(rw / tcK(rw / a, rw)) : 0; if (tcTop && !TC.nometa && Math.abs(W - TC.w) > 6) { TC.w = W; m.content = W ? 'width=' + W + ',user-scalable=no' : 'width=device-width,initial-scale=1' + (TC.on ? ',user-scalable=no' : ''); }
   clearTimeout(TC.chk); TC.chk = setTimeout(tcShrink, 60); if (window.FIT || !tcTop) tcShrink();
 }
 function tcShrink() { // some places (full screen, or inside another page) don't listen to that. Then shrink the page ourselves
-  const b = document.body.style, H = innerHeight, k = TC.on && innerWidth > H && H < 470 && Math.min(screen.width, screen.height) < 600 ? Math.max(.66, H / 500) : 1, was = window.FIT; window.FIT = k < 1 ? { w: Math.round(innerWidth / k), h: Math.round(H / k), k } : null; if (!FIT && !was || FIT && was && FIT.w === was.w && FIT.h === was.h) return;
-  b.position = FIT ? 'absolute' : ''; b.width = FIT ? FIT.w + 'px' : ''; b.height = FIT ? FIT.h + 'px' : ''; b.transform = FIT ? 'scale(' + k + ')' : ''; b.transformOrigin = '0 0'; resize(); for (const e of ['tmove', 'taim']) if (TC.el[e]) TC.el[e].home = 0;
+  const b = document.body.style, H = innerHeight, heard = TC.w && Math.abs(innerWidth - TC.w) < 30, k = TC.on && !heard && innerWidth > H && H < 470 && Math.min(screen.width, screen.height) < 600 ? tcK(H, innerWidth) : 1, was = window.FIT; window.FIT = k < 1 ? { w: Math.round(innerWidth / k), h: Math.round(H / k), k } : null; if (!FIT && !was || FIT && was && FIT.w === was.w && FIT.h === was.h) return;
+  b.position = FIT ? 'absolute' : ''; b.width = FIT ? FIT.w + 'px' : ''; b.height = FIT ? FIT.h + 'px' : ''; b.transform = FIT ? 'scale(' + k + ')' : ''; b.transformOrigin = '0 0'; tcSizes(); resize(); for (const e of ['tmove', 'taim']) if (TC.el[e]) TC.el[e].home = 0;
+}
+let tcRules = null;
+function tcSizes() { // when we shrink the page ourselves, the menus have to go by our size too, not by the phone's
+  const e = document.documentElement.style; for (const [k, v] of [['--vh', 'h'], ['--vw', 'w']]) if (window.FIT) e.setProperty(k, FIT[v] / 100 + 'px'); else e.removeProperty(k);
+  if (!tcRules) { tcRules = []; for (const q of document.styleSheets) try { for (const r of q.cssRules) if (r.media && /width|height/.test(r.media.mediaText)) tcRules.push([r, r.media.mediaText]); } catch (x) { } }
+  for (const [r, was] of tcRules) { let t = was; if (window.FIT) { t = 'all'; for (const [, m, d, n] of was.matchAll(/\((max|min)-(width|height):\s*([\d.]+)px\)/g)) { const v = d === 'width' ? FIT.w : FIT.h; if (m === 'max' ? v > +n : v < +n) t = 'not all'; } } if (r.media.mediaText !== t) r.media.mediaText = t; }
 }
 const tcXY = e => { const k = window.FIT ? FIT.k : 1; return [e.clientX / k, e.clientY / k]; };
 function tcSet(on) {
@@ -49,7 +56,7 @@ function tcBuild() {
 }
 
 /* ---------- thumbs ---------- */
-const tcHome = k => k === 'm' ? [128, view.h - 118] : ME.car ? [view.w - 78, view.h - 176] : [view.w - 112, view.h - 112];
+const tcHome = k => k === 'm' ? view.h < 486 ? [112, view.h - 100] : [128, view.h - 118] : ME.car ? [view.w - 78, view.h - (view.h < 486 ? 164 : 176)] : [view.w - 112, view.h - (view.h < 486 ? 100 : 112)];
 function tcPut(k, x, y, dx, dy, on) { const e = TC.el[k === 'm' ? 'tmove' : 'taim'], d = hyp(dx, dy), c = d > TR ? TR / d : 1; e.classList.toggle('on', !!on); e.style.left = x + 'px'; e.style.top = y + 'px'; e.firstElementChild.style.transform = `translate(${dx * c}px,${dy * c}px)`; }
 function tcDown(v) {
   v.preventDefault(); tcWake(); if (mode !== 'play') return; const [x, y] = tcXY(v), I = TC.id; try { TC.el.tpad.setPointerCapture(v.pointerId); } catch (e) { }

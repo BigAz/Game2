@@ -157,7 +157,7 @@ function jobCard(id, cur, J) { // one score: what it is, what you get, and what 
 }
 function strings() { // red string from the job to everybody who's coming
   const k = document.querySelector('#shop .cork'); if (!k || shopK !== 'crew') return; const on = sel.crew[0] === 'j' ? sel.crew.slice(2) : job() && st.job.s !== 'done' ? jobId() : 'jewel', q = JOBS[on], f = k.querySelector(`[data-pick="j:${on}"] .pin`), z = k.getBoundingClientRect(); if (!q || q.solo || !f || st.hm < q.hm) return;
-  const at = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2 - z.x + k.scrollLeft, r.y + r.height / 2 - z.y + k.scrollTop]; }, [x, y] = at(f); k.insertAdjacentHTML('beforeend', `<svg class="string" style="width:${k.scrollWidth}px;height:${k.scrollHeight}px" aria-hidden="true">${st.crew.map(id => k.querySelector(`[data-pick="c:${id}"] .pin`)).filter(Boolean).map(e => { const [u, v] = at(e); return `<path pathLength="1" d="M${x} ${y}Q${(x + u) / 2} ${(y + v) / 2 + 26} ${u} ${v}"/>`; }).join('')}</svg>`);
+  const fk = window.FIT ? FIT.k : 1, at = e => { const r = e.getBoundingClientRect(); return [(r.x + r.width / 2 - z.x) / fk + k.scrollLeft, (r.y + r.height / 2 - z.y) / fk + k.scrollTop]; }, [x, y] = at(f); k.insertAdjacentHTML('beforeend', `<svg class="string" style="width:${k.scrollWidth}px;height:${k.scrollHeight}px" aria-hidden="true">${st.crew.map(id => k.querySelector(`[data-pick="c:${id}"] .pin`)).filter(Boolean).map(e => { const [u, v] = at(e); return `<path pathLength="1" d="M${x} ${y}Q${(x + u) / 2} ${(y + v) / 2 + 26} ${u} ${v}"/>`; }).join('')}</svg>`);
 }
 function crewCard(c) {
   const on = st.crew.includes(c.id), full = st.crew.length >= CREWMAX, shut = !st.paid[c.id] && c.home && st.hm < c.home;
@@ -216,7 +216,7 @@ $('shop').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (d.buy) { buyClick(d.buy); return; } if (d.tab) { if (shopK === 'guns') { gunTab = d.tab; delete sel.guns; } else homeTab = d.tab; snd.play('click'); drawShop(); return; }
   if (d.pick !== undefined) { sel[shopK === 'home' ? homeTab : shopK] = d.pick; snd.play('click'); drawShop(); }
 };
-$('shop').onmousemove = e => { if (shopK === 'black') { const s = $('shop').style; s.setProperty('--mx', e.clientX + 'px'); s.setProperty('--my', e.clientY + 'px'); } };
+$('shop').onmousemove = e => { if (shopK === 'black') { const s = $('shop').style; const [x, y] = tcXY(e); s.setProperty('--mx', x + 'px'); s.setProperty('--my', y + 'px'); } };
 function shopKeys(e) { // arrows or WASD move between things on the screen, whichever way you push
   const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], d: [1, 0], a: [-1, 0], w: [0, -1], s: [0, 1] }[e.key]; if (!d) return false; e.preventDefault(); const l = [...$('shop').querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent), c = l.includes(document.activeElement) ? document.activeElement : null; if (!c) { focusPick(); return true; }
   const r = c.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; let best = null, bd = 1e9; for (const b of l) { if (b === c) continue; const q = b.getBoundingClientRect(), u = q.x + q.width / 2 - x, v = q.y + q.height / 2 - y, f = u * d[0] + v * d[1], o = Math.abs(u * d[1]) + Math.abs(v * d[0]); if (f < 8 || o > f * 2.4 + 40) continue; const n = f + o * 2; if (n < bd) { bd = n; best = b; } }

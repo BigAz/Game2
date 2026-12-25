@@ -138,7 +138,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | Arrows or WASD in a menu | Look around. Enter picks, E leaves |
 
 ## On a phone or tablet
-Open the same link on your phone and turn it sideways. The touch controls show up by themselves, and they go away if you use a keyboard.
+Open the same link on your phone and turn it sideways. The touch controls show up by themselves, and they go away if you use a keyboard. Small phones get their own layout, so every menu and button fits.
 
 - **Left thumb:** walk. Push further to run. In a car, point where you want to go and the car turns that way.
 - **Right thumb:** aim. Push all the way out to shoot. A quick tap shoots at whoever's closest.
