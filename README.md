@@ -160,6 +160,7 @@ Pick something up to look at it.
 - **Home** has five rooms. The first one shows the homes around yours, and the lights in the next one come on as your safe fills up. The last one is the wall, with everything you've found about Tino on it.
 - **Pause** has places, you, keys and options. Click a place on the map to drive there, or anywhere else to drop a pin. Scroll to zoom in on the map and drag it to look around. On a phone, pinch and drag. The arrow button brings you back to yourself.
 - **The GPS turns off by itself** when you get to your pin or the place you picked. It stays on during a heist, for setups and when you follow a friend.
+- **If something breaks**, the game skips the broken thing and keeps going, so the picture doesn't freeze. Pause, then Options shows a line you can copy that says what broke. If the browser drops the picture because it ran out of graphics memory, the game loads your save again by itself.
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
@@ -180,7 +181,7 @@ Every buyer takes everything, but each one pays a different percent of what it's
 | The Purser | Harbor Point | 130% | 95% | 120% | 140% |
 | The Broker | Downtown | 120% | 125% | 125% | 130% |
 
-Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`.
+Cash and bonds are always 100%. To change the numbers, edit `BUYERS` in `js/data.js`. What happens when something breaks is in `js/oops.js` and `js/mend.js`.
 
 ## Things that happen in the street
 Every couple of minutes something goes on near you. A white **!** on the small map shows where. Join in or drive past, it's never a mission.
@@ -346,7 +347,7 @@ You can drive through shop and house windows and doors, but it's loud and it set
 
 To add a song, put an mp3 in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
 
-The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
+The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay, breaking glass by kave_msri. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
 
 **Voices:** the narrator, Kevin, the cops, the whole crew, Juno, the pool players, the fighters and everybody in the cutscenes are recorded with [ElevenLabs](https://elevenlabs.io).
 

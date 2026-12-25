@@ -6,6 +6,7 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Mat
 const roofC = mk(2, 2), roofX = roofC.getContext('2d'), darkC = mk(2, 2), darkX = darkC.getContext('2d'), lightC = mk(2, 2), lightX = lightC.getContext('2d');
 let vig = null, quality = 1;
 function resize() {
+  if (innerWidth < 2 || innerHeight < 2) return; // tucked away for a moment
   view.w = window.FIT ? FIT.w : innerWidth; view.h = window.FIT ? FIT.h : innerHeight; view.k = Math.min(devicePixelRatio || 1, Math.sqrt((quality ? 1.6e6 : 7e5) / (view.w * view.h))); view.s = Math.max(view.w / 1280, view.h / 720);
   cv.width = view.w * view.k | 0; cv.height = view.h * view.k | 0; roofC.width = cv.width; roofC.height = cv.height; darkC.width = view.w / 2 | 0; darkC.height = view.h / 2 | 0; lightC.width = view.w / 4 | 0; lightC.height = view.h / 4 | 0;
   vig = mk(view.w / 4, view.h / 4); const x = vig.getContext('2d'), q = x.createRadialGradient(vig.width / 2, vig.height / 2, vig.height * .42, vig.width / 2, vig.height / 2, vig.width * .66); q.addColorStop(0, 'rgba(8,7,10,0)'); q.addColorStop(1, 'rgba(8,7,10,.72)'); x.fillStyle = q; x.fillRect(0, 0, vig.width, vig.height);
@@ -25,8 +26,9 @@ const HEADB = beam(255, 232, 190), TORCH = beam(238, 240, 235);
 /* ---------- ground, baked in chunks ---------- */
 const CS = 16, CRES = 2.5, chunks = new Map(); let chunkTick = 0;
 function dirty(x, y) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(((x + i) / CS | 0) + ',' + ((y + j) / CS | 0)); }
+const spare = []; // ground pictures you drove away from, ready to paint over
 function bake(cx, cy) {
-  const c = mk(CS * T * CRES, CS * T * CRES), x = c.getContext('2d'); x.scale(CRES, CRES); x.translate(-cx * CS * T, -cy * CS * T);
+  let c = spare.pop(); if (c) c.width = c.width; else c = mk(CS * T * CRES, CS * T * CRES); const x = c.getContext('2d'); x.scale(CRES, CRES); x.translate(-cx * CS * T, -cy * CS * T);
   const X0 = cx * CS - 2, Y0 = cy * CS - 2, X1 = X0 + CS + 4, Y1 = Y0 + CS + 4, vis = (i, j) => { if (!inMap(i, j)) return G.WATER; const k = idx(i, j); return under[k] !== 255 ? under[k] : ground[k]; }, at = (a, i, j) => inMap(i, j) ? a[idx(i, j)] : 0;
   const each = f => { for (let j = Y0; j < Y1; j++) for (let i = X0; i < X1; i++) if (inMap(i, j)) f(i, j, idx(i, j), i * T, j * T); };
   const L0 = [luxT(X0, Y0), luxT(X1, Y0), luxT(X0, Y1), luxT(X1, Y1)], lx = (i, j) => { const b = bmap[idx(i, j)]; if (b && buildings[b]) return luxB(buildings[b]); const u = (i - X0) / (X1 - X0), v = (j - Y0) / (Y1 - Y0); return lerp(lerp(L0[0], L0[1], u), lerp(L0[2], L0[3], u), v); }, chunkLux = (L0[0] + L0[3]) / 2;
@@ -151,9 +153,9 @@ function bakeStreets(x, cx, cy, each, lx, cl) {
 }
 function drawGround(x0, y0, x1, y1) {
   chunkTick++; const a = Math.floor(x0 / 256), b = Math.floor(y0 / 256), c = Math.floor(x1 / 256), d = Math.floor(y1 / 256); let made = 0;
-  for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const k = i + ',' + j; let q = chunks.get(k); if (!q) { q = { c: bake(i, j) }; chunks.set(k, q); made++; } q.t = chunkTick; g.drawImage(q.c, i * 256, j * 256, 256.4, 256.4); }
-  if (!made) { const ax = P.car ? P.car.vx : P.vx || 0, ay = P.car ? P.car.vy : P.vy || 0, i = Math.floor((cam.x + Math.sign(ax) * ((x1 - x0) / 2 + 128)) / 256), j = Math.floor((cam.y + Math.sign(ay) * ((y1 - y0) / 2 + 128)) / 256); for (const k of [[i, Math.floor(cam.y / 256)], [Math.floor(cam.x / 256), j], [i, j]]) if (!chunks.has(k + '')) { chunks.set(k + '', { c: bake(k[0], k[1]), t: chunkTick }); break; } }
-  if (chunks.size > 46) { let o = null, ot = 1e12; for (const [k, q] of chunks) if (q.t < ot) { ot = q.t; o = k; } chunks.delete(o); }
+  for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const k = i + ',' + j; let q = chunks.get(k); if (!q || !q.c && blink > q.again) { q = { c: safe('ground', () => bake(i, j)), again: blink + 1 }; chunks.set(k, q); made++; } q.t = chunkTick; if (q.c) g.drawImage(q.c, i * 256, j * 256, 256.4, 256.4); }
+  if (!made) { const ax = P.car ? P.car.vx : P.vx || 0, ay = P.car ? P.car.vy : P.vy || 0, i = Math.floor((cam.x + Math.sign(ax) * ((x1 - x0) / 2 + 128)) / 256), j = Math.floor((cam.y + Math.sign(ay) * ((y1 - y0) / 2 + 128)) / 256); for (const k of [[i, Math.floor(cam.y / 256)], [Math.floor(cam.x / 256), j], [i, j]]) if (!chunks.has(k + '')) { chunks.set(k + '', { c: safe('ground', () => bake(k[0], k[1])), again: blink + 1, t: chunkTick }); break; } }
+  while (chunks.size > 46) { let o = null, ot = chunkTick; for (const [k, q] of chunks) if (q.t < ot) { ot = q.t; o = k; } if (!o) break; const c = chunks.get(o).c; chunks.delete(o); if (c && spare.length < 8) spare.push(c); }
 }
 
 /* ---------- roofs with height ---------- */
@@ -401,7 +403,7 @@ glassList = listGlass();
 function nearTick() {
   if (Math.abs(cam.x - near.x) < 120 && Math.abs(cam.y - near.y) < 120 && blink - near.t < 1 && blink >= near.t) return; near.x = cam.x; near.y = cam.y; near.t = blink; const rx = view.w / 2 / Math.min(cam.z, 1.2) + 260, ry = view.h / 2 / Math.min(cam.z, 1.2) + 260, f = l => l.filter(p => Math.abs(p.x - cam.x) < rx && Math.abs(p.y - cam.y) < ry);
   near.glass = f(glassList); near.lamps = f(lamps); near.trees = f(trees); near.props = f(props); near.objects = f(objects); near.buildings = buildings.filter(b => b && b.x * T < cam.x + rx && (b.x + b.w) * T > cam.x - rx && b.y * T < cam.y + ry && (b.y + b.h) * T > cam.y - ry);
-  for (const b of buildings) if (b && b.rc && blink - (b.rt || 0) > 25) b.rc = null; // forget roofs you left behind
+  for (const b of buildings) if (b && b.rc && blink - (b.rt || 0) > 25) { b.rc.width = b.rc.height = 1; b.rc = null; } // forget roofs you left behind, and give the memory back right away
 }
 /* ---------- the frame ---------- */
 const titleish = () => mode === 'title' || mode === 'files' || mode === 'online';

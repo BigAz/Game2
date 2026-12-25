@@ -147,7 +147,7 @@ function sceneryTick(dt) {
 }
 function fixOne(p) { p.down = 0; p.out = 0; p.fall = 0; if (p.r && p.i !== undefined) { p.hp = 220; if (solid[p.i] === S.GATE) gateWas.set(p.i, S.TREE); else solid[p.i] = S.TREE; } }
 /* ---------- glass and doors ---------- */
-function breakGlass(i, ang) { const g = glassAt.get(i); if (!g) return; let any = 0; for (const k of g.tiles) if (solid[k] === S.GLASS) { if (!any) NET.ev('gl', i, ang); any = 1; solid[k] = S.BROKEN; const x = (k % MW + .5) * T, y = ((k / MW | 0) + .5) * T; part(x, y, 9, { v: 90, a: ang, arc: 2.4, c: '#bfe0e4', r: 1.5, life: .6, k: 1 }); decal({ k: 'glass', x, y, a: R() * TAU }); } if (any) { snd.play('glass', (i % MW) * T, (i / MW | 0) * T); b_hot(buildings[g.b]); } }
+function breakGlass(i, ang) { const g = glassAt.get(i); if (!g) return; let any = 0; for (const k of g.tiles) if (solid[k] === S.GLASS) { if (!any) NET.ev('gl', i, ang); any = 1; solid[k] = S.BROKEN; const x = (k % MW + .5) * T, y = ((k / MW | 0) + .5) * T; part(x, y, 9, { v: 90, a: ang, arc: 2.4, c: '#bfe0e4', r: 1.5, life: .6, k: 1 }); decal({ k: 'glass', x, y, a: R() * TAU }); } if (any) { snd.play('pane', (i % MW) * T, (i / MW | 0) * T); b_hot(buildings[g.b]); } }
 function b_hot(b) { if (!b) return; b.hot = 1; b.who = P; for (const p of people) if (p.b === b.id && !p.dead) { if (p.kind === 'guard') p.mad = 1; else if (p.st !== 'up') scare(p); } }
 function doorsTick(dt) {
   for (const d of doors) {
@@ -367,8 +367,10 @@ function tail(c, D) { // where to point the car, and how fast to go, to follow w
   const t = clamp(D / 420, .1, .7); let want = sp + (D - gap) * (D < gap ? 2.4 : 1.5) - slowing * 1.2; for (const q of cars) if (q !== c && q.cop) { const f = (q.x - c.x) * Math.cos(c.a) + (q.y - c.y) * Math.sin(c.a), l = Math.abs(-(q.x - c.x) * Math.sin(c.a) + (q.y - c.y) * Math.cos(c.a)); if (f > 0 && f < 75 && l < 20) want = Math.min(want, hyp(q.vx, q.vy) - 20); } // don't rear-end each other
   return { x: v.x + v.vx * t - sa * lane, y: v.y + v.vy * t + ca * lane, want: Math.max(0, want) };
 }
+let NOWCAR = null; // whose turn it is, so a broken car can be found
 function carsTick(dt) {
   for (const c of cars) {
+    NOWCAR = c; mendCar(c);
     if (!mineCar(c)) { NET.glide(c, dt); continue; } if (c.patrol) as(duo().find(q => split() && !q.dead && heatOf(root(q.cs)) > 0 && hyp(q.x - c.x, q.y - c.y) < 700) || closest(c.x, c.y), () => patrolTick(c, dt));
     if (c.knock > 0) c.knock -= dt;
     if (c.boom) { c.t -= dt; c.vx *= .94; c.vy *= .94; c.x += c.vx * dt; c.y += c.vy * dt; wallCar(c); if (R() < .15) part(c.x, c.y, 1, { v: 12, c: '#1f1d1c', r: 5, life: 1.4, grow: 9, k: 2 }); continue; }
@@ -377,7 +379,7 @@ function carsTick(dt) {
     const v = hyp(c.vx, c.vy);
     if (v > 60) { const run = (o, f) => { const dx = o.x - c.x, dy = o.y - c.y; if (dx * dx + dy * dy > 1100) return; const ca = Math.cos(c.a), sa = Math.sin(c.a); if (Math.abs(dx * ca + dy * sa) < c.L / 2 + 5 && Math.abs(-dx * sa + dy * ca) < c.W / 2 + 4) f(v * .55); }; for (const p of people) if (!p.dead && !(p.kind === 'cop' && c.cop)) run(p, d => { if (p.runT > time) return; p.runT = time + .5; hurt(p, d, Math.atan2(c.vy, c.vx), c === P.car); snd.play('thud', c.x, c.y); }); if (!P.car && !P.dead && P.runT !== c) run(P, d => { if (time > (P.runAt || 0)) { P.runAt = time + 1; hurtP(d * .5, 'You got run over.'); } }); }
   }
-  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) carsHit(cars[i], cars[j]);
+  for (const c of cars) mendCar(c); for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) carsHit(cars[i], cars[j]);
   cars = cars.filter(c => { const D = nearD(c.x, c.y); if (c === P.car || MATE && (MATES.some(q => q.car === c) || !mineCar(c))) return true; const out = c.gone || (c.boom && c.t < 0) || (!c.mine && !c.keep && !(c.trunk && c.trunk.length) && D > (c.cop && !c.patrol ? 1900 : 1250)) || (c.ai === 'traffic' && !c.keep && c.wait > 9 && D > viewR()); if (out && c.spot) c.spot.used = 0; return !out; });
   if (!NET.guest) for (const s of parkSpots) { if (s.used || !isOpenAt(s.x, s.y)) continue; const D = nearD(s.x, s.y); if (D < 1100 && D > (MATE ? Math.max(...ALL.map(viewOf)) : viewR()) * .9 || (D < 1100 && time < .5)) { s.used = 1; mkCar(s.type || randType(s.x, s.y), s.x, s.y, s.a, s.type ? { spot: s, col: '#22262b' } : { spot: s }); } }
 }
@@ -410,7 +412,7 @@ const chased = p => { // which player this person cares about: whoever they can 
   const w = q => q.dead ? 1e9 : hyp(q.x - p.x, q.y - p.y) + (los(p.x, p.y, q.x, q.y) ? 0 : 300) - (p.tg === q ? 60 : 0); return p.tg = l.reduce((a, b) => w(b) < w(a) ? b : a);
 };
 function peopleTick(dt) {
-  for (const p of people) { const q = chased(p); if (p.kind === 'cop' && split()) asCase(q, p.cs, () => personTick(p, dt)); else as(q, () => personTick(p, dt)); }
+  for (const p of people) { const q = chased(p); try { if (p.kind === 'cop' && split()) asCase(q, p.cs, () => personTick(p, dt)); else as(q, () => personTick(p, dt)); } catch (e) { oops(p.kind + ' ' + (p.ev || p.role || p.st || ''), e); strikeOut(p); } } // one broken person can't stop the city
   for (const p of people) if (p.sw > 0) p.sw -= dt * 4;
   for (const p of people) for (const q of people) if (p !== q && !p.dead && !q.dead) { const dx = q.x - p.x, dy = q.y - p.y, d = dx * dx + dy * dy; if (d < 144 && d > .01) { const e = Math.sqrt(d), m = (12 - e) * .25; p.x -= dx / e * m; p.y -= dy / e * m; } }
   people = people.filter(p => !p.gone);
@@ -549,24 +551,25 @@ let cTurn = false, fT = 0, cT = 0, sT = 0, huntT = 0;
 function step(dt) {
   time += dt; st.played += dt; st.clock = (st.clock + dt / 45) % 24;
   if (NET.guest) { lastSeen += dt; NET.guestStep(dt); return; }
-  eachCase(() => fieldTick(dt)); stepRest(dt);
+  safe('ways to you', () => eachCase(() => fieldTick(dt))); stepRest(dt);
 }
 function fieldTick(dt) { // the maps cops follow to get to you
   lastSeen += dt;
   if ((fT -= dt) < 0) { fT = .3; if (heat > 0 || people.some(p => p.mad && !p.dead)) footField(); } if ((cT -= dt) < 0 && heat > 0) { cT = .45; if (cTurn = !cTurn) { carField(carF, lk.x, lk.y); return; } const o = cutOff(); carField(carG, o.ix, o.iy); }
 }
-const townTick = dt => { buyersTick(); turfTick(dt); ballsTick(dt); heistTick(dt); };
+const townTick = dt => { safe('buyers', buyersTick); safe('hideouts', () => turfTick(dt)); safe('bowling balls', () => ballsTick(dt)); safe('heist', () => { heistTick(dt); OOPS.ev = 0; }, () => { if ((OOPS.ev = (OOPS.ev || 0) + 1) === 40 && !live()) { EV.on = EV.T = null; EV.next = 90; streetReset(); } }); };
 function fxTick(dt) {
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; } parts = parts.filter(p => p.t < p.life);
   for (const d of decals) d.t = (d.t || 0) + dt; decals = decals.filter(d => d.t < 45);
 }
 function stepRest(dt) {
   for (const q of duo()) if (q.car) { const k = q.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
-  if (!P.dead) { playerTick(dt); gateTick(dt); if (mode === 'play') actTick(dt); if (mode !== 'play' && !NET.live) return; } if (MATE) NET.mateStep(dt); buildingsTick(dt); palsTick(); redHost(dt); doorsTick(dt); peopleTick(dt); if (!P.dead) cuffTick(dt); carsTick(dt); if (P.car) { P.x = P.car.x; P.y = P.car.y; } bulletsTick(dt); bagsTick(dt); gangsTick(); townTick(dt);
-  eachCase(() => wantedTick(dt));
-  for (const q of duo()) if (!deepAt(q)) as(q, () => { const by = c => !MATE || hyp(c.x - q.x, c.y - q.y) < 1300; if (heat === 0 && !holding() && R() < dt * .5 && cars.filter(c => c.patrol && by(c)).length < 2) spawnTraffic('patrol'); if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol && by(c)), 0) < (RACE.on ? 4 : ALL.length > 2 ? 9 : 13) && R() < dt * 4) spawnTraffic(); });
-  sceneryTick(dt); gpsTick(dt);
-  fxTick(dt);
+  if (!P.dead) { safe('you', () => { playerTick(dt); gateTick(dt); }); if (mode === 'play') safe('things to use', () => actTick(dt)); if (mode !== 'play' && !NET.live) return; } if (MATE) safe('friends', () => NET.mateStep(dt)); safe('buildings', () => buildingsTick(dt)); safe('crew', palsTick); safe('the red door', () => redHost(dt)); safe('doors', () => doorsTick(dt)); safe('people', () => peopleTick(dt)); if (!P.dead) safe('cuffs', () => cuffTick(dt));
+  safe('cars', () => carsTick(dt), () => strikeOut(NOWCAR)); if (P.car) { P.x = P.car.x; P.y = P.car.y; } safe('bullets', () => bulletsTick(dt), () => bullets.shift()); safe('bags', () => bagsTick(dt)); safe('gangs', gangsTick); townTick(dt); checkUp();
+  safe('police', () => eachCase(() => wantedTick(dt)));
+  safe('traffic', () => { for (const q of duo()) if (!deepAt(q)) as(q, () => { const by = c => !MATE || hyp(c.x - q.x, c.y - q.y) < 1300; if (heat === 0 && !holding() && R() < dt * .5 && cars.filter(c => c.patrol && by(c)).length < 2) spawnTraffic('patrol'); if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol && by(c)), 0) < (RACE.on ? 4 : ALL.length > 2 ? 9 : 13) && R() < dt * 4) spawnTraffic(); }); });
+  safe('scenery', () => sceneryTick(dt)); safe('GPS', () => gpsTick(dt));
+  safe('sparks', () => fxTick(dt), () => { parts = []; });
   if (heat === 0 && (sT += dt) > 12) { sT = 0; save(); }
 }
 function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see you
