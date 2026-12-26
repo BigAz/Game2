@@ -378,8 +378,12 @@ Every home after the garage comes with one big heist. They're all up on Gerald's
 - **There's a lot to do at once,** like three computers, four alarm boxes or two engines, so split up if you're with friends.
 - **The chute.** On the floors with money there's a chute with a green arrow. Send your bags down and Gerald has them, so you can fill up again.
 - **Acting normal.** In some places they think you belong there. Keep your gun away and don't run.
-- **Checkpoints.** If it goes wrong after one, you start again from there, with the money you've already sent out.
-- **Getting away.** The cops chase you when you come out. Hide from the helicopter under a roof, like a gas station. There's a clean car parked across town: switch when nobody's looking and they lose you.
+- **No saves.** If everybody goes down, the job's off and you start it over from the beginning. That goes for the prison too.
+- **The bags belong to the job.** When a heist fails, gets called off or gets paid, every bag from it is gone: in your hands, in the trunks and on the ground. If a friend still has bags, wait for them before you hand the money in.
+- **Getting away.** The cops chase you when you come out. Hide from the helicopter under a roof, like a gas station. There's a clean car parked across town: switch when nobody's looking and they lose you. You can pull up next to it and hold E, or get out and get in. The bags move over with you, and its trunk fits 12.
+
+### The flower shop
+Rose's Flower Shop is a real store in Southgate, right behind Sterling & Sons. On a normal day it's open, with flowers, a register and a safe in the back. On the night of The Sterling Star it's closed and it's your way in: break in, turn off the alarm box in the back office, find the three flower boxes with the drill in them, and drill through the brick wall both stores share. When you're through, the wall is really open and you walk into the back of the jewelry store. It gets fixed after the job.
 
 ### The police on a heist
 Nobody comes until somebody sets off the alarm. Then everybody gets the same countdown. When it runs out they come in through the doors of whatever floor you're on, a few at a time, and more of them the longer you stay. They're waiting outside when you leave. The laundromat can't call the cops, so its own people come instead, and so do the prison's.

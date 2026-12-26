@@ -32,7 +32,7 @@ function warp(q, words, a = Math.PI / 2) { if (ME.car) return; ME.x = q.x; ME.y 
 function underAct() {
   if (P.car) return null; const at = (q, r) => q && hyp(q.x - P.x, q.y - P.y) < r, t = tale(), one = (w, q, hold, label) => ({ k: 'tale', w, x: q.x, y: q.y, hold, label });
   if (!deepAt(P)) {
-    const s = site(), r = world.radio; if (redOpen() && at(s, 30)) return live() ? null : t.out ? one('no', s, 0, 'It’s empty down there now') : hunted() ? one('no', s, 0, 'Lose the cops first') : one('down', s, 1.3, prisonCp() ? 'Go back in, from: ' + prisonCp().t : 'Use the card and the code');
+    const s = site(), r = world.radio; if (redOpen() && at(s, 30)) return live() ? null : t.out ? one('no', s, 0, 'It’s empty down there now') : hunted() ? one('no', s, 0, 'Lose the cops first') : one('down', s, 1.3, 'Use the card and the code');
     if (at(r, 30)) return !t.solved ? one('no', r, 0, 'The radio station. It’s locked, and he’s on the air') : hunted() ? one('no', r, 0, 'Lose the cops first') : one('studio', r, .7, kevin() ? 'Go inside' : 'Go up and see Lou'); return null;
   }
   if (inStudio(P)) { if (at(markOf(world.studio, '1'), 26)) return one('leave', markOf(world.studio, '1'), .5, 'Leave'); const c = markOf(world.studio, '5'); if (!deadAir() && at(c, 40)) return one(kevin() ? 'kevin' : 'lou', c, 0, kevin() ? 'Talk to Kevin' : 'Talk to Lou'); return null; }

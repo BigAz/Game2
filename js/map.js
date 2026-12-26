@@ -35,7 +35,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
 
 const FLOORS = { // [run-down areas, nice areas]
   house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
-  redline: [G.STEEL, G.STEEL], studio: [G.BLUE, G.BLUE], garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC], hall: [G.WOOD, G.BLUE] };
+  redline: [G.STEEL, G.STEEL], studio: [G.BLUE, G.BLUE], garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], florist: [G.OAK, G.OAK], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC], hall: [G.WOOD, G.BLUE] };
 for (const k in FLOORS_X) FLOORS['lv_' + k] = [G[FLOORS_X[k]], G[FLOORS_X[k]]];
 
 // what each lootable thing is worth, multiplied by the building's tier
@@ -94,7 +94,7 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
         doors.push(d); d.tiles.forEach(k => doorAt.set(k, d));
       }
     }
-    else if ('csbtokdp'.includes(c)) { solid[i] = S.PROP; furn[i] = c.charCodeAt(0); }
+    else if ('csbtokdpF'.includes(c)) { solid[i] = S.PROP; furn[i] = c.charCodeAt(0); }
     else if (LOOT[c] && c !== 'X' && c !== 'U') {
       solid[i] = S.PROP; furn[i] = 0;
       objects.push({ t: c, x: cx, y: cy, b: id, got: false, prog: 0 });
@@ -181,7 +181,7 @@ const BLOCK = {
     park(x + 8.5, y + 25, -Math.PI / 2);
   },
   U(x, y) { fillG(x, y, 30, 30, G.WALK); stamp('museum', x + 1, y + 1, { name: 'City Museum', roof: '#8d8674', tier: 6 }); for (let i = 0; i < 8; i++) if (i !== 3 && i !== 4) tree(x + 1 + i * 4, y + 28); },
-  J(x, y) { fillG(x, y, 30, 30, G.LOT); stamp('jewelry', x + 3, y + 10, { name: BT > 3 ? 'Lumen Jewelers' : 'Sterling & Sons', roof: '#3f6470', tier: 4, open: true }); lot(x + 1, y + 1, 28); },
+  J(x, y) { fillG(x, y, 30, 30, G.LOT); const b = stamp('jewelry', x + 3, y + 10, { name: BT > 3 ? 'Lumen Jewelers' : 'Sterling & Sons', roof: '#3f6470', tier: 4, open: true }); lot(x + 1, y + 1, 28); if (BT < 4) { world.sterling = b; b.still = 1; } }, // there's a flower shop behind Sterling & Sons, see florist()
   B(x, y) { fillG(x, y, 30, 30, G.WALK); stamp('bank', x + 1, y + 3, { name: 'First Meridian Bank', roof: '#6d7d78', tier: 5, open: true }); tree(x + 1, y + 28); tree(x + 28, y + 28); },
   Z(x, y) {
     fillG(x, y, 30, 30, G.LOT);
@@ -413,6 +413,11 @@ const NICE = { junker: ['#6b4a34', '#5a5a4a', '#4f4038'], muscle: ['#8a2620', '#
 buildings.push({ id: 1, plan: 'street', x: -999, y: -999, w: 1, h: 1, name: '', tower: 1, street: 1, tier: 1, spawns: [], roof: '#000', live: false, alarm: 0 }); // stands in for loot that isn't inside anything
 const STREET = 1;
 const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bin', 'trash', 'mail', 'bench'], ['hydrant', 'bin', 'mail', 'bench', 'planter'], ['planter', 'planter', 'bench', 'mail', 'hydrant'], ['planter', 'planter', 'bench', 'planter', 'bin']];
+function florist() { // it shares its back wall with Sterling & Sons, and the door is on the other street. side: which job goes through it
+  const s = world.sterling, x = s.x + 8, y = s.y - PLANS.florist[0].length; BT = s.area; const b = stamp('florist', x, y, { name: 'Rose’s Flower Shop', roof: '#5b7a58', flip: true, open: true }); Object.assign(b, { side: 'jewel', key: 'jew1', still: 1 });
+  for (let i = parkSpots.length; i--;) { const p = parkSpots[i]; if (p.x > (x - 2.5) * T && p.x < (x + b.w + 1) * T && p.y > (y - 3) * T && p.y < (s.y + 1) * T) parkSpots.splice(i, 1); }
+  fillG(x, y - 4, b.w, 4, G.WALK); for (const i of [2, 4.5, 11.5, 14]) props.push({ k: 'planter', x: (x + i) * T, y: (y - .7) * T, r: 0, down: 0, a: 0 }); return b;
+}
 (function build() {
   ground.fill(G.WATER);
   planRoads(); markBlocks();
@@ -470,7 +475,7 @@ const STREETKIT = [['hydrant', 'bin', 'trash', 'trash', 'mail'], ['hydrant', 'bi
   // water edge is solid
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (ground[idx(x, y)] === G.WATER && !solid[idx(x, y)]) solid[idx(x, y)] = S.PROP;
   world.red = stamp('redline', 60, CITYH + 100, {}); world.studio = stamp('studio', 220, CITYH + 100, {}); world.red.deep = world.studio.deep = 1; world.lv = {};
-  { let x = 14, y = CITYH + 16; for (const [k, [op, w, h, , , o]] of Object.entries(LEVELS)) { if (x + w > MW - 14) { x = 14; y += 44; } if (y > CITYH + 60 && x < 260 && x + w > 40) x = 260; const b = world.lv[k] = stamp('lv_' + k, x, y, {}); Object.assign(b, { deep: 1, op: op, key: k }, o || {}); x += w + 14; } }
+  { let x = 14, y = CITYH + 16; for (const [k, [op, w, h, , , o]] of Object.entries(LEVELS)) { if (x + w > MW - 14) { x = 14; y += 44; } if (y > CITYH + 60 && x < 260 && x + w > 40) x = 260; const b = world.lv[k] = k === 'jew1' ? florist() : stamp('lv_' + k, x, y, {}); if (k !== 'jew1') Object.assign(b, { deep: 1, op: op, key: k }, o || {}); x += w + 14; } }
   world.halls = hallAt0.map(q => { BT = niceAt(q.i, q.j); return stamp('hall', q.x, q.y, { name: q.name, roof: q.roof, open: true, flip: q.flip, tier: 1 }); });
 })();
 const allSpots = parkSpots.slice(), solid0 = solid.slice(), streetN = objects.length;
@@ -484,7 +489,7 @@ function denSpots(b) { // where the front and back doors ended up in this floor 
 let layN = 0; // goes up every time the rooms change
 function layOut(seed, homesToo) {
   doors.length = 0; lasers.length = 0; objects.length = streetN; doorAt.clear(); glassAt.clear(); solid.set(solid0); const n = {}, real = buildings.filter(b => b && !b.tower);
-  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, b.deep ? 0 : mixN(seed, b.id + 5000) % 2); if (b.den) denSpots(b); } // neighbours never get the same one twice in a row
+  for (const b of real) if (!b.home) { const L = PLANS[b.plan].length, c = n[b.plan] = (n[b.plan] === undefined ? mixN(seed, b.plan.length * 31 + b.plan.charCodeAt(1)) : n[b.plan]) + 1 + (mixN(seed, b.id) % 5 === 0 ? 1 : 0); fillPlan(b, c % L, b.deep || b.still ? 0 : mixN(seed, b.id + 5000) % 2); if (b.den) denSpots(b); } // neighbours never get the same one twice in a row
   { const b = world.lv.yac1; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (!x || !y || x === b.w - 1 || y === b.h - 1) solid[idx(b.x + x, b.y + y)] = S.FENCE; } // you can see over the rail
   world.homes.forEach((h, k) => fillPlan(h.b, homesToo ? homeLay(k) : 0)); // homes go last, so changing one doesn't renumber the other doors
   settle(real);

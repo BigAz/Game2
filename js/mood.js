@@ -15,7 +15,7 @@ const mix2 = (a, b, t) => { const p = hexN(a), q = hexN(b); return toHex(p.map((
 const ramp = (a, b) => Array.from({ length: 17 }, (_, i) => mix2(a, b, i / 16)), at16 = (r, t) => r[Math.round(clamp(t, 0, 1) * 16)];
 const GROUND = { // [run down, brand new]
   0: ramp('#39402c', '#6f9a45'), 1: ramp('#343437', '#5c626c'), 2: ramp('#5f5c56', '#d3d0c8'), 3: ramp('#444341', '#85878a'), 4: ramp('#1b2a30', '#2f9cc0'), 5: ramp('#6a604a', '#e6d3a0'), 10: ramp('#5f422c', '#8a6039'), 11: ramp('#7f7b6d', '#c4c2b8'), 12: ramp('#5b2c2a', '#7e3a34'), 13: ramp('#8b877f', '#dcd8cf'), 14: ramp('#56544f', '#97958e'), 15: ramp('#46515d', '#5b7389'), 16: ramp('#5b646a', '#8a949a'), 17: ramp('#8f6c46', '#c39a68'), 18: ramp('#a9a8a2', '#e9e7e0'), 19: ramp('#3b3f45', '#4a5058') };
-const FURN = { c: ramp('#6f5238', '#d8d1c2'), s: ramp('#54432f', '#c4bfb2'), b: ramp('#70727a', '#d9dde2'), t: ramp('#64452b', '#b8895a'), o: ramp('#563b34', '#5f8f92'), k: ramp('#858884', '#eceeee'), d: ramp('#5a4631', '#cbbfa8'), p: ramp('#3a412f', '#8f8d86'), h: ramp('#4a423c', '#b9b4a8') };
+const FURN = { c: ramp('#6f5238', '#d8d1c2'), s: ramp('#54432f', '#c4bfb2'), b: ramp('#70727a', '#d9dde2'), t: ramp('#64452b', '#b8895a'), o: ramp('#563b34', '#5f8f92'), k: ramp('#858884', '#eceeee'), d: ramp('#5a4631', '#cbbfa8'), p: ramp('#3a412f', '#8f8d86'), h: ramp('#4a423c', '#b9b4a8'), F: ramp('#3b4a34', '#7a8f6a') };
 const INWALL = ramp('#93897a', '#e6e3da');
 const mood = { sun: 0, wet: 1, night: 1 };
 function moodTick(dt) { // the weather where you are right now

@@ -5,8 +5,8 @@ function bonuses() { // what Gerald throws in on top
   const r = jobRun(), o = [], l = jobNow().setups, p = (st.job && st.job.p) || {}; if (!r.alarm && !!jobNow().place) o.push(['Nobody heard a thing', 10]); if (H.t < PAR[jobId()]) o.push(['In and out fast', 5]); if (l.every(z => p[z.id])) o.push(['Did every setup', 5]); if (H.low >= MAXHP * .66) o.push(['Barely a scratch', 5]); return o;
 }
 function payDay() {
-  const won = live(), ok = i => !!i.h, near0 = mateHot(), take = takeHere() + (won ? near0 : 0); if (!take) return;
-  strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); } if (won) for (const q of nearMates()) NET.to(q, 'su', 'strip'); if (!won) { st.stash.cash += take; snd.play('cash'); hooks.toast(usd(take) + ' more. Gerald put it in your safe.'); save(); hooks.changed(); return; }
+  if (!live()) return; const ok = i => !!i.h, take = takeHere() + mateHot(); if (!take) return;
+  strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); } for (const q of nearMates()) NET.to(q, 'su', 'strip');
   const got = gotList(), all = gotAll(), id = jobId(), J = jobNow(), b = bonuses(), up = b.map(([n, k]) => [n, Math.round(take * k / 100)]), gross = take + up.reduce((n, q) => n + q[1], 0), pct = J.solo ? 0 : st.crew.reduce((n, c) => n + crewOf(c).cut, 0), cut = Math.round(gross * pct / 100), share = take / J.pay, stars = share > .8 && b.length ? 3 : share > .5 ? 2 : 1, first = !didOf(id).p && share > .3;
   const d = { id, take, up, cut, pct, net: gross - cut, stars, first, low: !first && !didOf(id).p, best: didOf(id).s || 0, loud: +!!jobRun().alarm, t: Math.round(H.t), got: got.length > 1 ? got.map(([n, v, c]) => [n, Math.round(v), c]) : null, lost: Math.max(0, Math.round(all - take)) }; st.stash.cash += d.net; if (first) winPrize(id); endJob(1, stars, first); save(); NET.all('su', 'pay', d); payScene(d);
 }

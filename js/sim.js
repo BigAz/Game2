@@ -218,7 +218,7 @@ const DOWNT = 30; // how long a friend has to get you back up
 function die() {
   P.hp = 0; P.dead = 1; P.fly = null; mini = act = null; P.car = null; P.pass = 0; P.diedT = time; P.cuff = 0; snd.play('kia'); if (NET.live && MATES.some(q => !q.dead)) { P.down = DOWNT; hooks.changed(); return; } loseIt(); // online you're only down at first
 }
-function loseIt() { P.down = 0; P.diedT = time; outOfIt(); const lost = Math.round(st.cash * .5); st.cash -= lost; st.lostBags = st.bags.length; spillBags(); leaveCase(ME); heistDown(); if (lost > 50 || R() < .5) louNews('kia'); hooks.dead(lost); }
+function loseIt() { P.down = 0; P.diedT = time; outOfIt(); const lost = Math.round(st.cash * .5), off = live() && ALL.every(q => q.dead || q === ME) ? -1 : 1; st.cash -= lost; st.lostBags = st.bags.length * off; spillBags(); leaveCase(ME); heistDown(); if (lost > 50 || R() < .5) louNews('kia'); hooks.dead(lost); }
 function freshStreets() { streetReset(); forget(); P.dead = 0; P.bust = 0; P.fall = 0; P.hurt = 0; P.car = null; P.pass = 0; P.safe = 2; heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; mini = null; act = null; bullets = []; people = []; pickups = pickups.filter(k => k.k === 'bag'); zaps.length = 0; cars = cars.filter(c => !c.cop && !c.boom && !c.fire); gpsT = 0; buildings.forEach(b => { if (b) { b.live = false; b.alarm = 0; if (b.hot || b.hit) resetB(b); } }); }
 function respawn() { if (NET.live) { NET.respawn(); return; } freshStreets(); P.hp = MAXHP; const h = homeNow().spot; P.x = h.x; P.y = h.y; cam.x = P.x; cam.y = P.y; spawnHomeCar(); save(); }
 
@@ -608,7 +608,7 @@ const gpsThere = (o, B) => { // close, in or right up against the building, or o
 function edgePts(e, s0, s1) { const o = [], n = Math.max(1, Math.round(Math.abs(s1 - s0) / 48)); for (let i = 0; i <= n; i++) o.push(edgeAt(e, lerp(s0, s1, i / n))); return o; }
 function gpsTick(dt) {
   if ((gpsT -= dt) > 0) return; gpsT = .3; if (deepAt(P)) { gps = { pts: [], len: 0 }; return; } if (myPin && mode === 'play' && hyp(myPin.x - P.x, myPin.y - P.y) < 130) { const o = gpsKeep(); if (o && o.pin) gpsDone(o); else myPin = null; }
-  if (raceGps()) return; const o = gpsKeep(); if (!o) { gps = { pts: [], len: 0 }; return; }
+  if (raceGps()) return; const o = gpsKeep(); if (!o || !P.car && o.job && lvAt(P)) { gps = { pts: [], len: 0 }; return; }
   const A = onRoad(P.x, P.y), B = onRoad(o.x, o.y), pts = [{ x: P.x, y: P.y }], turns = []; if (mode === 'play' && !(o.su || o.pal || o.job && live()) && gpsThere(o, B)) { gpsDone(o); return; } // you made it, so it turns off
   if (A.e === B.e) pts.push(...edgePts(A.e, A.s, B.s)); else { // shortest way over the junctions
     const N = nodes.length, D = new Float64Array(N).fill(1e9), F = new Array(N).fill(null), done = new Uint8Array(N), back = s => P.car && hyp(P.car.vx, P.car.vy) > 40 && (A.tx * P.car.vx + A.ty * P.car.vy) * s < 0 ? 260 : 0; D[A.e.a] = A.s + back(-1); D[A.e.b] = A.e.len - A.s + back(1);
