@@ -143,6 +143,7 @@ Every chapter opens with a short one when you move into the new place, and there
 - To watch one again, pause and open the You tab. Pick a chapter, or click one of your homes.
 - Some of them change with what you've done: your nickname, your car, how many big scores you've finished, and what happened to Detective Vance.
 - **Online,** everybody watches at the same time, down to the same line. The city holds still until it's over, and then you're right back where you were. If somebody's being chased, it waits for them (45 seconds at most), and it never starts in the middle of a heist or a race. Skipping takes everybody: the button shows how many of you want to. The opening waits for your first friend to join.
+- **The talks are for everybody too.** Online, when one of you talks to Gerald about a job, or one of the big story talks comes up, all of you see and hear it at the same time. It goes on by itself after each line, or sooner if everybody presses Next. The menu after it is only for whoever started the talk.
 
 The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutart.js`, and `js/cutscene.js` plays them.
 

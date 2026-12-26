@@ -41,8 +41,8 @@ function cutMusic() {
 // Offline it plays right where you are. Online the host picks one moment for everybody, and the city holds still until it's over,
 // so nobody gets shot, caught or left behind while they're watching. If somebody's in trouble or on a job, it waits for them first.
 const CALL = { q: [], then: {}, t: 0, ok: 0, told: '', nt: 0 }; // q: what the host still has to start. then: what happens on this device after each one
-const cutSync = () => NET.live && CUT.on && CUT.on.at !== undefined; // everybody is watching right now
-function cutReset() { CALL.q = []; CALL.then = {}; CALL.t = CALL.ok = 0; CALL.told = ''; }
+const cutSync = () => NET.live && (CUT.on && CUT.on.at !== undefined || !!TLK.on); // everybody is watching or listening right now
+function cutReset() { TLK.on = TLK.then = null; TLK.q = []; CALL.q = []; CALL.then = {}; CALL.t = CALL.ok = 0; CALL.told = ''; }
 function cutWarm(id) { if (typeof fetch !== 'undefined' && CUTS[id]) snd.warm(CUTS[id].flatMap(q => q.l || []).map(x => x[1]).filter(x => typeof x === 'string')); }
 function cutAll(id, then) { // every device calls this when it's time for a new one
   if (!NET.live) { cutscene(id, () => { setMode('play'); then(); }); return; }
@@ -61,15 +61,19 @@ function cutHold(id, why) { hooks.toast(cutWhy(why)); cutDone(id); } // the rest
 function cutShare(dt) { // every frame
   if (titleish() || !NET.live) { if (CALL.q.length || Object.keys(CALL.then).length) { const l = Object.keys(CALL.then); if (!titleish() && !CUT.on && CALL.q.length) { const id = CALL.q[0], q = CALL.then[id]; cutReset(); cutscene(id, () => { setMode('play'); if (q) q.f(); }); } else if (!CUT.on || titleish()) { const f = titleish() ? [] : l.map(k => CALL.then[k]); cutReset(); for (const q of f) q.f(); } } return; } // everybody else left
   for (const id in CALL.then) if (!(CUT.on && String(CUT.on.id) === id) && !CALL.q.some(q => String(q) === id) && (CALL.then[id].t += dt) > 8) cutDone(id); // the host never said anything
-  if (NET.guest) return; if (cutSync()) { const l = CUT.on.votes.filter(p => NET.pal(p)); if (l.length >= ALL.length) { NET.all('cu', 'end', CUT.on.id); cutEnd(); } return; }
-  if (!CALL.q.length) return; const id = CALL.q[0], b = cutBusy(); CALL.t += dt; CALL.ok = b ? 0 : CALL.ok + dt;
+  if (NET.guest || TLK.on) return; if (cutSync()) { const l = CUT.on.votes.filter(p => NET.pal(p)); if (l.length >= ALL.length) { NET.all('cu', 'end', CUT.on.id); cutEnd(); } return; }
+  if (TLK.q.length) { cardsOpen(...TLK.q.shift()); return; } if (!CALL.q.length) return; const id = CALL.q[0], b = cutBusy(); CALL.t += dt; CALL.ok = b ? 0 : CALL.ok + dt;
   if (b && (CALL.t < 45 || b[0] === 'job' || b[0] === 'race')) { if (CALL.told !== b[0] && CALL.t > .3) { const first = !CALL.told; CALL.told = b[0]; if (first) { TEAM.sync(); NET.all('cu', 'hold', id, b); cutHold(id, b); } } if (b[0] === 'job') CALL.after = 1; return; }
   if (CALL.ok < (CALL.after ? mode === 'payday' ? 99 : 9 : CALL.told ? 1.5 : id === 0 ? 2.5 : .25) && !(b && CALL.t >= 45)) return; CALL.after = 0; CALL.q.shift(); CALL.t = CALL.ok = 0; CALL.told = '';
   const env = cutEnv(id === 'end' ? 99 : +id), at = Math.round(NET.time() + clamp(NET.rtt * 1.3 + 250, 450, 1600)); TEAM.sync(); NET.all('cu', 'go', id, at, env); cutStart(id, at, env);
 }
+function cutBack() { // what's on the screen now, to come back to
+  if (CUT.on) { CUT.on = null; cutQuiet(); mode = 'play'; } const e = [...document.querySelectorAll('.screen')].find(e => !e.hidden); if (mode === 'cards') return seq ? ['cards', 'cards', seq] : ['play', '']; return mode === 'play' || mode === 'cut' || !e ? ['play', ''] : [mode, e.id];
+}
+function cutFore(b) { setMode(b[0], b[1]); if (b[2]) { seq = b[2]; card(); } FUN.b = ''; ME.safe = Math.max(ME.safe || 0, 2.5); hooks.redraw(); hooks.changed(); }
 function cutStart(id, at, env) { // on every device, a moment before it begins
-  if (CUT.on) { CUT.on = null; cutQuiet(); mode = 'play'; } const e = [...document.querySelectorAll('.screen')].find(e => !e.hidden), back = mode === 'play' || mode === 'cut' || !e ? ['play', ''] : [mode, e.id]; if (id === 0) delete st.first;
-  cutscene(id, () => { $('cutwho').hidden = true; setMode(...back); FUN.b = ''; ME.safe = Math.max(ME.safe || 0, 2.5); hooks.redraw(); hooks.changed(); cutDone(id); }, { at, env });
+  const back = cutBack(); if (id === 0) delete st.first;
+  cutscene(id, () => { $('cutwho').hidden = true; cutFore(back); cutDone(id); }, { at, env });
 }
 function cutClock(dt) { // keeps this device on the same moment as everybody else's. False when it's over
   const C0 = CUT.on, L = NET.guest && NET.links[0]; if (L && L.off === null) { CUT.t = -.001; return true; } const T0 = (NET.time() - C0.at) / 1000; if (T0 >= C0.len) { cutEnd(); return false; }
@@ -85,12 +89,46 @@ function cutVotes(l) {
   $('cutskip').innerHTML = (TC.on || mine ? '' : '<kbd>Esc</kbd>') + 'Skip' + (l.length ? ` ${ALL.length - no.length}/${ALL.length}` : ''); cutNote(!l.length ? '' : mine ? no.length ? 'Waiting for ' + listOf(no) + '.' : '' : listOf(yes) + (yes.length > 1 ? ' want' : ' wants') + ' to skip this.');
 }
 function cutJoin(m) { // host: somebody just walked in
+  if (TLK.on) NET.to(m, 'cu', 'tk', TLK.on.id, TLK.on.list, TLK.on.at, TLK.on.i);
   const C0 = CUT.on; if (C0 && C0.at !== undefined) { NET.to(m, 'cu', 'go', C0.id, C0.at, C0.env); if (C0.votes.length) NET.to(m, 'cu', 'votes', C0.id, C0.votes); return; }
   if (st.first && !st.hm) { delete st.first; cutQueue(0); } else if (!st.hm && st.played < 240 && !CALL.q.length) NET.to(m, 'tip', 'They’ve already seen the opening. You can watch it any time on the pause screen, under You.');
 }
-function cutNet(L, a, id, b, c) { // what the others say about it
-  if (a === 'skip') { if (!NET.guest && CUT.on && CUT.on.id === id) cutVote(L.pid); return; } if (!NET.guest) return;
+function cutNet(L, a, id, b, c, x) { // what the others say about it
+  if (a === 'talk') { if (!NET.guest) cardsOpen(id, b); return; } if (a === 'tv') { if (!NET.guest && TLK.on && TLK.on.id === id && TLK.on.i === c[1]) cardsVote(c[0], L.pid); return; } if (a === 'skip') { if (!NET.guest && CUT.on && CUT.on.id === id) cutVote(L.pid); return; } if (!NET.guest) return;
+  if (a === 'tk') { cardsStart(id, b, c, x); return; } if (a[0] === 't') { if (TLK.on && TLK.on.id === id) { if (a === 'tc') { TLK.on.i = b; TLK.on.at = c; cardsNew(); } else if (a === 'tn') cardsShow(b, c); else if (a === 'te') cardsEnd(); } return; }
   if (a === 'go') cutStart(id, b, c); else if (a === 'hold') cutHold(id, b); else if (CUT.on && CUT.on.at !== undefined && CUT.on.id === id) { if (a === 'votes') { const me = ME.pid || 0; cutVotes(CUT.on.votes.includes(me) && !b.includes(me) ? [...b, me] : b); } else if (a === 'end') cutEnd(); }
+}
+/* ---------- the talks, online: Gerald's jobs and the big moments of the story ---------- */
+// Whoever started it asks the host, and the host puts it on everybody's screen. A line stays up as long as it takes to say,
+// or until everybody presses Next. What comes after (a menu, a choice) is only for the one who started it.
+const TLK = { on: null, q: [], then: null, n: 0 };
+function cardsAll(list, then) {
+  if (!NET.live) { cards(list, then); return; } const id = (ME.pid || 0) + '-' + ++TLK.n + '-' + (now() | 0); TLK.then = { k: list[0][1], f: then, list, t: 0 }; snd.warm(list.map(c => c[1])); if (NET.guest) NET.tell('cu', 'talk', id, list); else cardsOpen(id, list);
+}
+function cardsOpen(id, list) { // host
+  const k = list[0][1]; if (TLK.on && TLK.on.list[0][1] === k || TLK.q.some(q => q[1][0][1] === k)) return; if (cutSync()) { TLK.q.push([id, list]); return; } // two of you talked to him at once: one talk is enough
+  const at = Math.round(NET.time() + clamp(NET.rtt * .7 + 130, 250, 1000)); TEAM.sync(); NET.all('cu', 'tk', id, list, at, 0); cardsStart(id, list, at, 0);
+}
+function cardsStart(id, list, at, i) { // everybody
+  const back = cutBack(); snd.hush(); if (radioOn > 0) radioOff(); TLK.on = { id, list, at, i, back, up: 0, next: [], skip: [] }; snd.warm(list.map(c => c[1])); seq = { list, i, then() { } }; setMode('cards', 'cards'); $('ctitle').textContent = $('ctext').textContent = $('cnum').textContent = ''; $('cface').innerHTML = faceOf(list[i][0]); cardsShow([], []);
+}
+function cardsNew() { TLK.on.up = 0; TLK.on.next = []; } // the next line is coming
+const cardsLong = c => { const v = c[2] ? 0 : snd.dur(c[1]); return (v ? v + 1.1 : 1.8 + c[1].length * .062) * 1000; };
+function cardsTick(dt) {
+  const w = TLK.then; if (w && NET.live && !(TLK.on && TLK.on.list[0][1] === w.k) && !cutSync() && (w.t += dt) > 5) { TLK.then = null; cards(w.list, w.f); return; } // nothing came back
+  const C = TLK.on; if (!C) return; if (!NET.live) { TLK.on = null; cardsShow([], []); if (w) { TLK.then = null; seq.then = w.f; if (!C.up) card(); } else { snd.hush(); seq = null; cutFore(C.back); } return; } // everybody else left
+  const L = NET.guest && NET.links[0]; if (L && L.off === null) return; const t = NET.time() - C.at; if (t >= 0 && !C.up) { C.up = 1; seq.i = C.i; card(); cardsShow(C.next, C.skip); $('cnext').focus({ preventScroll: true }); }
+  if (NET.guest) return; const all = l => ALL.every(q => l.includes(q.pid || 0)); if (all(C.skip)) { cardsOver(); return; } if (C.up && (t > cardsLong(C.list[C.i]) || all([...C.next, ...C.skip]))) { if (C.i + 1 >= C.list.length) { cardsOver(); return; } C.i++; C.at = Math.round(NET.time() + clamp(NET.rtt * .6 + 40, 60, 700)); cardsNew(); NET.all('cu', 'tc', C.id, C.i, C.at); cardsShow(C.next, C.skip); }
+}
+function cardsOver() { NET.all('cu', 'te', TLK.on.id); cardsEnd(); }
+function cardsEnd() { const C = TLK.on, w = TLK.then; TLK.on = null; snd.hush(); seq = null; cardsShow([], []); if (w && w.k === C.list[0][1]) { TLK.then = null; setMode('play'); ME.safe = Math.max(ME.safe || 0, 2.5); w.f(); } else cutFore(C.back); }
+function cardsPress(w) { // Next or Skip, while it's for everybody
+  const C = TLK.on; if (!C || !NET.live) return false; if (!C.up || C[w].includes(ME.pid || 0)) return true; snd.play('click'); if (NET.guest) { const l = { next: C.next, skip: C.skip }; l[w] = [...l[w], ME.pid]; cardsShow(l.next, l.skip); NET.tell('cu', 'tv', C.id, 0, [w, C.i]); } else cardsVote(w, ME.pid || 0); return true;
+}
+function cardsVote(w, pid) { const C = TLK.on; if (C[w].includes(pid)) return; C[w].push(pid); NET.all('cu', 'tn', C.id, C.next, C.skip); cardsShow(C.next, C.skip); }
+function cardsShow(next, skip) { // who's ready
+  const C = TLK.on, e = $('cready'), me = ME.pid || 0, n = ALL.length; if (!C) { e.hidden = true; $('cnext').disabled = $('cskip').disabled = false; $('cskip').textContent = 'Skip'; return; } C.next = next; C.skip = skip; const rd = ALL.filter(q => next.includes(q.pid || 0) || skip.includes(q.pid || 0)).length, sk = ALL.filter(q => skip.includes(q.pid || 0)).length;
+  $('cnext').textContent = (C.i === C.list.length - 1 ? 'Go' : 'Next') + (rd ? ` ${rd}/${n}` : ''); $('cskip').textContent = 'Skip' + (sk ? ` ${sk}/${n}` : ''); $('cnext').disabled = next.includes(me) || skip.includes(me); $('cskip').disabled = skip.includes(me); const l = ALL.filter(q => q !== ME && !next.includes(q.pid || 0) && !skip.includes(q.pid || 0)).map(q => q.name); e.hidden = false; e.textContent = $('cnext').disabled && l.length ? 'Waiting for ' + listOf(l) + '. It goes on by itself, too.' : 'You’re all hearing this.';
 }
 const cutTop = () => st.hm + (tale().out && st.hm === HOMES.length - 1 ? 1 : 0), cutPicked = () => CUT.pick >= 0 ? Math.min(CUT.pick, cutTop()) : cutTop(); // which one you're about to watch again, on the pause screen
 function cutPicker() { const i = cutPicked(), n = cutTop(); return `<div class="cutpick"><button data-cp="-1" aria-label="The one before"${i ? '' : ' disabled'}>&lsaquo;</button><button data-cut="${i}">Watch ${i > 13 ? 'the ending' : 'chapter ' + (i + 1)} again</button><button data-cp="1" aria-label="The next one"${i < n ? '' : ' disabled'}>&rsaquo;</button></div>`; }

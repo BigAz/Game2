@@ -110,11 +110,11 @@ function paper(head, sub, then) { // the last front page, and how it all went
 
 /* ---------- the man on the radio ---------- */
 function louTalk() {
-  const t = tale(); if (t.end) { cards([['Late Lou', LOU_AFTER[t.end]]], () => setMode('play')); return; } const first = !t.metLou; t.metLou = 1; cards((first ? LOU_ENDS.meet : LOU_ENDS.again).map(s => ['Late Lou', s]), () => { setMode('choice', 'choice'); $('choice').querySelector('h2').textContent = 'What happens to Lou?'; $('clist').innerHTML = ['go', 'scare', 'work', 'kill'].map(k => `<button data-end="${k}" class="${k === 'kill' ? 'bad' : ''}"><b>${LOU_ENDS[k].b}</b><span>${LOU_ENDS[k].t}</span></button>`).join('') + '<button data-end=""><b>Walk out</b><span>Decide some other time, or never.</span></button>'; $('cwho').innerHTML = faceOf('Late Lou'); $('clist').firstElementChild.focus({ preventScroll: true }); });
+  const t = tale(); if (t.end) { cards([['Late Lou', LOU_AFTER[t.end]]], () => setMode('play')); return; } const first = !t.metLou; t.metLou = 1; cardsAll((first ? LOU_ENDS.meet : LOU_ENDS.again).map(s => ['Late Lou', s]), () => { setMode('choice', 'choice'); $('choice').querySelector('h2').textContent = 'What happens to Lou?'; $('clist').innerHTML = ['go', 'scare', 'work', 'kill'].map(k => `<button data-end="${k}" class="${k === 'kill' ? 'bad' : ''}"><b>${LOU_ENDS[k].b}</b><span>${LOU_ENDS[k].t}</span></button>`).join('') + '<button data-end=""><b>Walk out</b><span>Decide some other time, or never.</span></button>'; $('cwho').innerHTML = faceOf('Late Lou'); $('clist').firstElementChild.focus({ preventScroll: true }); });
 }
 function louPick(k) {
   if (!k) { setMode('play'); return; } const t = tale(); if (t.end) { setMode('play'); return; }
-  cards(LOU_ENDS[k].l.map(s => ['Late Lou', s]), () => { setMode('play'); if (k === 'kill') { TL.scene = { t: 0 }; return; } louDone(k); });
+  cardsAll(LOU_ENDS[k].l.map(s => ['Late Lou', s]), () => { setMode('play'); if (k === 'kill') { TL.scene = { t: 0 }; return; } louDone(k); });
 }
 function sceneTick(dt) { // the screen goes black before anything happens
   const q = TL.scene; q.t += dt; TL.fade = 1.2; TL.fadeS = ''; if (q.t > 1.1 && !q.a) { q.a = 1; snd.play('revolver'); } if (q.t > 3.2) { TL.scene = null; TL.fade = 2.4; TL.fadeS = 'The radio goes quiet.'; louDone('kill'); }

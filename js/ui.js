@@ -72,8 +72,8 @@ hooks.opened = h => { talkReset(); if (NET.live) setMode('play'); cutAll(st.hm, 
 let seq = null; // story cards
 function cards(list, then) { seq = { list, i: 0, then }; setMode('cards', 'cards'); card(); }
 function card() { const c = seq.list[seq.i]; $('ctitle').textContent = c[0]; $('cface').innerHTML = faceOf(c[0]); $('ctext').textContent = c[1]; $('cnum').textContent = (seq.i + 1) + ' of ' + seq.list.length; $('cnext').textContent = seq.i === seq.list.length - 1 ? 'Go' : 'Next'; snd.play(c[2] ? 'paper' : 'static'); if (!c[2]) snd.say(c[1]); }
-$('cnext').onclick = () => { if (++seq.i >= seq.list.length) { snd.hush(); const f = seq.then; seq = null; f(); } else card(); };
-$('cskip').onclick = () => { snd.hush(); const f = seq.then; seq = null; f(); };
+$('cnext').onclick = () => { if (cardsPress('next') || !seq) return; if (++seq.i >= seq.list.length) { snd.hush(); const f = seq.then; seq = null; f(); } else card(); };
+$('cskip').onclick = () => { if (cardsPress('skip') || !seq) return; snd.hush(); const f = seq.then; seq = null; f(); };
 
 /* ---------- starting ---------- */
 function begin(s) {
@@ -178,7 +178,7 @@ function tick(raw) {
   if (!still && (mode === 'play' || (NET.live && !titleish()))) { if (mode !== 'play' && !P.dead) P.safe = Math.max(P.safe, .3); // online, the city keeps going while you're in a menu
     for (let r = raw; r > 0; r -= 1 / 60) safe('the city', () => step(Math.min(r, 1 / 60))); if (mode === 'play') safe('talking', () => talkTick(raw)); if (mode !== 'play' && !NET.live) return; if (heat > 0 !== tick.h) { tick.h = heat > 0; hooks.changed(); } }
   else if (titleish()) safe('title', () => { time += raw; blink += 0; cam.x = BANK.x + 330 + Math.sin(time * .05) * 420; cam.y = BANK.y + Math.sin(time * .037) * 60; P.x = cam.x; P.y = cam.y; const v = view.w; for (const c of cars) if (c.ai === 'traffic') trafficAI(c, raw); if (cars.length < 16 && R() < .2) spawnTraffic(); cars = cars.filter(c => hyp(c.x - P.x, c.y - P.y) < 1300); });
-  safe('radio', () => radioTick(raw, !titleish() && !ME.dead && !still)); safe('weather', () => { if (still) return; if (mode === 'play' || NET.live && !titleish()) { skyTick(raw); wxTick(raw); } else if (titleish()) wxTick(0); }); safe('payday', () => payTick(raw)); safe('online', () => NET.frame(raw)); safe('sound', () => snd.tick(raw, mode === 'play')); safe('cutscene', () => cutShare(raw));
+  safe('radio', () => radioTick(raw, !titleish() && !ME.dead && !still)); safe('weather', () => { if (still) return; if (mode === 'play' || NET.live && !titleish()) { skyTick(raw); wxTick(raw); } else if (titleish()) wxTick(0); }); safe('payday', () => payTick(raw)); safe('online', () => NET.frame(raw)); safe('sound', () => snd.tick(raw, mode === 'play')); safe('cutscene', () => cutShare(raw)); safe('talks', () => cardsTick(raw));
   if (mode === 'cut') safe('cutscene', () => cutsTick(raw)); else if (mode === 'fun') safe('games', () => funTick(raw)); else if (!document.hidden) { if (WATCH) { P = WATCH; try { frame(raw); } finally { P = ME; } } else frame(raw); } // you see what they see
 }
 document.fonts && document.fonts.load('400 40px "Sedgwick Ave Display"').catch(() => { }); applyOpt(); toTitle(); document.fonts && document.fonts.load('800 italic 20px "Saira Condensed"').then(() => buildings.forEach(b => b && (b.rc = null))).catch(() => { });

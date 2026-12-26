@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 72; // everybody needs the same version of the game
+const BUILD = 73; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = /github\.io$/.test(location.hostname) ? location.host + location.pathname.replace(/\/(index\.html)?$/, '') : 'bigaz.github.io/redline';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -207,7 +207,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
       case 'lg': strike(a, b); pass(); break; case 'rs': if (ME.car && ME.car.nid === b) setStation(a, 1); pass(); break;
       case 'rl': takeRL(a); pass(); break; case 'su': suNet(a, b); if (['ok', 'hush', 'fuse', 'pay'].includes(a)) pass(); break; case 'to': hooks.toast(a); pass(); break; case 'tip': hooks.tip(a); break; case 'hc': { const q = this.car(a); if (q && mineCar(q)) hurtCar(q, b); else if (q && h) this.to(this.pal(q.own), 'hc', a, b); break; }
       case 'sh': if (L.team) L.team.apply(a); break; case 'kt': setKit(a === 'me' ? L.uid : a, b); if (h) for (const K of this.on()) if (K !== L) K.evq.push(['@', 'kt', L.uid, b]); break;
-      case 'ow': hurtP(a, b); break; case 'cu': cutNet(L, a, b, c, d); break; case 'of': if (ME.car) flyOff(a, b, c); break; case 'rh': ME.helpT = time; break; case 'rv': gotUp(this.pal(a)); break;
+      case 'ow': hurtP(a, b); break; case 'cu': cutNet(L, a, b, c, d, x); break; case 'of': if (ME.car) flyOff(a, b, c); break; case 'rh': ME.helpT = time; break; case 'rv': gotUp(this.pal(a)); break;
       // asked by the host
       case 'st': ME.stun = 1.3; ME.hurt = .6; cam.shake = Math.max(cam.shake, 4); break; case 'no': case 'yk': { const q = this.car(a); if (q) { q.own = 0; q.sn = this.up.snapN; if (ME.car === q) ME.pass = 1; } break; }
       // asked by a friend
