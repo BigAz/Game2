@@ -22,6 +22,7 @@ Up to four people can play in the same city.
 - **Going down:** online you have 30 seconds before you're out. A friend can hold E next to you to get you back up, and you keep your cash and bags. Hold X to give up.
 - **Heists:** if you're out during a heist or the breakout, you watch your friends until it's over. A and D switch who you're watching. If everybody goes down, the job fails.
 - **The money truck can't blow up.** Shoot it or ram it as much as you want. It gets beat up and smokes, and then it stops.
+- **Every money truck has two security cars,** one in front and one behind, and they're on the road from the start. Hit any of them or stay too close for too long and both cars come after you.
 - **Who got what:** during a heist, a list on the right shows how much each of you has bagged and the total. The payday screen shows it again, along with anything you lost on the way.
 - **The cops' clock:** on a heist, nobody comes before the countdown runs out, even if somebody in the street calls them.
 - **Street events, races and the detective** are the same for everybody. You all share one folder, so if one of you pays her, her folder gets thinner for all of you.

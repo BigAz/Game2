@@ -72,7 +72,7 @@ function goLive() { // host: get the building ready for the night
   if (H.star) for (const o of objects) if (o.b === b.id && o.t === 'X') { o.got = true; NET.obj(o); } // the prize sits there instead
   if (b.mob) mkP('guard', H.back.x + 62, H.back.y - 44, { b: b.id, hx: H.back.x + 62, hy: H.back.y - 44, a: Math.PI / 2, ...guardKit(b, { k: 'G' }), smoke: 1 }); // somebody's out back on a break
 }
-function endLive() { nightOver(); opReset(jobId()); if (H.b) { H.b.closed = 0; resetB(H.b); } people = people.filter(p => p.kind !== 'ally' && !p.job); for (const c of cars) if (c.ai === 'goon') c.gone = 1; }
+function endLive() { nightOver(); opReset(jobId()); if (H.b) { H.b.closed = 0; resetB(H.b); } people = people.filter(p => p.kind !== 'ally' && !p.job); for (const c of cars) if (c.ai === 'goon' || c.esc) c.gone = 1; }
 function noHot(all) { // the job's over, one way or another, and nobody keeps the bags. all: whatever's in your hands goes too. It also runs every second in between, for bags that were still in the air
   const ok = i => !!i.h, lost = all ? st.bags.length : 0; if (all) st.bags.length = 0; else strip(st.bags, ok); for (const c of cars) if (!c.mine && c.trunk && c.trunk.length) strip(c.trunk, ok); pickups = pickups.filter(k => !(k.k === 'bag' && k.bag.items.some(ok)));
   if (!guest()) { strip(st.trunk, ok); strip(st.stash.bags, ok); for (const k of Object.values(st.kits || {})) if (k && k.bags) strip(k.bags, ok); } if (lost) hooks.changed();
