@@ -71,7 +71,7 @@ function redHost(dt) { // the host runs the guards, the other prisoners and Tino
   } else if (people.some(p => p.tino)) people = people.filter(p => !p.tino);
   if (RL.s === 2 && !tale().out) { // home is where the one he's with lives. Whoever he's walking next to, or whose car he got into
     const p = people.find(p => p.tino && !p.gone); if (p) RL.who = duo().filter(q => !q.dead).sort((x, y) => hyp(x.x - p.x, x.y - p.y) - hyp(y.x - p.x, y.y - p.y))[0]; const q = RL.who; RL.out = (RL.out || 0) + dt;
-    if (q && !q.dead && RL.out > 5 && !as(q, hunted) && (!inPrison() || H.ph === NIGHT.prison.length - 1) && world.homes.slice(0, st.hm + 1).some(h => hyp(h.spot.x - q.x, h.spot.y - q.y) < 150 || hyp(h.park.x - q.x, h.park.y - q.y) < 90)) { if (NET.live) NET.all('rl', { home: 1 }); homeScene(); }
+    if (RL.out > 5 && (!inPrison() || H.ph === NIGHT.prison.length - 1) && (inPrison() ? duo() : [q]).some(q => q && !q.dead && !as(q, hunted) && world.homes.slice(0, st.hm + 1).some(h => hyp(h.spot.x - q.x, h.spot.y - q.y) < 150 || hyp(h.park.x - q.x, h.park.y - q.y) < 90))) { if (NET.live) NET.all('rl', { home: 1 }); homeScene(); }
   }
   if (!near0 && RL.here && !duo().some(q => !q.dead && deepAt(q))) { RL.here = 0; b.cons = 0; if (RL.s < 2) redBack(); else resetB(b); }
   if (RL.s && duo().every(q => q.dead)) redBack();

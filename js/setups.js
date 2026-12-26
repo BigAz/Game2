@@ -76,7 +76,7 @@ function cutTick(q, dt) {
 /* ---------- things to press ---------- */
 function setupAct() {
   for (const q of suOn()) {
-    if (q.type === 'steal' && !q.side && P.car && P.car.type === q.car && !P.pass) { const g0 = geraldAt(); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
+    if (q.type === 'steal' && !q.side && P.car && P.car.type === q.car && !P.car.mine && !P.pass) { const g0 = geraldAt(); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
     if (P.car) continue; const s = suAt(q.id);
     if (q.type === 'fetch' && hyp(s.x - P.x, s.y - P.y) < 27) return { k: 'heist', w: 'crate', q, x: s.x, y: s.y, hold: 1.4, label: q.label ? q.label : q.gear === 'fake' ? 'Take the fake crown' : 'Take the ' + BLACK.find(b => b.id === q.gear).name.toLowerCase() };
     if (q.type === 'cut') for (const [i, b] of s.entries()) if (!(cutBits() & 1 << i) && hyp(b.x - P.x, b.y - P.y) < 26) return { k: 'heist', w: 'line', q, i, x: b.x, y: b.y, hold: 1.5, label: 'Break this box' };
@@ -116,5 +116,5 @@ function setupHud(F) {
   }
 }
 /* the museum lets people in while you're taking the tour */
-let opened = 0; function openHouse() { const b = H.b; if (!b || opened === b.id || b.open) return; opened = b.id; b.open = true; b.wasShut = 1; if (H.front && H.front.lock) { H.front.lock = 0; H.front.tour = 1; } }
+let opened = 0; function openHouse() { const b = H.b; if (!b || opened === b.id && !(H.front && H.front.lock) || b.open && !b.wasShut) return; opened = b.id; b.open = true; b.wasShut = 1; if (H.front && H.front.lock) { H.front.lock = 0; H.front.tour = 1; } }
 function shutHouse() { if (!opened) return; const b = buildings[opened]; opened = 0; if (b) { b.open = false; b.wasShut = 0; for (const d of doors) if (d.b === b.id && d.tour) { d.tour = 0; d.lock = d.lock0; if (d.open) { d.open = false; for (const k of d.tiles) solid[k] = S.DOOR; } } } }

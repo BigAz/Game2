@@ -22,7 +22,7 @@ const handsFull = () => st.bags.length > 1;
 function addLoot(it) {
   let b = st.bags.find(q => bagFill(q) + it.w <= BAGMAX + .01);
   if (!b) {
-    if (st.bags.length >= BAGS) { hooks.toast('Both bags are full. Put them in a trunk.'); return false; }
+    if (st.bags.length >= BAGS) { hooks.toast(live() && lvAt(P) && spotsOf(lvAt(P).key, 'u').length ? 'Both bags are full. Send them down the chute.' : 'Both bags are full. Put them in a trunk.'); return false; }
     b = { items: [], id: Math.floor(R() * 2 ** 48).toString(36) }; st.bags.push(b);
     if (handsFull()) { hooks.toast('Second bag takes a hand. Pistols only until you stow it.'); if (isLong(G0())) { P.gun = carried().find(g => g.hand)?.id || 'fists'; P.reload = 0; } }
     if (!st.tips.bag) { st.tips.bag = 1; hooks.tip('Loot goes in a bag. Put bags in a trunk, then sell them at the pawn shop. Go down holding one and it stays where you fell. Hold G to throw one.'); }
